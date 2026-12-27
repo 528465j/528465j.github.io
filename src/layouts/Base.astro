@@ -628,8 +628,8 @@ const isHome = Astro.url.pathname === "/";
         };
       }
 
-      // Project carousel (change 4 + slide update): an auto-advancing slideshow with
-      // two switchable modes. Slides glide horizontally with an ease-out curve (fast
+      // Project carousel (change 4 + slide update): an auto-advancing slideshow (with
+      // a toggle when it has several modes). Slides glide with an ease-out curve (fast
       // start, decelerating to a smooth stop; the easing lives in the CSS transition).
       // A trailing clone of slide 0 gives a seamless forward loop. Manual prev/next +
       // dots; 3s per slide; pauses on hover/focus; no auto-advance under reduced motion.

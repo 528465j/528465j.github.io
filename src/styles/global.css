@@ -2404,12 +2404,12 @@ html:not(.js) .scrollspy {
 }
 
 /* ============================================================
-   Project carousel (change 4): the agentic-AI project detail page
-   replaces its single architecture diagram with an automatic
-   slideshow that has two switchable modes. Themed via tokens, so it
-   adapts to light/dark. Auto-advance + manual arrows/dots wired in
-   initCarousel (Base.astro). Progressive enhancement: without JS the
-   first slide shows and the JS-only controls are hidden.
+   Project carousel (change 4): an automatic slideshow of a project's
+   images, with a toggle when a gallery has more than one mode. Themed
+   via tokens, so it adapts to light/dark. Auto-advance + manual
+   arrows/dots wired in initCarousel (Base.astro). Progressive
+   enhancement: without JS the first slide shows and the JS-only
+   controls are hidden.
    ============================================================ */
 .carousel {
   margin-top: var(--space-lg);

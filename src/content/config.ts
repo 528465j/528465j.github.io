@@ -30,9 +30,8 @@ const projects = defineCollection({
     }),
     diagram: z.string().optional(),
     // Optional multi-mode slideshow that replaces the single `diagram` on the
-    // detail page (used by the confidential agentic-AI project, which can only be
-    // shown through self-authored workflow diagrams). Each mode has a label and an
-    // ordered list of image paths under /public.
+    // detail page. Each mode has a label and an ordered list of image paths under
+    // /public.
     gallery: z
       .array(
         z.object({
@@ -50,7 +49,7 @@ const projects = defineCollection({
     galleryDisclaimer: z.string().optional(),
     // Opt-in: show an auto-rotating mini preview of the gallery images on the
     // project card itself (used by the masked Telstra dashboard projects). Kept
-    // off by default so diagram-gallery projects (agentic AI, RAG) are unaffected.
+    // off by default so diagram-gallery projects (Vergence, RAG) are unaffected.
     cardPreview: z.boolean().default(false),
     featured: z.boolean().default(false),
     order: z.number().default(50),
