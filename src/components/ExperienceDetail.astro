@@ -1,7 +1,8 @@
 ---
 // Shared body of an experience's "Achievements": the project cards for the role,
-// or (Assistant Manager) a written summary plus a subtle redirect to the role it
-// is detailed under, or a neutral fallback. Rendered identically on the standalone
+// or (Destination NSW, Senior Consultant) a written summary, with an optional line
+// about the team above it and a subtle redirect when the work is detailed under
+// another role, or a neutral fallback. Rendered identically on the standalone
 // /experience/<slug>/ page and inside the home-page experience modal, so the two
 // always match. The header (eyebrow + title + dates) is supplied by each consumer.
 import { getCollection } from "astro:content";
@@ -29,6 +30,7 @@ const themeKicker = (themes: string[]) =>
     </div>
   ) : job.summary ? (
     <div class="expsummary">
+      {job.context && <p class="expsummary__context">{job.context}</p>}
       <ul class="expsummary__list">
         {job.summary.map((s: string) => (
           <li>{s}</li>

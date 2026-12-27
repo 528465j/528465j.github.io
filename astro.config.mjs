@@ -7,4 +7,8 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://528465j.github.io",
   base: "/",
+  // The role was renamed on the site; links to the old address still work.
+  redirects: {
+    "/experience/telstra-assistant-manager/": "/experience/telstra-senior-consultant/",
+  },
 });

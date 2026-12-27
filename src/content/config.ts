@@ -19,7 +19,7 @@ const projects = defineCollection({
     // Links a project/achievement to an experience timeline entry (its slug),
     // used to build the per-experience pages.
     employer: z
-      .enum(["telstra-assistant-manager", "telstra-consultant", "aihi", "resolve", "prolearn"])
+      .enum(["destination-nsw", "telstra-senior-consultant", "telstra-consultant", "aihi", "resolve", "prolearn"])
       .optional(),
     evidence: z.object({
       // "confidential" renders a "Confidential as per company policy" box instead

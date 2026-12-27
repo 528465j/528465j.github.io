@@ -2854,11 +2854,20 @@ html:not(.js) .lightbox {
   transform: none;
 }
 
-/* Assistant-Manager written summary + subtle redirect to the Consultant role. */
+/* Written summary for roles without project cards, + the Senior Consultant's
+   subtle redirect to the Consultant role. */
+.expsummary {
+  max-width: 70ch;
+}
+.expsummary__context {
+  margin-bottom: var(--space-lg);
+  color: var(--ink-2);
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
 .expsummary__list {
   display: grid;
   gap: var(--space-md);
-  max-width: 70ch;
 }
 .expsummary__list li {
   position: relative;

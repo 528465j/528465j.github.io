@@ -956,7 +956,7 @@ const isHome = Astro.url.pathname === "/";
       }
 
       // Experience detail modals (change): the timeline "Details | Achievements"
-      // buttons (and the Assistant-Manager redirect link) open a native <dialog>
+      // buttons (and the Senior Consultant redirect link) open a native <dialog>
       // with a pop-out animation and a blurred backdrop, instead of navigating.
       // Without JS or without <dialog> support, the links navigate to
       // /experience/<slug>/ as before (progressive enhancement).
@@ -1009,7 +1009,7 @@ const isHome = Astro.url.pathname === "/";
         function openModal(slug) {
           const d = bySlug[slug];
           if (!d || d.open) return;
-          // Swap instantly if another modal is open (e.g. the AM -> Consultant link).
+          // Swap instantly if another modal is open (e.g. the Senior Consultant -> Consultant link).
           if (current && current !== d) {
             current.classList.remove("is-open");
             finalClose(current);

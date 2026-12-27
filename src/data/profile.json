@@ -1,6 +1,6 @@
 {
   "name": "Jatin Jassi",
-  "tagline_default": "Data and analytics professional: telecommunications, healthcare and consulting",
+  "tagline_default": "Data and analytics professional: 5+ years' experience across NSW Government tourism, telecommunications, health research and consulting",
   "location": "Sydney, NSW (open to relocating nationally)",
   "work_rights": "Full-time unrestricted working rights, Subclass 485 Temporary Graduate Visa, valid until January 2028.",
   "email": "jatinjassi930@gmail.com",
@@ -51,15 +51,30 @@
   ],
   "experience": [
     {
-      "slug": "telstra-assistant-manager",
-      "title": "Assistant Manager",
+      "slug": "destination-nsw",
+      "title": "Analyst, Data and Operations",
+      "employer": "Destination NSW",
+      "location": "Sydney, Australia",
+      "dates": "Aug 2026 - Present",
+      "context": "Data and Operations team (Industry Support & Partnerships): tourism economics, visitation and market insight for the agency and senior stakeholders in the NSW Department of Creative Industries, Tourism, Hospitality and Sport (DCITHS), on a visitor economy of 130.6 million visitors and $62.9 billion spend (year ending June 2026).",
+      "summary": [
+        "Extract International Visitor Survey (IVS) and Domestic Tourism Statistics (DoTS) data in SuperCROSS and shape it with SQL (Snowflake), Power Query, Excel and Power BI into reporting-ready datasets, updated with each quarterly Tourism Research Australia (TRA) release.",
+        "Built a GA4-to-Power BI pipeline on my own initiative (GA4 Data API via Python / BigQuery export) that tracks how the team's published insights perform on the DNSW Insights pages, for managers, associate directors and other internal stakeholders.",
+        "Designed its thresholds to recalculate for whatever date range the user selects, so page ratings stay statistically sound: a minimum-sample floor (the greater of 10 sessions or 0.1% of all sessions), an engagement bar set at the site's own session-weighted average, a site-wide clicks-per-session rate and a median split for reach.",
+        "Support three reporting streams in coordination with TRA: ad-hoc insight requests, scheduled quarterly and annual reporting, and event-driven work such as NSW Parliamentary Budget Estimates. Audiences include ministerial offices, parliamentary committees, policy teams, media and the public; the work runs from verifying figures to building, updating and automating reports.",
+        "Discuss, get sign-off for and apply periodic improvements and automations to the team's established BI workflows and templates, and keep source, assumption and methodology records behind each output so figures can be reproduced."
+      ]
+    },
+    {
+      "slug": "telstra-senior-consultant",
+      "title": "Senior Consultant",
       "employer": "Telstra",
       "location": "Sydney, Australia",
-      "dates": "Apr 2026 - Present",
+      "dates": "Apr 2026 - Aug 2026",
       "summary": [
-        "Own the data-oriented reporting suite (Microsoft Fabric, Power BI, DAX) for an 8-product retail portfolio, translating store-level signals into daily sales performance, coverage and frontline coaching decisions, and embedding it into team rituals so reporting drives action rather than sitting beside it.",
-        "Coach consultants on DAX-driven pricing and PACE dashboards in live customer conversations, reinforcing data-backed decisions and consistent KPI delivery with governance-minded guardrails for non-technical users.",
-        "Own and act on the NPS reporting pipeline as Telstra's Connected Future 2030 strategic vision enabler."
+        "Owned the Microsoft Fabric and Power BI reporting suite I built as a Consultant, distributed to store leaders and area managers through embedded SharePoint pages and built into huddles, weekly performance reviews and the performance-management cadence.",
+        "Took on a higher-responsibility remit covering NPS, sales performance and frontline coaching, accountable for acting on store-level data in daily operating decisions and team direction.",
+        "Coached consultants to use the DAX-driven pricing and PACE dashboards in live customer conversations, supporting consistent KPI delivery across the team."
       ],
       "redirect": { "slug": "telstra-consultant", "label": "Consultant" }
     },
