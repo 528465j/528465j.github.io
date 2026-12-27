@@ -2244,7 +2244,8 @@ html.js body.has-intro.at-top .topbar:focus-within {
    to wipe the curtain away diagonally over 1.15s (top-left ->
    bottom-right); ~4.85s end to end. Sits just below the
    grain/vignette so a faint CRT texture reads over the terminal.
-   Home page only; never shown without JS or under reduced motion. */
+   A click, tap or key press ends it early. Home page only; never
+   shown without JS or under reduced motion. */
 .boot {
   position: fixed;
   inset: 0;
@@ -2258,6 +2259,9 @@ html.js body.has-intro.at-top .topbar:focus-within {
      when the wipe finishes (keep the two in sync). */
   clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
   transition: clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+  /* click or tap to skip; iOS Safari only sends taps to elements with a pointer cursor */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 html.booting .boot {
   display: grid;

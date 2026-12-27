@@ -50,15 +50,32 @@ const isHome = Astro.url.pathname === "/";
         }
         // Arm the boot intro (change 2) before first paint so its curtain covers
         // the home page with no flash. Only on a fresh load of the home page (not
-        // on in-site navigation) and never under reduced motion. A failsafe always
-        // reveals it, so a failed boot script can never trap the visitor.
+        // on in-site navigation) and never under reduced motion. A click, tap or key
+        // press ends it at once, and a failsafe always reveals the page, so neither
+        // the intro nor a failed boot script can trap the visitor. Both drop the
+        // class; initBoot() stops by itself once it is gone.
         try {
           var reduceMotion =
             window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           if (location.pathname === "/" && !reduceMotion) {
-            document.documentElement.classList.add("booting");
+            var root = document.documentElement;
+            root.classList.add("booting");
+            var skipBoot = function (e) {
+              if (e.repeat) return; // a key still held down from before the page loaded
+              window.removeEventListener("click", skipBoot, true);
+              window.removeEventListener("keydown", skipBoot, true);
+              if (!root.classList.contains("booting")) return; // it had already ended
+              // Skip only: Space must not also page down, and Escape must not also stop
+              // the page loading (that cancels the load event the scripts start on).
+              if (e.key === " " || e.key === "Escape") e.preventDefault();
+              root.classList.remove("booting");
+              var name = document.querySelector("[data-intro-name]");
+              if (name) name.classList.remove("is-entering"); // mid-wipe: show it at once
+            };
+            window.addEventListener("click", skipBoot, true);
+            window.addEventListener("keydown", skipBoot, true);
             window.setTimeout(function () {
-              document.documentElement.classList.remove("booting");
+              root.classList.remove("booting");
             }, 7000); // failsafe backstop, comfortably above the ~4.85s sequence
           }
         } catch (e) {}
@@ -393,6 +410,7 @@ const isHome = Astro.url.pathname === "/";
       // whole sequence runs ~4.85s (decode-in ~0.9s, a 2s hold, the reverse
       // un-decode-out ~0.8s, then the ~1.15s reveal wipe ~= 4.85s total); the
       // curtain wipes away top-left -> bottom-right and the name halves converge.
+      // The visitor can end it early (head script): the name is then simply there.
       let bootCleanup = null;
       function initBoot() {
         if (bootCleanup) {
@@ -463,6 +481,7 @@ const isHome = Astro.url.pathname === "/";
           const start = performance.now();
           let last = 0;
           function frame(now) {
+            if (!html.classList.contains("booting")) return; // skipped, or the failsafe ran
             const elapsed = (now - start) / 1000;
             if (now - last >= 45) {
               last = now; // ~22fps glyph flicker: the decoding look without jitter
@@ -1062,9 +1081,13 @@ const isHome = Astro.url.pathname === "/";
         };
       }
 
+      // Each page starts once. A navigation brings a new <body>, and the first load
+      // event can still arrive after one, which would bind every button twice.
+      let startedBody = null;
       function init() {
+        if (startedBody === document.body) return;
+        startedBody = document.body;
         applyTheme();
-        initBoot();
         initThemeToggle();
         initNav();
         initProjectsFlyout();
@@ -1080,7 +1103,14 @@ const isHome = Astro.url.pathname === "/";
         initScrollSpy();
       }
 
-      document.addEventListener("astro:page-load", init);
+      document.addEventListener("astro:page-load", () => {
+        initBoot();
+        init();
+      });
+      // The first page-load event waits for every image, and the intro can be skipped
+      // before that. So the home page starts now, and an early skip lands on a working
+      // page. Only the intro itself still waits for the event.
+      if (document.querySelector("[data-boot]")) init();
       // On a View-Transition swap, Astro copies the incoming static <html>
       // attributes onto the persistent element, dropping the runtime classes the
       // head script set. Re-add `js` (gates progressive-enhancement CSS such as
