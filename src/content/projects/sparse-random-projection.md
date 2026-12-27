@@ -6,7 +6,7 @@ tools: ["python-ml-dl"]
 roles: ["data-scientist", "ai-ml-specialist"]
 employer: "aihi"
 metrics: ["65% dimensionality reduction", "Feature-extraction time cut by 35% against PCA", "10,000+ images standardised", "Scales to 3D with under 10% code change"]
-evidence: { type: "repo", url: "https://github.com/528465j/AIHI/blob/main/Sparse-Random-Projection.ipynb" }
+evidence: { type: "none", note: "The work behind these figures was done within the internal systems of the Australian Institute of Health Innovation. Presented through explanation." }
 order: 5
 ---
 
