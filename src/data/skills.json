@@ -13,7 +13,7 @@
     {
       "id": "python-ml-dl",
       "label": "Python, ML and Deep Learning",
-      "items": ["Python", "PyTorch", "TensorFlow", "scikit-learn (clustering, K-means)", "OpenCV", "Model evaluation (AUC-ROC, F1, FID)", "Grad-CAM interpretability", "NCI and GADI HPC", "Bash and Linux"]
+      "items": ["Python", "PyTorch", "TensorFlow", "scikit-learn (clustering, K-means)", "OpenCV", "Model evaluation (AUC-ROC, F1, FID)", "Grad-CAM interpretability", "NCI Gadi HPC", "Bash and Linux"]
     },
     {
       "id": "sql-cloud-data-engineering",

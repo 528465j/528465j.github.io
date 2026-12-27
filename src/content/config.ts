@@ -49,7 +49,7 @@ const projects = defineCollection({
     galleryDisclaimer: z.string().optional(),
     // Opt-in: show an auto-rotating mini preview of the gallery images on the
     // project card itself (used by the masked Telstra dashboard projects). Kept
-    // off by default so diagram-gallery projects (Vergence, RAG) are unaffected.
+    // off by default so diagram-gallery projects (Vergence) are unaffected.
     cardPreview: z.boolean().default(false),
     featured: z.boolean().default(false),
     order: z.number().default(50),

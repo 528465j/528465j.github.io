@@ -20,13 +20,13 @@ export const STACKS = [
     id: "azure-genai-llm",
     label: "Azure and GenAI / LLM",
     shipped:
-      "A nine-agent LangGraph document-generation workflow and a Retrieval-Augmented Azure OpenAI assistant, both run end to end with retrieval tuning, cost control and a truthfulness constraint.",
+      "A nine-agent LangGraph document-generation workflow with cost control and a hard truthfulness constraint, and a replication of the AskTelstra knowledge assistant on Azure OpenAI with tuned prompts, chunking and retrieval, both built end to end.",
   },
   {
     id: "python-ml-dl",
     label: "Python, ML and Deep Learning",
     shipped:
-      "PyTorch deep-learning models for medical imaging and image synthesis on NCI GADI HPC, a sparse-projection feature pipeline, and customer segmentation with K-means.",
+      "PyTorch deep-learning models for medical imaging and image synthesis on NCI Gadi HPC, a sparse-projection feature pipeline, and customer segmentation with K-means.",
   },
   {
     id: "sql-cloud-data-engineering",
