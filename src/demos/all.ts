@@ -7,7 +7,8 @@ import * as ga4 from "./ga4/index.ts";
 import * as nps from "./nps/index.ts";
 import * as pricing from "./pricing/index.ts";
 import * as sales from "./sales/index.ts";
+import * as segments from "./segments/index.ts";
 import * as sql from "./sql/index.ts";
 import * as vergence from "./vergence/index.ts";
 
-export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales, pricing, sql };
+export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales, pricing, sql, segments };

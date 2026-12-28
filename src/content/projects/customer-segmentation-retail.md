@@ -10,6 +10,18 @@ stack: ["python-ml-dl"]
 themes: ["analytics-bi"]
 roles: ["data-scientist", "data-analyst"]
 outcomes: ["2,000 customer profiles analysed", "Customers grouped with K-means clustering", "Written up in a short non-technical report"]
+demo: segments
+code:
+  py: "Checked before this page is published: with one to ten groups, with and without a common scale, on three sets of customers, the Python puts everyone in the same group as the demo."
+real:
+  - t: "From the case study"
+    d: "2,000 customer profiles with an age and an annual income, grouped with K-means in Python, then explained to readers who don’t work with data."
+  - t: "Made up"
+    d: "These 2,000 customers, their weekly spending, and the five kinds of customer they were drawn from."
+  - t: "Written for this page"
+    d: "The Python, the SQL, the 5-point stopping rule and the shuffle test."
+  - t: "Left out"
+    d: "The case study’s profiles also had gender. K-means works on distance, and gender isn’t one, so this demo groups by age and income only."
 evidence: { type: "none" }
 ---
 

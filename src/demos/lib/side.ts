@@ -5,12 +5,15 @@ import type { BaseState, Demo, View } from "./types.ts";
 const button = (key: string, label: string, attrs: string, main = false): string =>
   `<button type="button" class="btn${main ? " btn--main" : ""}" data-k="b-${key}" ${attrs}>${esc(label)}</button>`;
 
+/** Keeps a word such as K-means on one line. */
+const whole = (html: string): string => html.replace(/\b[A-Z]-[a-z]+/g, '<span class="tie">$&</span>');
+
 export function sideHtml<S extends BaseState>(demo: Demo<S>, state: S, view: View): string {
   const n = demo.steps.length;
   if (state.ask) {
     const q = demo.questions[state.ask - 1];
     return (
-      `<h2 data-k="h">${esc(q.q)}</h2><p data-k="p0">${esc(q.a)}</p>` +
+      `<h2 data-k="h">${esc(q.q)}</h2><p data-k="p0">${whole(esc(q.a))}</p>` +
       `<div class="go" data-k="go">${button("back", "Back to the demo", `data-set="${patch({ ask: 0 })}"`, true)}</div>`
     );
   }
@@ -20,7 +23,7 @@ export function sideHtml<S extends BaseState>(demo: Demo<S>, state: S, view: Vie
     const last = state.step === n;
     return (
       `<div class="prog" data-k="prog" role="img" aria-label="Step ${state.step} of ${n}">${marks}</div>` +
-      `<h2 data-k="h">${esc(s.title)}</h2><p data-k="p0">${s.text(state)}</p>` +
+      `<h2 data-k="h">${esc(s.title)}</h2><p data-k="p0">${whole(s.text(state))}</p>` +
       `<div class="go" data-k="go">${button("next", last ? "Try it yourself" : "Next", `data-step="${last ? "free" : state.step + 1}"`, true)}` +
       `${button("prev", "Back", `data-step="${state.step - 1}"`)}</div>`
     );
@@ -28,7 +31,7 @@ export function sideHtml<S extends BaseState>(demo: Demo<S>, state: S, view: Vie
   const breaks = demo.breaks.map((b) => button(b.id, b.label, `data-break="${b.id}"`)).join("");
   return (
     `<h2 data-k="h">${esc(view.title)}</h2>` +
-    view.text.map((t, i) => `<p data-k="p${i}">${t}</p>`).join("") +
+    view.text.map((t, i) => `<p data-k="p${i}">${whole(t)}</p>`).join("") +
     button("walk", "Walk through it", 'data-step="1"', true) +
     `<h3 data-k="h3">Try to break it</h3><div class="go" data-k="go">${breaks}${button("reset", "Reset", "data-reset")}</div>`
   );

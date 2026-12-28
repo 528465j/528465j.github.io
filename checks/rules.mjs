@@ -18,6 +18,9 @@ import * as pricing from "../src/demos/pricing/model.ts";
 import { demo as salesDemo } from "../src/demos/sales/demo.ts";
 import { lab as salesLab } from "../src/demos/sales/lab.ts";
 import * as sales from "../src/demos/sales/model.ts";
+import { demo as segmentsDemo } from "../src/demos/segments/demo.ts";
+import { lab as segmentsLab } from "../src/demos/segments/lab.ts";
+import * as segments from "../src/demos/segments/model.ts";
 import { demo as sqlDemo } from "../src/demos/sql/demo.ts";
 import { lab as sqlLab } from "../src/demos/sql/lab.ts";
 import { FIXES } from "../src/demos/sql/model.ts";
@@ -60,12 +63,21 @@ for (let from = 0; from < DAYS; from++) for (let to = from; to < DAYS; to++) ran
 
 /** The Python rule on the same rows, a third of the ranges at a time. It runs while the SQL does. */
 const SHARES = 3;
-const python = Array.from({ length: SHARES }, (_, k) => inPython(ranges.filter((_, i) => i % SHARES === k)));
-await Promise.all(python.map((p) => p.sent));
+const [{ columns, rows: pageDays }] = ga4Lab.tables();
+const python = Array.from({ length: SHARES }, (_, k) => inPython("ga4.py", { columns: columns.map((c) => c.split(" ")[0]), rows: pageDays, ranges: ranges.filter((_, i) => i % SHARES === k) }));
 
-function inPython(some) {
-  const [{ columns, rows }] = ga4Lab.tables();
-  const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), [fileURLToPath(new URL("ga4.py", import.meta.url))]);
+/** Every number of groups, on each set of customers, with and without a common scale. */
+const grouped = [];
+for (const which of [0, 1, 2]) for (const scaled of [true, false]) grouped.push({ which, scaled, fits: segments.fitted(which, scaled) });
+const groupsInPython = inPython("segments.py", {
+  customers: segments.SETS.map((list) => list.map((c) => [c.age, c.income])),
+  cases: grouped.map(({ which, scaled, fits }) => ({ which, scaled, stop: segments.stopAt(fits), groups: fits.map((f) => [...f.group]), explained: fits.map((f) => f.explained) })),
+});
+await Promise.all([...python, groupsInPython].map((p) => p.sent));
+
+/** Sends one of the Python checks what it needs, and waits for the list of cases that differ. */
+function inPython(script, given) {
+  const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), [fileURLToPath(new URL(script, import.meta.url))]);
   let out = "";
   let err = "";
   run.stdout.on("data", (d) => (out += d));
@@ -75,7 +87,7 @@ function inPython(some) {
     run.on("error", (e) => done([`it did not run: ${e.message}`]));
     run.on("close", (code) => done(code === 0 || code === 1 ? JSON.parse(out) : [`it did not run: ${err.trim().split("\n").at(-1)}`]));
   });
-  answer.sent = new Promise((done) => run.stdin.on("close", done).end(JSON.stringify({ columns: columns.map((c) => c.split(" ")[0]), rows, ranges: some })));
+  answer.sent = new Promise((done) => run.stdin.on("close", done).end(JSON.stringify(given)));
   return answer;
 }
 
@@ -167,6 +179,14 @@ function agree(name, id, lab, states) {
   agree("SQL insights", "sql", sqlLab, states);
 }
 
+{
+  // One to ten groups, on each set of customers, with and without a common scale.
+  const states = [];
+  for (const which of [0, 1, 2]) for (const raw of [0, 1]) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw, k });
+  agree("Segmentation", "segments", segmentsLab, states);
+}
+
 const different = (await Promise.all(python)).flat();
 report("GA4, Python against the demo", ranges.length, different);
+report("Segmentation, Python against the demo", grouped.length * segments.MOST, await groupsInPython);
 process.exit(failed ? 1 : 0);

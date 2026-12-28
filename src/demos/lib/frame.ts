@@ -182,6 +182,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
 
   // Press or hover near a mark on a chart.
   const nearest = (e: PointerEvent | MouseEvent): SVGGElement | null => {
+    const inside = (e.target as Element).closest<SVGGElement>("[data-pick]");
+    if (inside) return inside;
     let best: SVGGElement | null = null;
     let d = 30;
     for (const g of stage.querySelectorAll<SVGGElement>("[data-pick]")) {
