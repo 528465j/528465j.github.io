@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     /** The kind of work. Groups the home page. */
     kind: z.enum(["metrics", "pipelines", "decisions", "dashboards", "models"]),
@@ -35,7 +35,7 @@ const projects = defineCollection({
       url: z.string().optional(),
       note: z.string().optional(),
     }),
-    screens: z.object({ title: z.string(), note: z.string().optional(), images: z.array(z.object({ src: z.string(), alt: z.string() })) }).optional(),
+    screens: z.object({ title: z.string(), note: z.string().optional(), images: z.array(z.object({ src: image(), alt: z.string() })) }).optional(),
     /** Left off the home page, but still on the work pages. */
     home: z.boolean().default(true),
   }),

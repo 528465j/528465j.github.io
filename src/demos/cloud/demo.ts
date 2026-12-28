@@ -132,7 +132,7 @@ function words(s: State, r: Result): { title: string; text: string[] } {
   return { title, text };
 }
 
-export const cloud: Demo<State> = {
+export const demo: Demo<State> = {
   id: "cloud",
   initial,
   label: "From the report.",

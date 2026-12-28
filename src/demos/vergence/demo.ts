@@ -23,7 +23,7 @@ const list = (parts: string[]): string => (parts.length < 2 ? parts.join("") : `
 /** $95,000, 2 × $1,850 and 3 × $1,200 */
 function amounts(found: Found[]): string {
   const sizes = [...new Set(found.map((x) => x.value))].sort((a, b) => b - a);
-  return list(sizes.map((v) => [found.filter((x) => x.value === v).length, v]).map(([n, v]) => (n > 1 ? `${n} × ${money(v)}` : money(v))));
+  return list(sizes.map((v) => [found.filter((x) => x.value === v).length, v]).map(([n, v]) => (n > 1 ? `${n}\u00a0×\u00a0${money(v)}` : money(v))));
 }
 
 function tally(found: Found[]): string {
@@ -80,26 +80,30 @@ function heaps(s: State, run: Run, width: number): { html: string; lift: number 
   let top = 0;
   const heap = [...new Set(run.found.map((x) => x.value))].sort((a, b) => a - b).map((v) => ({ v, x: at(v) * width, n: run.found.filter((f) => f.value === v).length }));
   for (const h of heap) boxes.push([h.x - bead / 2, h.x + bead / 2, 0, h.n * (bead + gap)]);
+  if (lined(s)) boxes.push([at(s.line) * width - 2, at(s.line) * width + 2, 0, Infinity]);
   for (const h of heap) {
     const text = money(h.v);
     const half = (text.length * type * 0.57) / 2;
-    let [dx, up] = [0, h.n * (bead + gap)];
-    // Two amounts can sit close together. Slide a label aside, or up a line, until nothing touches it.
-    search: for (let rise = 0; rise < 4; rise++)
+    const over = h.n * (bead + gap);
+    // Two amounts can sit close together. Slide a label aside, or up one line, until nothing touches it.
+    // With no free place it is left out: the working above and the list below both give the amount.
+    let label = "";
+    top = Math.max(top, over);
+    search: for (let rise = 0; rise < 2; rise++)
       for (const slide of [0, 8, -8, 16, -16, 24, -24]) {
-        const box = [h.x + slide - half, h.x + slide + half, up + rise * (type + 3), up + rise * (type + 3) + type + 3] as const;
+        const up = over + rise * (type + 3);
+        const box: [number, number, number, number] = [h.x + slide - half, h.x + slide + half, up, up + type + 3];
         if (box[0] < -8 || box[1] > width + 8) continue;
         if (boxes.some((b) => box[0] < b[1] + 3 && box[1] > b[0] - 3 && box[2] < b[3] && box[3] > b[2])) continue;
-        dx = slide;
-        up = box[2];
-        boxes.push([...box]);
+        label = `<b style="--up:${up}px;--dx:${slide}px">${text}</b>`;
+        top = Math.max(top, box[3]);
+        boxes.push(box);
         break search;
       }
-    top = Math.max(top, up + type + 3);
     const on = !lined(s) || h.v > s.line;
     html += `<span class="heap${small ? " heap--s" : ""}${on ? " heap--on" : ""}" data-k="h${h.v}" style="--at:${at(h.v).toFixed(4)}">`;
     for (let i = 0; i < h.n; i++) html += `<i style="--lane:${i}"></i>`;
-    html += `<b style="--up:${up}px;--dx:${dx}px">${text}</b></span>`;
+    html += `${label}</span>`;
   }
   return { html, lift: top + 8 };
 }
@@ -190,7 +194,7 @@ function words(s: State, run: Run): { title: string; text: string[] } {
   };
 }
 
-export const vergence: Demo<State> = {
+export const demo: Demo<State> = {
   id: "vergence",
   initial,
   label: "Synthetic data.",

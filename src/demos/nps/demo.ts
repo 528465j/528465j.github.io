@@ -176,7 +176,7 @@ function words(s: State, me: Line, team: Line[]): { title: string; text: string[
   const shown = team.filter((x) => x.n && !x.held);
   if (s.month === 0 && s.min === MINIMUM) {
     const asked = team.filter((x) => x.n).length;
-    return { title: "Too quiet to score", text: [`Only ${both(shown.map((x) => name(x.who)))} has ${s.min} surveys in January. The other ${asked - shown.length} scores are held back, and their counts still show.`] };
+    return { title: "Too quiet to score", text: [`Only ${both(shown.map((x) => name(x.who)))} has ${s.min} surveys or more in January. The other ${asked - shown.length} scores are held back, and their counts still show.`] };
   }
   if (me.held) return { title: `${who} is held back`, text: [me.n ? `${count(me.n, "survey")} can say almost anything. The score appears at ${s.min}.` : `No surveys in ${MONTHS[s.month]}.`] };
   const facts = `${who} is at ${Math.round(me.score!)} from ${count(me.n, "survey")}: ${count(me.a, "advocate")}, ${count(me.p, "passive")} and ${count(me.d, "detractor")}.`;
@@ -199,7 +199,7 @@ function options(s: State): string {
   return `<label data-k="month">Month <select data-bind="month">${months}</select></label>`;
 }
 
-export const npsDemo: Demo<State> = {
+export const demo: Demo<State> = {
   id: "nps",
   initial,
   data: "A made-up team of eight, with made-up surveys and star cut-offs. Nothing here comes from Telstra.",
@@ -234,7 +234,7 @@ export const npsDemo: Demo<State> = {
       text: (s) => {
         const team = lines(s);
         const move = (who: number) => Math.round(swing(team[who].past.map((p) => p[1]))!);
-        return `B and E both scored ${Math.round(team[E].score!)} in June. B’s months stay within about ${move(B)} points of its average. E’s swing by ${move(E)}, so one good month says less.`;
+        return `B and E both scored ${Math.round(team[E].score!)} in June. B’s months typically sit ${move(B)} points from their average, and E’s sit ${move(E)}. One good month says less about E.`;
       },
     },
     {
@@ -253,7 +253,7 @@ export const npsDemo: Demo<State> = {
     { id: "quiet", label: "A quiet month", set: { who: C, month: 0 } },
   ],
   questions: [
-    { q: "Why hold some scores back?", a: "Under 10 surveys, one answer can move the score by 20 points or more. That says more about luck than service.", set: { who: F, min: MINIMUM, month: NOW, extra: 0, chip: "min" } },
+    { q: "Why hold some scores back?", a: "Under 10 surveys, one answer can move the score by more than 20 points. That says more about luck than service.", set: { who: F, min: MINIMUM, month: NOW, extra: 0, chip: "min" } },
     { q: "Why advocates instead of points?", a: "A manager can plan for 10 more advocates. Nobody can plan for 17 points.", set: { who: C, target: 55, min: MINIMUM, month: NOW, extra: 0, chip: "need" } },
     {
       q: "Why not average the consultants’ scores?",

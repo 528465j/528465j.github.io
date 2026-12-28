@@ -1,0 +1,119 @@
+// Fast checks on the demos themselves: node --test, no build and no browser.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DEMOS } from "./registry.ts";
+import { opening, shortLink, showing, walk } from "./walk.ts";
+import type { CheckSet } from "./lib/checks.ts";
+import { tapeHtml } from "./lib/tape.ts";
+import type { BaseState, Demo, Size, View } from "./lib/types.ts";
+import * as cloud from "./cloud/model.ts";
+import * as ga4 from "./ga4/model.ts";
+import * as nps from "./nps/model.ts";
+import * as vergence from "./vergence/model.ts";
+
+const SIZES: Size[] = [
+  { w: 820, h: 430, track: 1396, present: false },
+  { w: 330, h: 360, track: 358, present: false },
+  { w: 900, h: 300, track: 1396, present: true },
+];
+const words = (html: string | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const shown = (v: View): string => [v.say, v.work, v.sheet, v.key, v.title, ...v.text, v.opts, v.table, tapeHtml(v.tape)].join("\n");
+
+/** Every state a visitor can press their way into, and every place the tape can be pulled from each of them. */
+function* states(demo: Demo): Generator<[string, BaseState & Record<string, unknown>]> {
+  const from: [string, object][] = [
+    ["start", {}],
+    ...demo.steps.map((s, i): [string, object] => [`step ${i + 1}`, { ...s.set, step: i + 1 }]),
+    ...demo.breaks.map((b): [string, object] => [b.label, b.set]),
+    ...demo.questions.map((q, i): [string, object] => [q.q, { ...q.set, ask: i + 1 }]),
+  ];
+  for (const [name, set] of from) {
+    const state = { ...demo.initial, ...set };
+    yield [name, state];
+    if (state.step) continue;
+    for (const h of demo.view(state, SIZES[0]).tape.handles)
+      for (let v = h.min; v <= h.max; v += h.step ?? 1) yield [`${name}, ${h.key} at ${v}`, { ...state, ...demo.pull(state, h.key, v) }];
+  }
+}
+
+for (const { id } of DEMOS) {
+  const { demo }: { demo: Demo } = await import(`./${id}/demo.ts`);
+  const { checks }: { checks: CheckSet } = await import(`./${id}/checks.ts`);
+
+  test(`${id}: every check on the page passes, and the planted bug is caught`, () => {
+    for (const c of checks.run(false)) assert.equal(c.bad, 0, `${c.name}: ${c.first}`);
+    assert.ok(checks.run(true).some((c) => c.bad), "the bug went unnoticed");
+  });
+
+  test(`${id}: no state shows a broken number, word or tape`, () => {
+    let n = 0;
+    for (const [name, state] of states(demo))
+      for (const size of SIZES) {
+        const v = demo.view(state, size);
+        const step = state.step ? demo.steps[state.step - 1].text(state) : "";
+        assert.doesNotMatch(shown(v) + step, /undefined|NaN|Infinity|\[object|[\u2013\u2014]/, `${name} at ${size.track}px`);
+        assert.ok(words(v.say).length > 10, `${name}: no sentence`);
+        for (const h of v.tape.handles) assert.ok(h.at >= 0 && h.at <= 1, `${name}: ${h.key} is off the tape`);
+        n++;
+      }
+    assert.ok(n > 60, `only ${n} states were tried`);
+  });
+
+  test(`${id}: Present mode has five steps, four questions and a name for its data`, () => {
+    assert.equal(demo.steps.length, 5);
+    assert.equal(demo.questions.length, 4);
+    assert.ok(demo.data.length > 20);
+  });
+}
+
+// Figures written out in sentences, each worked out again from the data.
+
+test("ga4: the figures in the questions", () => {
+  const all = ga4.rate(0, 91);
+  const week = ga4.rate(68, 74);
+  assert.deepEqual([Math.round(all.floor), week.floor], [46, 10]);
+  assert.ok(all.pages.some((p) => p.s === 6 && p.er === 1), "a page with six sessions at 100%");
+  assert.ok(all.pages.some((p) => p.s === 5) && all.pages.some((p) => p.s > 2000), "five sessions against thousands");
+});
+
+test("nps: the figures in the questions", () => {
+  const june = nps.TEAM.map((_, who) => nps.tally(nps.NOW, who));
+  const simple = june.reduce((a, t) => a + nps.nps(t)!, 0) / june.length;
+  const store = nps.nps(nps.tally(nps.NOW))!;
+  assert.deepEqual([simple.toFixed(1), nps.stars(simple)], ["55.5", 4]);
+  assert.deepEqual([store.toFixed(1), nps.stars(store)], ["49.4", 3]);
+  assert.deepEqual([Math.min(...june.map((t) => t.n)), Math.max(...june.map((t) => t.n))], [4, 27]);
+  assert.equal(nps.needed(june[2], 55), 10);
+  assert.equal(55 - Math.round(nps.nps(june[2])!), 17);
+  assert.ok(200 / (nps.MINIMUM - 1) > 20 && 200 / nps.MINIMUM === 20, "one answer, just under the minimum and at it");
+});
+
+test("cloud: the figures in the questions and on the project page", () => {
+  const { totals } = cloud.score(cloud.ONCE);
+  assert.deepEqual(totals, [12, 6, 9]);
+  const scale = cloud.CRITERIA.findIndex((c) => c.short === "Scale");
+  const count = (n: number) => cloud.score(cloud.ONCE.map((w, i) => (i === scale ? n : w)));
+  assert.deepEqual([count(4).lead, count(5).lead], [[0, 2], [2]]);
+  const best = (p: number) => cloud.CRITERIA.filter((c) => c.ratings[p][0] === "best").length;
+  assert.equal(best(0), 5);
+  assert.equal(cloud.CRITERIA.length, 7);
+});
+
+test("vergence: the figures in the steps and on the project page", () => {
+  const { asis, journal, garble, both } = vergence.RUNS;
+  assert.equal(asis.found.length, 9);
+  assert.equal(vergence.PLANTED.length, 5);
+  assert.equal(journal.found.length, 13);
+  assert.equal(garble.found.length, 11);
+  assert.deepEqual(both.found.map((f) => f.size), asis.found.map((f) => f.size));
+});
+
+test("an interview link keeps the order it was given, and drops what it doesn't know", () => {
+  assert.deepEqual(showing("cloud,ga4,nothing,cloud"), ["cloud", "ga4"]);
+  assert.deepEqual(showing(null), []);
+  assert.equal(opening(["cloud", "ga4"]), "/projects/cloud-platform-evaluation/?present&show=cloud,ga4");
+  assert.equal(opening(["cloud", "ga4"], 1), "/projects/ga4-power-bi-pipeline/?present&show=cloud,ga4");
+  assert.equal(opening(["cloud", "ga4"], 2), "");
+  assert.equal(shortLink(["ga4"]), "/present/?show=ga4");
+  for (let n = 1; n <= DEMOS.length; n++) assert.doesNotMatch(shown(walk.view({ ...walk.initial, n }, SIZES[0])), /undefined|NaN/);
+});

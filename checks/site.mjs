@@ -1,0 +1,253 @@
+// Checks the built site, first as files and then in a real browser. Build it first.
+//   node checks/site.mjs
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import http from "node:http";
+import { createRequire } from "node:module";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { chrome } from "../scripts/chrome.mjs";
+import { DEMOS } from "../src/demos/registry.ts";
+import { opening } from "../src/demos/walk.ts";
+
+const dist = fileURLToPath(new URL("../dist", import.meta.url));
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const WIDTHS = [360, 390, 768, 834, 1024, 1280, 1440];
+/** What a first visit may download, in kilobytes, before anyone presses a button. */
+const BUDGET = 400;
+/** The smallest side of a control, in pixels: for a thumb on any page, and for a mouse while presenting. */
+const TOUCH = 44;
+const MOUSE = 24;
+
+const files = [];
+(function walk(folder) {
+  for (const name of readdirSync(folder)) {
+    const path = join(folder, name);
+    if (statSync(path).isDirectory()) walk(path);
+    else files.push(path.slice(dist.length).replaceAll("\\", "/"));
+  }
+})(dist);
+const html = new Map(files.filter((f) => f.endsWith(".html")).map((f) => [f.replace(/index\.html$/, ""), readFileSync(join(dist, f), "utf8")]));
+/** The old address of a role page only sends people on. */
+const isMoved = (text) => /http-equiv="refresh"/.test(text);
+const pages = [...html].filter(([, text]) => !isMoved(text)).map(([path]) => path);
+
+let failed = 0;
+function report(name, good, bad) {
+  if (bad.length) failed++;
+  console.log(bad.length ? `FAIL ${name}: ${bad.length}\n       ${bad.slice(0, +process.env.SHOW || 12).join("\n       ")}` : `ok   ${name}: ${good}`);
+}
+
+// ---------- As files ----------
+
+const plain = (text) =>
+  text
+    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+
+{
+  const bad = [];
+  let n = 0;
+  for (const [path, text] of html) {
+    const ids = new Set([...text.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    for (const [tag, , address] of text.matchAll(/<[a-z]+\b[^>]*?\b(href|src|content)="([^"]+)"[^>]*>/g)) {
+      if (/^(mailto:|data:)/.test(address) || (tag.startsWith("<meta") && !/^https?:|^\//.test(address))) continue;
+      n++;
+      const url = new URL(address, `https://528465j.github.io${path}`);
+      if (url.host !== "528465j.github.io") {
+        if (tag.startsWith("<a") && !/target="_blank"[^>]*rel="noopener"|rel="noopener"[^>]*target="_blank"/.test(tag)) bad.push(`${path} opens ${address} in the same tab`);
+        continue;
+      }
+      if (tag.startsWith("<a") && /target="_blank"/.test(tag)) bad.push(`${path} opens its own page ${address} in a new tab`);
+      const there = html.get(url.pathname);
+      if (!there && !files.includes(url.pathname)) bad.push(`${path} links to ${address}, which isn't there`);
+      const hash = decodeURIComponent(url.hash.slice(1));
+      if (hash && !(url.pathname === path ? ids.has(hash) : there?.includes(`id="${hash}"`))) bad.push(`${path} links to ${address}, but that page has no #${hash}`);
+    }
+    for (const id of ids) if (text.split(`id="${id}"`).length > 2) bad.push(`${path} uses the id ${id} twice`);
+  }
+  report("Links, anchors and pictures", `${n} all lead somewhere`, bad);
+}
+
+{
+  const RULES = [
+    ["a long dash", /[\u2013\u2014]/],
+    ["a phrase that reads as machine-written", /\b(leverag(e|es|ed|ing)|seamless(ly)?|robust and scalable|actionable insights?|harness(es|ed|ing)?|delve|cutting-edge|game-?changer|synerg(y|ies)|fast-paced|passionate|coming soon)\b/i],
+    ["American spelling", /\b(organiz|analyz|optimiz|utiliz|visualiz|prioritiz|summariz|standardiz|customiz|categoriz|minimiz|maximiz)(e|es|ed|ing|ation|ations|er|ers)\b|\bmodel(ing|ed|er)\b|\bbehaviors?\b|\bcolors?\b/i],
+    ["a personal detail that must stay off the site", /\b(date of birth|marital|married|nationality|born in|student (id|number))\b|\b04\d\d[ -]?\d{3}[ -]?\d{3}\b|\+61/i],
+    ["a claim that was withdrawn", /\b10M\+|\b10 ?TB\b|50-page report|\b12% (accuracy|improvement)|accuracy up 12%|\b98%|\buniversity (project|assignment|coursework)/i],
+    ["a broken value", /\bundefined\b|\bNaN\b|\[object /],
+  ];
+  const bad = [];
+  let words = 0;
+  for (const path of pages) {
+    const text = plain(html.get(path)) + " " + [...html.get(path).matchAll(/\b(alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[2]).join(" | ");
+    words += text.split(" ").length;
+    for (const [what, rule] of RULES) {
+      const m = rule.exec(text);
+      if (m) bad.push(`${path} has ${what}: "${text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30)}"`);
+    }
+  }
+  report("Wording", `${words.toLocaleString("en-AU")} words on ${pages.length} pages`, bad);
+}
+
+{
+  const bad = pages.filter((p) => {
+    const t = html.get(p);
+    return (t.match(/<h1\b/g) ?? []).length !== 1 || !/<title>[^<]{10,100}<\/title>/.test(t) || !/<meta name="description" content="[^"]{40,}"/.test(t) || !/<html lang="en-AU"/.test(t);
+  });
+  report("One heading, a title and a description", `on all ${pages.length} pages`, bad);
+}
+
+// ---------- In a browser ----------
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".wasm": "application/wasm" };
+const server = http.createServer((ask, answer) => {
+  let path = decodeURIComponent(new URL(ask.url, "http://x").pathname);
+  if (path.endsWith("/")) path += "index.html";
+  const found = files.includes(path);
+  const ext = extname(found ? path : "404.html");
+  let body = readFileSync(join(dist, found ? path : "404.html"));
+  const head = { "content-type": TYPES[ext] ?? "application/octet-stream" };
+  if (/html|css|javascript|json|svg/.test(head["content-type"])) {
+    body = gzipSync(body);
+    head["content-encoding"] = "gzip";
+  }
+  answer.writeHead(found ? 200 : 404, head).end(body);
+});
+await new Promise((up) => server.listen(0, "127.0.0.1", up));
+const site = `http://127.0.0.1:${server.address().port}`;
+const browser = await chrome();
+
+/** Runs jobs a few at a time. */
+async function pool(jobs, run, size = 5) {
+  const list = [...jobs];
+  await Promise.all(Array.from({ length: size }, async () => { while (list.length) await run(list.shift()); }));
+}
+async function open(path, options, use) {
+  const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, ...options });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(site + path);
+  // Wait for the font and for any demo to start. With scripts off there is nothing to wait for.
+  if (options.javaScriptEnabled !== false) {
+    await page.waitForFunction(() => !document.querySelector("[data-demo]:not([data-ready])"));
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  }
+  try {
+    return await use(page, errors);
+  } finally {
+    await context.close();
+  }
+}
+
+/** Controls on screen that are too small to tap, counting any area added around them. */
+const small = (least) => {
+  const out = [];
+  for (const el of document.querySelectorAll("a[href], button, input, select, summary, [contenteditable]")) {
+    const s = getComputedStyle(el);
+    if (!el.checkVisibility({ visibilityProperty: true }) || el.disabled || s.pointerEvents === "none") continue;
+    // A link inside a sentence takes the height of its line.
+    if (s.display === "inline" && el.parentElement.textContent.trim().length > el.textContent.trim().length + 1) continue;
+    let { width, height } = el.getBoundingClientRect();
+    if (!width || el.closest(".skip")) continue;
+    const after = getComputedStyle(el, "::after");
+    if (after.position === "absolute" && after.content !== "none") {
+      const box = (s.position === "static" ? el.offsetParent : el).getBoundingClientRect();
+      width = Math.max(width, box.width - parseFloat(after.left) - parseFloat(after.right));
+      height = Math.max(height, box.height - parseFloat(after.top) - parseFloat(after.bottom));
+    }
+    if (Math.min(width, height) < least - 0.5) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}" is ${Math.round(width)} × ${Math.round(height)}`);
+  }
+  return out;
+};
+
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [];
+let heaviest = [0, ""];
+const looks = pages.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
+const shows = DEMOS.flatMap((d) => [[1440, 900], [1280, 720]].map((size) => ["present", d, size]));
+const jobs = [...shows, ...looks, ...pages.map((path) => ["paper", path]), ...pages.map((path) => ["plain", path])];
+
+await pool(jobs, async ([kind, what, how]) => {
+  if (kind === "look")
+    await open(what, { colorScheme: how }, async (page, errors) => {
+      if (how === "light") {
+        const kb = (await page.evaluate(() => [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].reduce((n, e) => n + (e.encodedBodySize || 0), 0))) / 1024;
+        if (kb > heaviest[0]) heaviest = [kb, what];
+        if (kb > BUDGET) heavy.push(`${what} downloads ${Math.round(kb)} KB`);
+      }
+      await page.evaluate(axe);
+      for (const width of WIDTHS.toReversed()) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const over = await page.evaluate(() => {
+          const by = [[document.documentElement.scrollWidth - innerWidth, "the page"]];
+          // A table can also run out of its own box and over the words beside it.
+          for (const box of document.querySelectorAll(".sheet, .side, .code, .checks"))
+            for (const el of box.querySelectorAll("table, td, th, button, svg[data-chart]")) by.push([el.getBoundingClientRect().right - box.getBoundingClientRect().right, `${el.tagName.toLowerCase()} in .${box.classList[0]}`]);
+          return by.filter(([px]) => px > 1).sort((a, b) => b[0] - a[0])[0];
+        });
+        if (over) wide.push(`${what} at ${width}px, ${how}: ${over[1]} is ${Math.round(over[0])}px too wide`);
+        if (width !== 1440 && width !== 390) continue;
+        const found = await page.evaluate(async () => {
+          const r = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"], resultTypes: ["violations"] });
+          return r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")} (${v.nodes.length}) ${v.nodes[0].failureSummary?.split("\n")[1]?.trim() ?? ""}`);
+        });
+        for (const f of found) barred.push(`${what} at ${width}px, ${how}: ${f}`);
+        if (width === 390 && how === "light") for (const t of await page.evaluate(small, TOUCH)) tiny.push(`${what}: ${t}`);
+      }
+      for (const e of errors) if (!(what === "/404.html" && /404/.test(e))) loud.push(`${what}: ${e}`);
+    });
+  if (kind === "present")
+    await open(opening([what.id, "ga4"]), { viewport: { width: how[0], height: how[1] } }, async (page, errors) => {
+      const look = async (name) => {
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+        const by = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        if (by > 0) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${by}px off the screen`);
+        for (const t of await page.evaluate(small, MOUSE)) tiny.push(`${what.id}, presenting at ${how.join(" × ")}, ${name}: ${t}`);
+      };
+      for (let step = 1; step <= 5; step++) {
+        await look(`step ${step}`);
+        await page.keyboard.press("ArrowRight");
+      }
+      await look("free");
+      for (const id of await page.$$eval("[data-break]", (all) => all.map((b) => b.dataset.break))) {
+        await page.click(`[data-break="${id}"]`);
+        await look(id);
+      }
+      for (const n of "1234") {
+        await page.keyboard.press(n);
+        await look(`question ${n}`);
+      }
+      for (const e of errors) loud.push(`${what.id}, presenting: ${e}`);
+    });
+  if (kind === "paper" && what.startsWith("/projects/"))
+    await open(what, {}, async (page) => {
+      const sheets = ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+      if (sheets !== 1) paper.push(`${what} takes ${sheets} sheets`);
+    });
+  if (kind === "plain")
+    await open(what, { javaScriptEnabled: false }, async (page) => {
+      const missing = await page.locator("h1:visible").count();
+      const dead = await page.locator("button:visible:not(.chip):not(.crit):not(.rate)").allTextContents();
+      if (missing !== 1 || dead.length) plainOnly.push(`${what} shows ${dead.length} buttons that need a script: ${dead.slice(0, 4).join(", ")}`);
+    });
+}).finally(() => browser.close());
+server.close();
+
+const every = `${pages.length} pages`;
+report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
+report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark`, barred);
+report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
+report("Present mode fits one screen", `${DEMOS.length} demos at 1440 × 900 and 1280 × 720, every step, break and question`, spill);
+report("Prints on one A4 page", `${pages.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
+report("Works without a script", every, plainOnly);
+report(`First visit under ${BUDGET} KB`, `the heaviest is ${heaviest[1]} at ${Math.round(heaviest[0])} KB`, heavy);
+report("No errors in the console", every, loud);
+process.exit(failed ? 1 : 0);

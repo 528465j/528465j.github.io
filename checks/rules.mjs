@@ -1,0 +1,127 @@
+// The pages say the SQL and the Python give the same answers as the demo. This is where that is checked.
+//   node checks/rules.mjs
+// The SQL runs in the same SQLite the page uses. The Python needs pandas: set PYTHON to choose which Python.
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import initSqlJs from "sql.js";
+import { num } from "../src/demos/lib/html.ts";
+import * as cloud from "../src/demos/cloud/model.ts";
+import { lab as cloudLab } from "../src/demos/cloud/lab.ts";
+import { DAYS, iso, rate } from "../src/demos/ga4/model.ts";
+import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
+import * as nps from "../src/demos/nps/model.ts";
+import { lab as npsLab } from "../src/demos/nps/lab.ts";
+
+const SQL = await initSqlJs({ useOldExtensionFunctions: false });
+const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
+let failed = 0;
+const report = (name, cases, bad) => {
+  if (bad.length) failed++;
+  console.log(`${bad.length ? "FAIL" : "ok  "} ${name}: ${num(cases)} cases${bad.length ? `, ${num(bad.length)} differ. First: ${bad[0]}` : ", all the same"}`);
+};
+
+function database(tables) {
+  const db = new SQL.Database();
+  for (const t of tables) {
+    db.run(`create table ${t.name} (${t.columns.join(", ")})`);
+    const put = db.prepare(`insert into ${t.name} values (${t.columns.map(() => "?").join(",")})`);
+    db.run("begin");
+    for (const r of t.rows) put.run(r);
+    db.run("commit");
+    put.free();
+  }
+  return db;
+}
+function rows(query, params) {
+  const out = [];
+  query.bind(params);
+  while (query.step()) out.push(query.getAsObject());
+  query.reset();
+  return out;
+}
+
+/** What the demo says for one range: each rated page, its group, and whether it is well clicked. */
+const expected = (from, to) => {
+  const r = rate(from, to);
+  return Object.fromEntries(r.pages.filter((p) => p.rated).map((p) => [p.name, `${p.s} ${p.group} ${p.cps >= r.cps ? "yes" : "no"}`]));
+};
+const ranges = [];
+for (let from = 0; from < DAYS; from++) for (let to = from; to < DAYS; to++) ranges.push({ from: iso(from), to: iso(to), pages: expected(from, to) });
+
+/** The Python rule on the same rows, a third of the ranges at a time. It runs while the SQL does. */
+const SHARES = 3;
+const python = Array.from({ length: SHARES }, (_, k) => inPython(ranges.filter((_, i) => i % SHARES === k)));
+await Promise.all(python.map((p) => p.sent));
+
+function inPython(some) {
+  const [{ columns, rows }] = ga4Lab.tables();
+  const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), [fileURLToPath(new URL("ga4.py", import.meta.url))]);
+  let out = "";
+  let err = "";
+  run.stdout.on("data", (d) => (out += d));
+  run.stderr.on("data", (d) => (err += d));
+  run.stdin.on("error", () => {});
+  const answer = new Promise((done) => {
+    run.on("error", (e) => done([`it did not run: ${e.message}`]));
+    run.on("close", (code) => done(code === 0 || code === 1 ? JSON.parse(out) : [`it did not run: ${err.trim().split("\n").at(-1)}`]));
+  });
+  answer.sent = new Promise((done) => run.stdin.on("close", done).end(JSON.stringify({ columns: columns.map((c) => c.split(" ")[0]), rows, ranges: some })));
+  return answer;
+}
+
+const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
+
+{
+  const db = database(ga4Lab.tables());
+  const query = db.prepare(rule("ga4"));
+  const bad = ranges.filter((r) => {
+    const got = Object.fromEntries(rows(query, { ":date_from": r.from, ":date_to": r.to }).map((x) => [x.page, `${x.sessions} ${x.page_group} ${x.well_clicked}`]));
+    return !same(got, r.pages);
+  });
+  report("GA4, SQL against the demo", ranges.length, bad.map((r) => `${r.from} to ${r.to}`));
+}
+
+{
+  // Every way to leave criteria out, then every weight on the tape for each criterion.
+  const seven = cloud.ONCE.length;
+  const cases = Array.from({ length: 2 ** seven }, (_, k) => cloud.ONCE.map((_, c) => (k >> c) & 1));
+  for (let c = 0; c < seven; c++) for (let w = 2; w <= 10; w++) cases.push(cloud.ONCE.map((one, i) => (i === c ? w : one)));
+  const bad = cases.filter((w) => {
+    const { totals } = cloud.score(w);
+    const db = database(cloudLab.tables({ w }));
+    const got = rows(db.prepare(rule("cloud")), {});
+    db.close();
+    const top = Math.max(...totals);
+    return got.length !== 3 || got.some((x) => {
+      const mine = totals[cloud.PLATFORMS.indexOf(x.platform)];
+      return x.points !== mine || x.behind !== top - mine || x.place !== 1 + totals.filter((t) => t > mine).length;
+    });
+  });
+  report("Cloud platforms, SQL against the demo", cases.length, bad.map((w) => `weights ${w.join(" ")}`));
+}
+
+{
+  const db = database(npsLab.tables());
+  const query = db.prepare(rule("nps"));
+  const bad = [];
+  let n = 0;
+  for (let month = 0; month < nps.MONTHS.length; month++)
+    for (let target = 0; target <= 100; target++)
+      for (const min of [0, nps.MINIMUM, 25]) {
+        n++;
+        const got = rows(query, { ":month": nps.MONTHS[month], ":target": target, ":minimum": min });
+        const want = nps.TEAM.map((name, who) => ({ name, t: nps.tally(month, who) })).filter((x) => x.t.n);
+        const ok = got.length === want.length && want.every(({ name, t }) => {
+          const x = got.find((r) => r.consultant === name);
+          const held = t.n < min;
+          return x.surveys === t.n && x.score === (held ? null : Math.round(nps.nps(t))) && x.advocates_needed === (held ? null : nps.needed(t, target));
+        });
+        if (!ok) bad.push(`${nps.MONTHS[month]}, target ${target}, minimum ${min}`);
+      }
+  report("NPS, SQL against the demo", n, bad);
+}
+
+const different = (await Promise.all(python)).flat();
+report("GA4, Python against the demo", ranges.length, different);
+process.exit(failed ? 1 : 0);

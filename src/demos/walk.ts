@@ -40,7 +40,7 @@ function row(s: WalkState, id: string, i: number): string {
   const put = (at: number): string[] => [...without.slice(0, at), id, ...without.slice(at)];
   return (
     `<li data-k="w-${id}"${within ? ' class="on"' : ""}><span class="walk__n">${within ? i + 1 : ""}</span>` +
-    `<div class="walk__what"><h3><a href="/projects/${d.slug}/">${esc(d.name)}</a></h3><p>${esc(s.lines[id] ?? "")}</p></div>` +
+    `<div class="walk__what"><h2><a href="/projects/${d.slug}/">${esc(d.name)}</a></h2><p>${esc(s.lines[id] ?? "")}</p></div>` +
     `<div class="btns needs-js">` +
     (within
       ? button(`up-${id}`, "Move up", d.name, i ? { order: put(i - 1) } : null) + button(`in-${id}`, "Take out", d.name, s.n > 1 ? { order: put(s.n - 1), n: s.n - 1 } : null)

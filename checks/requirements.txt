@@ -1,0 +1,5 @@
+# For npm run check. pandas runs the GA4 page's Python. The rest run the public Vergence code.
+pandas==3.1.2
+pydantic==2.14.4
+PyYAML==6.0.5
+rapidfuzz==4.0.1

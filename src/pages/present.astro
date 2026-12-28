@@ -83,7 +83,8 @@ const rest = projects.filter((p) => !p.data.demo && p.data.home);
   .walk li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--low); }
   .walk li:last-child { border-bottom: 1px solid var(--low); }
   .walk__n { font-size: 31px; line-height: 1; font-weight: 830; }
-  .walk h3 a { text-decoration: none; }
+  .walk h2 { font-size: 20px; line-height: 1.25; font-weight: 780; letter-spacing: 0; }
+  .walk h2 a { display: inline-block; padding: 11px 0; margin: -11px 0; text-decoration: none; }
   .walk p { margin-top: 2px; line-height: 1.45; max-width: 74ch; }
   .walk li:not(.on) .walk__what { color: var(--quiet); }
   .walk__link { flex: 1 1 420px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }

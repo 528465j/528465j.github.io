@@ -17,9 +17,9 @@ screens:
   title: "The real report, masked"
   note: "Screenshots are masked due to NDA."
   images:
-    - { src: "/screenshots/sales-performance/sales-1.png", alt: "PACE analysis: a gauge for each product showing projection against target, beside current and required run rates, all masked" }
-    - { src: "/screenshots/sales-performance/sales-2.png", alt: "Target achievement by product, compared with the cohort, and the required daily run rate, all masked" }
-    - { src: "/screenshots/sales-performance/sales-3.png", alt: "Trend of actual sales against target for each product, all masked" }
+    - { src: "../../images/sales/sales-1.png", alt: "PACE analysis: a gauge for each product showing projection against target, beside current and required run rates, all masked" }
+    - { src: "../../images/sales/sales-2.png", alt: "Target achievement by product, compared with the cohort, and the required daily run rate, all masked" }
+    - { src: "../../images/sales/sales-3.png", alt: "Trend of actual sales against target for each product, all masked" }
 ---
 
 I built the pipeline from Salesforce through Excel to Power BI, across eight stores and eight core products, with a daily refresh.

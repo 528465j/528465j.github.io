@@ -17,7 +17,7 @@ screens:
   title: "The real tool, masked"
   note: "Screenshots are masked due to NDA."
   images:
-    - { src: "/screenshots/pricing-promo/pricing-1.png", alt: "Promo lookup: a table of active offers with the price before and after the promo, the saving, the end date and the days remaining, all masked" }
+    - { src: "../../images/pricing/pricing-1.png", alt: "Promo lookup: a table of active offers with the price before and after the promo, the saving, the end date and the days remaining, all masked" }
 ---
 
 I built a one-page Power BI lookup tool in Microsoft Fabric. DAX works out the price before and after a promo, and the saving, so consultants could answer during the conversation instead of searching through systems.

@@ -204,7 +204,7 @@ function table(s: State, r: Rated): string {
 
 const clamp = (n: number) => Math.min(LAST, Math.max(0, n));
 
-export const ga4: Demo<State> = {
+export const demo: Demo<State> = {
   id: "ga4",
   initial,
   data: "A made-up library website. Nothing here comes from Destination NSW.",

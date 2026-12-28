@@ -71,6 +71,9 @@ html:not(.js) .needs-js { display: none !important; }
 .top nav, .top__more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 2vw, 28px); }
 .top a, .top button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; color: var(--ink); text-decoration: none; }
 .top a:hover, .top button:hover { color: var(--mark); }
+/* Short words get a full-size area to tap */
+.top :is(a, button) { position: relative; }
+.top :is(a, button)::after { content: ""; position: absolute; inset: 0 -6px; }
 .top .btn { min-height: 44px; padding: 7px 18px; border: 2px solid var(--ink); }
 .top .btn:hover { background: var(--ink); color: var(--ground); }
 .top a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
@@ -128,6 +131,7 @@ html:not(.js) .needs-js { display: none !important; }
 .jobs__dates { flex: 0 1 184px; margin-top: 2px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--quiet); }
 .rows > div { display: flex; flex-wrap: wrap; gap: 2px 40px; padding: 15px 0 17px; border-top: 1px solid var(--rule); }
 .rows dt { flex: 4 1 300px; font-size: 19px; line-height: 1.35; font-weight: 780; }
+.rows dt a { display: inline-block; padding: 11px 0; margin: -11px 0; }
 .rows dd { flex: 7 1 420px; line-height: 1.5; }
 .edu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 36px 56px; }
 .edu h3 { margin-bottom: 10px; font-size: 23px; }
@@ -231,6 +235,8 @@ caption { padding: 4px 0 12px; text-align: left; color: var(--quiet); }
   .hero__title { margin-top: 14px; }
   .hero__facts { font-size: 16.5px; }
   .kinds { gap: 48px; margin-top: 52px; }
+  .routes p { flex: 1 1 100%; margin: 0; }
+  .routes__own { margin-left: 0; }
   .first__fig { padding: 20px; }
   .foot__facts { font-size: 16px; }
 }
