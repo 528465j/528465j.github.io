@@ -12,9 +12,9 @@ import * as nps from "./nps/model.ts";
 import * as vergence from "./vergence/model.ts";
 
 const SIZES: Size[] = [
-  { w: 820, h: 430, track: 1396, present: false },
-  { w: 330, h: 360, track: 358, present: false },
-  { w: 900, h: 300, track: 1396, present: true },
+  { w: 820, h: 430, text: 14.5, track: 1396, present: false },
+  { w: 330, h: 360, text: 13, track: 358, present: false },
+  { w: 900, h: 300, text: 18.5, track: 1396, present: true },
 ];
 const words = (html: string | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const shown = (v: View): string => [v.say, v.work, v.sheet, v.key, v.title, ...v.text, v.opts, v.table, tapeHtml(v.tape)].join("\n");

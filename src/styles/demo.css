@@ -170,14 +170,14 @@ button.crit:hover { color: var(--mark); }
 .reason b { color: var(--ink); }
 
 /* Charts */
-svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif; }
-.ax { font-size: 14px; fill: var(--quiet); }
+svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif; }  /* the chart reads this size to place its labels */
+.ax { fill: var(--quiet); }
 .gr { stroke: var(--rule); stroke-width: 1; }
 .th { stroke: var(--ink); stroke-width: 1.75; stroke-dasharray: 7 5; }
 .th.alt { stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 2 5; }
-.tl { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+.tl { font-weight: 700; fill: var(--ink); }
 .tl.alt { fill: var(--mark); }
-.gw { font-size: 21px; font-weight: 800; fill: var(--quiet); }
+.gw { font-size: 1.45em; font-weight: 800; fill: var(--quiet); }
 .zone { fill: var(--stage); opacity: 0.62; }
 .dot { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-held .dot { transition-duration: 0.08s; }
@@ -187,7 +187,7 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
 .dot.hot.none circle { fill: var(--sheet); stroke: var(--mark); stroke-width: 3; }
 .dot.dim circle { fill: var(--quiet); opacity: 0.45; }
 .dot.pick circle { stroke: var(--mark); stroke-width: 4; }
-.dl { font-size: 14.5px; font-weight: 650; fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.dl { font-weight: 650; fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
 .dl.alt { fill: var(--mark); }
 .ld { stroke: var(--ink); stroke-width: 1; }
 .wh { stroke: var(--quiet); stroke-width: 1.5; opacity: 0.75; }
@@ -205,7 +205,7 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .present .data, .present .more { display: none; }
   .present .stage__rest { flex: 1; display: flex; flex-direction: column; }
   .present .board { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); gap: 36px; }
-  .present .sheet svg[data-chart] { height: 0; min-height: 200px; flex: 1 1 0; }
+  .present .sheet svg[data-chart] { height: 0; min-height: 200px; flex: 1 1 0; font-size: 18.5px; }
   .present .say { font-size: clamp(24px, 2.5vw, 48px); }
   .present .work-line { font-size: 22px; }
   .present .tape { --th: 88px; --flag: 40px; margin: 10px 0 22px; }
@@ -215,9 +215,6 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .present .side p { font-size: 24px; line-height: 1.4; }
   .present .stage__rest .btn { font-size: 20px; min-height: 50px; }
   .present .key { font-size: 19px; }
-  .present .ax { font-size: 18px; }
-  .present .tl, .present .dl { font-size: 18.5px; }
-  .present .gw { font-size: 28px; }
   .present .opts { padding-top: 14px; }
   /* Free exploration has more to fit beside the sheet than a guided step does */
   .present .side h3 { display: none; }
@@ -248,7 +245,7 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .present .sheet svg[data-chart] { height: 380px; flex: none; }
 }
 @media screen and (max-height: 860px) and (min-width: 1181px) {
-  .present .stage { padding: 10px 0; }
+  .present .stage { padding: 8px 0 6px; }
   .present .bar { padding-bottom: 4px; }
   .present .tape { --th: 60px; --flag: 32px; margin: 4px 0 14px; }
   .present .tape__flag { font-size: 16px; line-height: 22px; }
@@ -272,12 +269,10 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .present .sum i { height: 6px; margin-top: 4px; }
   .present .matrix tfoot :is(th, td) { padding-top: 6px; }
   .present .stage__rest .btn { font-size: 17px; min-height: 44px; }
-  .present .ax, .present .tl, .present .dl { font-size: 15px; }
-  .present .gw { font-size: 21px; }
   .present .key { font-size: 16px; padding-top: 4px; }
   .present .opts { padding-top: 8px; }
   .present .sheet { padding: 10px 14px 8px; }
-  .present .sheet svg[data-chart] { min-height: 150px; }
+  .present .sheet svg[data-chart] { min-height: 150px; font-size: 15px; }
 }
 @media (max-width: 1180px) {
   .tape__ruler text.t-l { font-size: 30px; }
@@ -294,9 +289,8 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .tape__ruler text.t-l.wordy { font-size: 16px; transform: translateX(-4px); }
   .tape__ruler text.t-l.t-end { text-anchor: end; transform: translateX(-16px); }
   .sheet { margin-inline: calc(-1 * var(--pad) + 8px); padding: 10px; }
-  .sheet svg[data-chart] { height: 360px; }
-  .gw { font-size: 16px; }
-  .ax, .tl, .dl { font-size: 13px; }
+  .sheet svg[data-chart] { height: 360px; font-size: 13px; }
+  .gw { font-size: 1.25em; }
 }
 /* On phones each row becomes a small block: its name and result, then the detail. */
 @media (max-width: 640px) {

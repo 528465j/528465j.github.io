@@ -14,7 +14,7 @@ import { walk } from "../demos/walk.ts";
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const lines = Object.fromEntries(projects.filter((p) => p.data.demo).map((p) => [p.data.demo!, p.data.line]));
 const start = { lines, site: SITE_URL };
-const view = walk.view({ ...walk.initial, ...start }, { w: 820, h: 430, track: 1396, present: false });
+const view = walk.view({ ...walk.initial, ...start }, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
 const slugs = Object.fromEntries(DEMOS.map((d) => [d.id, d.slug]));
 const rest = projects.filter((p) => !p.data.demo && p.data.home);
 ---

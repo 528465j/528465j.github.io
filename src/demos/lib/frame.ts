@@ -24,7 +24,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   const size = (): Size => {
     const svg = part("sheet")?.querySelector("svg[data-chart]");
     const track = stage.querySelector(".tape__track")?.clientWidth || 1396;
-    return { w: Math.round(svg?.clientWidth || 820), h: Math.round(svg?.clientHeight || 430), track, present: presenting() };
+    const text = svg ? parseFloat(getComputedStyle(svg).fontSize) : 14.5;
+    return { w: Math.round(svg?.clientWidth || 820), h: Math.round(svg?.clientHeight || 430), text, track, present: presenting() };
   };
 
   function draw(): void {
@@ -32,7 +33,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     render(room);
     // New words beside the sheet can leave the chart more or less room. Draw it again to fit.
     const now = size();
-    if (Math.abs(now.w - room.w) > 1 || Math.abs(now.h - room.h) > 1 || now.track !== room.track) render(now);
+    if (Math.abs(now.w - room.w) > 1 || Math.abs(now.h - room.h) > 1 || now.text !== room.text || now.track !== room.track) render(now);
     stage.dispatchEvent(new CustomEvent("demo:draw", { detail: { step: state.step, ask: state.ask }, bubbles: true }));
   }
 

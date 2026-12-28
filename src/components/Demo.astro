@@ -17,7 +17,7 @@ interface Props {
 const { id, mini = false, start = {}, name } = Astro.props;
 const { demo } = all[id];
 const state = { ...demo.initial, ...start };
-const view = demo.view(state, { w: 820, h: 430, track: 1396, present: false });
+const view = demo.view(state, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
 ---
 
 <section class="stage" data-demo={id} data-start={JSON.stringify(start)} data-mini={mini ? "" : undefined} aria-label={mini ? "A rule you can try" : "Working demo"}>

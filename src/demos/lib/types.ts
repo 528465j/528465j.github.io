@@ -14,6 +14,8 @@ export interface Size {
   /** The chart, in pixels. */
   w: number;
   h: number;
+  /** The size of the chart's words, in pixels. */
+  text: number;
   /** The length of the tape, in pixels. */
   track: number;
   present: boolean;
