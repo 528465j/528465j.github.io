@@ -70,6 +70,8 @@ export interface Demo<S extends BaseState = any> {
   /** The tape moved. Returns the change it makes. */
   pull: (state: S, handle: string, value: number) => Partial<S>;
   steps: Step<S>[];
+  /** A heading for the buttons below, where “Try to break it” would be the wrong tone. */
+  breaksTitle?: string;
   breaks: Break<S>[];
   questions: Question<S>[];
 }

@@ -10,6 +10,9 @@ import * as cloud from "../src/demos/cloud/model.ts";
 import { lab as cloudLab } from "../src/demos/cloud/lab.ts";
 import { DAYS, iso, rate } from "../src/demos/ga4/model.ts";
 import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
+import { demo as healthDemo } from "../src/demos/health/demo.ts";
+import { lab as healthLab } from "../src/demos/health/lab.ts";
+import { PLACES as REGIONS } from "../src/demos/health/model.ts";
 import * as nps from "../src/demos/nps/model.ts";
 import { lab as npsLab } from "../src/demos/nps/lab.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
@@ -184,6 +187,13 @@ function agree(name, id, lab, states) {
   const states = [];
   for (const which of [0, 1, 2]) for (const raw of [0, 1]) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw, k });
   agree("Segmentation", "segments", segmentsLab, states);
+}
+
+{
+  // Every question and place, in both surveys, with the blanks counted and left out.
+  const states = [];
+  for (let q = 0; q < healthDemo.view(healthDemo.initial, { w: 820, h: 430, text: 14.5, track: 1396, present: false }).tape.ticks.length; q++) for (const pick of REGIONS.keys()) for (const before of [0, 1]) for (const drop of [0, 1]) states.push({ ...healthDemo.initial, q, pick, before, drop });
+  agree("Mental health", "health", healthLab, states);
 }
 
 const different = (await Promise.all(python)).flat();

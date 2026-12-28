@@ -187,6 +187,8 @@ html:not(.js) .needs-js { display: none !important; }
 .pile > * + * { margin-top: 48px; }
 .real dt { font-size: 18.5px; font-weight: 780; }
 .real dd { margin-top: 3px; max-width: 62ch; }
+.real .from { display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 16px; }
+.real .from a { padding: 5px 0; }
 .note { color: var(--quiet); font-size: 15.5px; line-height: 1.5; max-width: 78ch; }
 .lock { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 3px; font-weight: 700; }
 .lock svg { flex: none; }

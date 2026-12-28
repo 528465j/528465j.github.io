@@ -89,6 +89,7 @@ const view = demo.view(state, { w: 820, h: 430, text: 14.5, track: 1396, present
     pricing: () => import("../demos/pricing/index.ts"),
     sql: () => import("../demos/sql/index.ts"),
     segments: () => import("../demos/segments/index.ts"),
+    health: () => import("../demos/health/index.ts"),
   };
   for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {
     load[stage.dataset.demo!]().then(({ demo, lab, checks, wire }) => {

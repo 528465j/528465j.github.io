@@ -1,0 +1,30 @@
+-- Answer holds a row for each survey, question and place.
+-- Power Query built it from three sources with three shapes.
+-- Beside is a second list of places, not joined to Answer.
+Figure = SUM ( Answer[Answer] )
+
+Margin = SUM ( Answer[Margin] )
+
+Comes =
+IF (
+    SELECTEDVALUE ( Question[Leads] ) = "Least",
+    RANKX ( ALL ( Place[Place] ), [Figure], , ASC ),
+    RANKX ( ALL ( Place[Place] ), [Figure], , DESC )
+)
+
+-- Two figures differ once they are further apart
+-- than both margins allow together
+Too close to call =
+VAR Chosen = SELECTEDVALUE ( Beside[Place] )
+VAR Theirs =
+    CALCULATE ( [Figure], Place[Place] = Chosen )
+VAR TheirMargin =
+    CALCULATE ( [Margin], Place[Place] = Chosen )
+RETURN
+    SELECTEDVALUE ( Place[Place] ) <> Chosen
+        && ABS ( [Figure] - Theirs )
+            <= SQRT ( [Margin] ^ 2 + TheirMargin ^ 2 )
+
+-- Kept off the front page: an average hides the extremes
+Average position =
+AVERAGEX ( VALUES ( Question[Question] ), [Comes] )

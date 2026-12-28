@@ -33,6 +33,6 @@ export function sideHtml<S extends BaseState>(demo: Demo<S>, state: S, view: Vie
     `<h2 data-k="h">${esc(view.title)}</h2>` +
     view.text.map((t, i) => `<p data-k="p${i}">${whole(t)}</p>`).join("") +
     button("walk", "Walk through it", 'data-step="1"', true) +
-    `<h3 data-k="h3">Try to break it</h3><div class="go" data-k="go">${breaks}${button("reset", "Reset", "data-reset")}</div>`
+    `<h3 data-k="h3">${esc(demo.breaksTitle ?? "Try to break it")}</h3><div class="go" data-k="go">${breaks}${button("reset", "Reset", "data-reset")}</div>`
   );
 }

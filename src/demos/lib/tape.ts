@@ -18,6 +18,8 @@ export interface Handle {
   key: string;
   at: number;
   flag: string;
+  /** What a screen reader says for the flag, when the flag alone is too short. */
+  says?: string;
   name: string;
   value: number;
   min: number;
@@ -65,7 +67,7 @@ export function tapeHtml(t: Tape): string {
   }
   t.handles.forEach((h, i) => {
     on +=
-      `<input type="range" data-k="in-${h.key}" data-pull="${h.key}" min="${h.min}" max="${h.max}" step="${h.step ?? 1}" value="${h.value}" aria-label="${esc(h.name)}" aria-valuetext="${esc(h.flag)}">` +
+      `<input type="range" data-k="in-${h.key}" data-pull="${h.key}" min="${h.min}" max="${h.max}" step="${h.step ?? 1}" value="${h.value}" aria-label="${esc(h.name)}" aria-valuetext="${esc(h.says ?? h.flag)}">` +
       `<div class="tape__end" data-k="end-${h.key}" data-end="${i}" style="left:${p(h.at)}"><span class="tape__flag" style="--at:${h.at.toFixed(4)}">${esc(h.flag)}</span></div>`;
   });
   return (

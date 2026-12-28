@@ -8,6 +8,7 @@ export const DEMOS = [
   { id: "pricing", slug: "telstra-pricing-promo-lookup", name: "Pricing and promo lookup" },
   { id: "sql", slug: "sql-business-insights-proapp", name: "SQL-driven business insights" },
   { id: "segments", slug: "customer-segmentation-retail", name: "Customer segmentation" },
+  { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

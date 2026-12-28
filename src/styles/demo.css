@@ -104,6 +104,14 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .cut { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--quiet); }
 .cut span { position: absolute; right: 0; bottom: 34px; font-size: 15px; line-height: 20px; color: var(--quiet); }
 
+/* Every place's position on every question, joined up across the tape */
+.positions, .positions svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.positions polyline { fill: none; stroke: var(--low); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.positions polyline.me { stroke: var(--mark); stroke-width: 4; }
+.positions b { position: absolute; margin-left: 9px; padding: 0 5px; transform: translateY(-50%); border-radius: 2px; background: var(--stage); color: var(--quiet); font-size: 15px; line-height: 17px; font-weight: 550; }
+.positions b.now { color: var(--ink); font-weight: 780; }
+.positions b.me { background: var(--mark); color: var(--on-mark); font-weight: 780; }
+
 /* What applies along each stretch of the tape */
 .along { position: absolute; inset: 4px 0 10px; }
 .along span { position: absolute; top: 0; bottom: 0; padding: 0 9px; border: 2px solid var(--stage); border-width: 0 1px; background: var(--rule); font-size: 16px; line-height: 32px; font-weight: 650; white-space: nowrap; overflow: hidden; }
@@ -268,7 +276,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .dl { font-weight: 650; fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
 .dl.alt { fill: var(--mark); }
 .ld { stroke: var(--ink); stroke-width: 1; }
-.wh { stroke: var(--quiet); stroke-width: 1.5; opacity: 0.75; }
+.wh { fill: none; stroke: var(--quiet); stroke-width: 1.5; opacity: 0.75; }
 /* Customers as dots, the cuts between the groups, and what each group is worth */
 .crowd polygon { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; cursor: pointer; }
 .crowd .dots { fill: none; stroke: var(--quiet); stroke-width: 3.6; stroke-linecap: round; opacity: 0.62; pointer-events: none; }
@@ -289,6 +297,17 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .part.on rect { fill: var(--mark); }
 .part.on path { fill: var(--mark); fill-opacity: 0.32; }
 .part.on text:not(.no) { fill: var(--on-mark); }
+
+/* One question's figures, a row for each place */
+.cap { margin-bottom: 8px; font-size: 16px; line-height: 1.35; font-weight: 700; }
+.placing { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.placing text { font-variant-numeric: tabular-nums; }
+.placing .hit { fill: transparent; }
+.placing .nm { fill: var(--ink); font-weight: 600; }
+.placing.on .nm { font-weight: 820; }
+.placing.on .wh { stroke: var(--mark); stroke-width: 2.5; opacity: 1; }
+.placing .gap { stroke: var(--low); stroke-width: 2; }
+.placing .ref { stroke: var(--quiet); stroke-width: 2.5; }
 
 /* Six months side by side, with the raw rows as an outline */
 .months .now { fill: var(--ink); }
@@ -324,6 +343,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .side p { font-size: 24px; line-height: 1.4; }
   .present .stage__rest .btn { font-size: 20px; min-height: 50px; }
   .present .key { font-size: 19px; }
+  .present .cap { font-size: 19px; margin-bottom: 4px; }
   .present .opts { padding-top: 14px; }
   /* Free exploration has more to fit beside the sheet than a guided step does */
   .present .side h3 { display: none; }
@@ -357,7 +377,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .board, .present .board { grid-template-columns: minmax(0, 1fr); }
   .present .sheet svg[data-chart] { height: 380px; flex: none; }
 }
-@media screen and (max-height: 860px) and (min-width: 1181px) {
+@media screen and (max-height: 900px) and (min-width: 1181px) {
   .present .stage { padding: 8px 0 6px; }
   .present .bar { padding-bottom: 4px; }
   .present .tape { --th: 60px; --flag: 32px; margin: 4px 0 14px; }
@@ -367,8 +387,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .say { font-size: clamp(24px, 2.2vw, 40px); line-height: 1.34; }
   .present .work-line { font-size: 18px; margin-top: 2px; min-height: 44px; }
   .present .side { gap: 10px; }
-  .present .side h2 { font-size: 27px; }
-  .present .side p { font-size: 18.5px; line-height: 1.38; }
+  .present .side h2 { font-size: clamp(27px, 3.4vh, 31px); }
+  .present .side p { font-size: clamp(18.5px, 2.3vh, 21px); line-height: 1.38; }
   .present .side:has([data-break]) { gap: 8px; }
   .present .side:has([data-break]) h2 { font-size: 25px; }
   .present .side:has([data-break]) p { font-size: 17px; }
@@ -384,9 +404,27 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .matrix tfoot :is(th, td) { padding-top: 6px; }
   .present .stage__rest .btn { font-size: 17px; min-height: 44px; }
   .present .key { font-size: 16px; padding-top: 4px; }
+  .present .cap { font-size: 15.5px; }
   .present .opts { padding-top: 8px; }
   .present .sheet { padding: 10px 14px 8px; }
   .present .sheet svg[data-chart] { min-height: 150px; font-size: 15px; }
+}
+/* A browser window on a small laptop */
+@media screen and (max-height: 700px) and (min-width: 1181px) {
+  .present .stage { padding: 3px 0 0; }
+  .present .bar { padding-bottom: 0; }
+  .present .tape { --th: 46px; --flag: 28px; margin: 2px 0 6px; }
+  .present .tape__flag { font-size: 15px; line-height: 19px; }
+  .present .tape__ruler text.t-l { font-size: 23px; }
+  .present .say { line-height: 1.27; }
+  .present .work-line { min-height: 30px; font-size: 17px; }
+  .present .side:has([data-break]) { gap: 6px 8px; }
+  .present .side:has([data-break]) h2 { font-size: 23px; }
+  .present .side:has([data-break]) p { font-size: 16px; line-height: 1.34; }
+  .present .side:has([data-break]) .btn { min-height: 34px; padding: 2px 12px; }
+  .present .sheet { padding: 6px 12px 5px; }
+  .present .sheet svg[data-chart] { min-height: 132px; }
+  .present .opts { padding-top: 6px; }
 }
 @media (max-width: 1180px) {
   .tape__ruler text.t-l { font-size: 30px; }
@@ -448,6 +486,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .gain b { font-size: 14px; }
   .gain.here b { left: calc(50% + 3px); padding: 0; font-size: 16px; }
   .spot.here b { font-size: 18px; }
+  .positions b { margin-left: 5px; padding: 0 3px; font-size: 13px; line-height: 16px; }
+  .cap { font-size: 15px; }
   .offers, .offers tbody { display: block; }
   .offers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .offers tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 6px 0 12px; border-bottom: 1px solid var(--rule); }
@@ -474,5 +514,5 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .pace td:last-child { grid-column: 1 / -1; }
   .strip { height: 30px; }
 }
-@media (prefers-reduced-motion: reduce) { .dot, .sum i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dot, .placing, .sum i { transition: none; } }
 @media (forced-colors: active) { .tape__end::before, .prog i, .key i { forced-color-adjust: none; } }

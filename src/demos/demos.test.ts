@@ -8,6 +8,8 @@ import { tapeHtml } from "./lib/tape.ts";
 import type { BaseState, Demo, Size, View } from "./lib/types.ts";
 import * as cloud from "./cloud/model.ts";
 import * as ga4 from "./ga4/model.ts";
+import * as health from "./health/model.ts";
+import * as published from "./health/published.ts";
 import * as nps from "./nps/model.ts";
 import * as pricing from "./pricing/model.ts";
 import * as sales from "./sales/model.ts";
@@ -180,6 +182,30 @@ test("segments: the figures in the steps, questions and breaks", () => {
   assert.equal(share(fitted(0, false), 5), 95);
   assert.deepEqual([stopAt(fitted(2, true)), share(fitted(2, true), 4), share(byChance(2), 4)], [4, 75, 75]);
   assert.deepEqual([Math.round(worked(0, true).unit[0]), Math.round(worked(0, true).unit[1] / 1000)], [17, 39]);
+});
+
+test("health: the figures in the steps, questions and breaks", () => {
+  const { AVERAGE, CARE, MISSED, NT, PEOPLE, SHARE, WA, answers, tooClose } = health;
+  const { AIHW, BEFORE, NOW, USED } = published;
+  const [VIC, SA, TAS] = [1, 4, 5];
+  const [now, before] = [answers(NOW, false), answers(BEFORE, false)];
+  const first = (all: health.Answer[][], q: number) => all[q].findIndex((a) => a.comes === 1);
+  assert.deepEqual([PEOPLE, SHARE, CARE, MISSED].map((q) => first(now, q)), [0, VIC, NT, VIC]);
+  assert.deepEqual(now.map((l) => l[NT].comes), [5, 7, 1, 7, 6], "5th, last, first, last, and joint last on average");
+  assert.equal(now[AVERAGE][TAS].comes, 6, "Tasmania shares that last position");
+  assert.deepEqual([now[CARE][VIC].comes, now[MISSED][VIC].comes], [7, 1], "Victoria is the mirror image");
+
+  const clear = now[SHARE].flatMap((a, i) => (i === NT || tooClose(a, now[SHARE][NT]) ? [] : [i]));
+  assert.deepEqual(clear, [VIC], "only Victoria is clearly above the Northern Territory on distress");
+  assert.ok(tooClose(now[SHARE][NT], now[SHARE][WA]), "25.7% and 26.0% can't be told apart");
+
+  assert.equal(first(before, SHARE), SA, "South Australia came first in 2018-19");
+  assert.deepEqual([Math.round(NOW.share[WA]), AIHW.wa, 1000 * NOW.high[WA], NOW.blank[WA]], [26, 29, 17700, 9.4]);
+  for (const y of [NOW, BEFORE]) assert.deepEqual(answers(y, true)[SHARE].map((a) => a.comes)[NT], 7);
+  assert.deepEqual(answers(NOW, true)[SHARE].map((a) => a.comes), now[SHARE].map((a) => a.comes), "leaving out the blanks keeps the order");
+
+  assert.equal(Math.min(...USED), USED[NT]);
+  assert.deepEqual([...NOW.teams].sort((a, b) => a - b).slice(0, 2), [NOW.teams[TAS], NOW.teams[NT]], "second lowest after Tasmania");
 });
 
 test("cloud: the figures in the questions and on the project page", () => {
