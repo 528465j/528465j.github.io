@@ -1,0 +1,79 @@
+---
+// Vergence only: the columns that wait for a person, and the real code to run on them.
+import Figure from "./Figure.astro";
+import { GATE, RUNS } from "../demos/vergence/model.ts";
+import data from "../demos/vergence/runs.json";
+
+const names = [...new Set(GATE.waiting.map((w) => w.from))];
+const rows = names.map((from) => {
+  const w = GATE.waiting.filter((x) => x.from === from);
+  return { ...w[0], both: w.length > 1 };
+});
+const matched = GATE.columns - GATE.waiting.length;
+const recorded = [`$ python -m src.run --client CLIENT_A\n${GATE.first}`, `$ python -m src.approve --client CLIENT_A --approve-all\n${GATE.approved}`, `$ python -m src.run --client CLIENT_A\n${data.runs.asis.says}`].join("\n");
+---
+
+<section class="wide gate" data-gate>
+  <div class="gate__fig"><Figure name="gate" alt="Crates on a belt, with one held at a gate" /></div>
+  <div class="gate__say">
+    <h2>Nothing runs until a person approves the columns</h2>
+    <p>
+      On the first run, rules match {matched} of {GATE.columns} columns. The other {GATE.waiting.length} wait, each with a proposal. Once a person approves them, they go on record, so the second run matches all {GATE.columns} and asks no model.
+    </p>
+    <table class="maps">
+      <thead>
+        <tr><th scope="col">Column in the file</th><th scope="col">Field proposed, and why</th><th scope="col" class="n">Confidence</th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row">{r.from}</th>
+              <td>
+                {r.to}{r.both ? ", in both files" : ""} <small>{r.why}</small>
+              </td>
+              <td class="n">{r.confidence.toFixed(2)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="note">The model step is a stand-in that returns fixed proposals, so anyone can run it without a key.</p>
+    <div class="needs-js gate__go">
+      <div class="btns">
+        <button type="button" class="btn btn--main" data-g="run">Run the real code here</button>
+        <button type="button" class="btn btn--main" data-g="all" hidden>Approve all {GATE.waiting.length} and run</button>
+        <button type="button" class="btn" data-g="one" hidden>Approve only {rows[0].from} and run</button>
+        <button type="button" class="btn" data-g="again" hidden>Start again</button>
+      </div>
+      <p class="note" data-g="which"></p>
+      <div class="ran" data-g="say" role="status"></div>
+    </div>
+  </div>
+  <div class="gate__out code">
+    <pre class="needs-js" data-g="printed" tabindex="0" aria-label="What the code printed" hidden></pre>
+    <details class="more">
+      <summary>What it printed when this page was made, with {RUNS.asis.received} rows</summary>
+      <pre tabindex="0">{recorded}</pre>
+    </details>
+  </div>
+</section>
+
+<style>
+  .gate { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px var(--gap); align-items: stretch; }
+  .gate__fig { display: flex; align-items: center; justify-content: center; padding: 28px; border-radius: 3px; background: var(--stage); }
+  .gate__fig :global(.fig) { height: auto; width: 100%; max-width: 500px; }
+  .gate__say > p { font-size: 18px; line-height: 1.5; max-width: 62ch; }
+  .gate__say .note { font-size: 15.5px; }
+  .gate__go { margin-top: 18px; }
+  .gate__go .note { margin-top: 12px; }
+  .gate__out { grid-column: 1 / -1; }
+  .maps { margin: 18px 0 14px; }
+  .maps th, .maps td { padding-block: 9px; }
+  .maps small { display: block; font-size: 15px; color: var(--quiet); }
+  @media (max-width: 1020px) {
+    .gate { grid-template-columns: minmax(0, 1fr); }
+    .gate__fig { max-height: 320px; }
+    .gate__fig :global(.fig) { max-height: 264px; }
+  }
+</style>

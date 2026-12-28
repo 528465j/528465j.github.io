@@ -28,7 +28,16 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   };
 
   function draw(): void {
-    const v = demo.view(state, size());
+    const room = size();
+    render(room);
+    // New words beside the sheet can leave the chart more or less room. Draw it again to fit.
+    const now = size();
+    if (Math.abs(now.w - room.w) > 1 || Math.abs(now.h - room.h) > 1 || now.track !== room.track) render(now);
+    stage.dispatchEvent(new CustomEvent("demo:draw", { detail: { step: state.step, ask: state.ask }, bubbles: true }));
+  }
+
+  function render(room: Size): void {
+    const v = demo.view(state, room);
     const put = (name: string, text: string | undefined) => {
       const el = part(name);
       if (el && text !== undefined) morph(el, text);
@@ -43,7 +52,6 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     if (v.table) put("table", v.table);
     stage.classList.toggle("is-held", holding);
     placeFlags();
-    stage.dispatchEvent(new CustomEvent("demo:draw", { detail: { step: state.step, ask: state.ask }, bubbles: true }));
   }
 
   /** Any change made by hand leaves the guided steps but keeps what is on screen. */

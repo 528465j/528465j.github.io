@@ -7,16 +7,16 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
+    "engines": "node scripts/engines.mjs",
+    "dev": "npm run engines && astro dev",
+    "build": "npm run engines && astro build",
     "preview": "astro preview",
-    "astro": "astro",
     "test": "node --test \"src/**/*.test.ts\"",
     "check": "node checks/run.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3",
+    "pyodide": "314.0.8",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {

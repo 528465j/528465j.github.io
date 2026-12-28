@@ -5,6 +5,7 @@ import Demo from "../../components/Demo.astro";
 import Asks from "../../components/Asks.astro";
 import Checks from "../../components/Checks.astro";
 import Code from "../../components/Code.astro";
+import Gate from "../../components/Gate.astro";
 import ProjectList from "../../components/ProjectList.astro";
 import Proof from "../../components/Proof.astro";
 import Real from "../../components/Real.astro";
@@ -93,6 +94,7 @@ const short = d.title.length < 14;
         </section>
       )
     }
+    {d.demo === "vergence" && <Gate />}
     {rule.length > 0 && <Code blocks={rule} />}
     {
       checks && (

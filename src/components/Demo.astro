@@ -15,7 +15,7 @@ interface Props {
   name?: string;
 }
 const { id, mini = false, start = {}, name } = Astro.props;
-const demo = all[id]!.demo;
+const { demo } = all[id];
 const state = { ...demo.initial, ...start };
 const view = demo.view(state, { w: 820, h: 430, track: 1396, present: false });
 ---
@@ -82,11 +82,12 @@ const view = demo.view(state, { w: 820, h: 430, track: 1396, present: false });
 
   const load: Record<string, () => Promise<any>> = {
     ga4: () => import("../demos/ga4/index.ts"),
+    vergence: () => import("../demos/vergence/index.ts"),
     cloud: () => import("../demos/cloud/index.ts"),
     nps: () => import("../demos/nps/index.ts"),
   };
   for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {
-    load[stage.dataset.demo!]().then(({ demo, lab, checks }) => {
+    load[stage.dataset.demo!]().then(({ demo, lab, checks, wire }) => {
       const live = mount(stage, demo, JSON.parse(stage.dataset.start || "{}"));
       stage.dataset.ready = "";
       if (stage.dataset.mini !== undefined) return;
@@ -95,6 +96,7 @@ const view = demo.view(state, { w: 820, h: 430, track: 1396, present: false });
       if (code) wireCode(code, live, lab);
       const list = document.querySelector<HTMLElement>("[data-checks]");
       if (list && checks) wireChecks(list, checks);
+      wire?.(live);
     });
   }
 </script>

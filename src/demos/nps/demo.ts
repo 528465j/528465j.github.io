@@ -168,7 +168,7 @@ function sheet(s: State, team: Line[]): string {
 }
 
 const KEY =
-  '<span><i class="k-a"></i>Advocates, 9 to 10</span><span><i class="k-p"></i>Passives, 7 to 8</span><span><i class="k-d"></i>Detractors, 0 to 6</span><span>± is how far monthly scores swing around their average</span>';
+  '<span><i class="k-a"></i>Advocates, 9 to 10</span><span><i class="k-p"></i>Passives, 7 to 8</span><span><i class="k-d"></i>Detractors, 0 to 6</span><span>± is the typical monthly swing</span>';
 
 function words(s: State, me: Line, team: Line[]): { title: string; text: string[] } {
   const all = store(s);
@@ -248,7 +248,7 @@ export const npsDemo: Demo<State> = {
     },
   ],
   breaks: [
-    { id: "one", label: "One detractor lands today", set: { who: C, extra: 1 } },
+    { id: "one", label: "One more detractor", set: { who: C, extra: 1 } },
     { id: "hundred", label: "A target of 100", set: { who: C, target: 100 } },
     { id: "quiet", label: "A quiet month", set: { who: C, month: 0 } },
   ],

@@ -2,6 +2,8 @@
 dist/
 # generated types and cache
 .astro/
+# the Python runtime, copied from node_modules by scripts/engines.mjs
+public/engines/pyodide/
 # dependencies
 node_modules/
 # logs

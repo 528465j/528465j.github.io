@@ -1,0 +1,376 @@
+{
+ "commit": "e29dbefc44847a95273caee2d2d7f542277509e3",
+ "gate": {
+  "columns": 19,
+  "waiting": [
+   {
+    "file": "gl",
+    "from": "Co Code",
+    "to": "entity",
+    "confidence": 0.88,
+    "why": "column heads a two-character company code"
+   },
+   {
+    "file": "gl",
+    "from": "Per",
+    "to": "period",
+    "confidence": 0.91,
+    "why": "values match the FY2026 period label"
+   },
+   {
+    "file": "gl",
+    "from": "Ln",
+    "to": "line_no",
+    "confidence": 0.94,
+    "why": "small ascending integers restarting per journal"
+   },
+   {
+    "file": "gl",
+    "from": "Ccy",
+    "to": "currency",
+    "confidence": 0.96,
+    "why": "three-letter ISO currency codes"
+   },
+   {
+    "file": "gl",
+    "from": "Src",
+    "to": "source_system",
+    "confidence": 0.89,
+    "why": "constant ERP system identifier across rows"
+   },
+   {
+    "file": "tb",
+    "from": "Co Code",
+    "to": "entity",
+    "confidence": 0.88,
+    "why": "column heads a two-character company code"
+   }
+  ],
+  "first": "REVIEW REQUIRED  6 column(s) need a decision before CLIENT_A can be reconciled.\n  Mapping        : GL  tier1=0 tier2=7 tier3=5 review=5\n                   TB  tier1=0 tier2=6 tier3=1 review=1\n                                                       | model calls: 2 (StubMappingLLM)\n  GL  5 awaiting: Co Code, Per, Ln, Ccy, Src\n      Co Code       -> entity (0.88, tier 3)\n      Per           -> period (0.91, tier 3)\n      Ln            -> line_no (0.94, tier 3)\n      Ccy           -> currency (0.96, tier 3)\n      Src           -> source_system (0.89, tier 3)\n      unresolved canonical fields: entity, period, line_no, currency, source_system\n  TB  1 awaiting: Co Code\n      Co Code       -> entity (0.88, tier 3)\n      unresolved canonical fields: entity\n  Queue written to out/review_queue.json\n  To review and approve:\n      python -m src.approve --client CLIENT_A\n      python -m src.approve --client CLIENT_A --approve-all\n",
+  "approved": "APPROVED  CLIENT_A\n  GL   12 columns written  tier1=0 tier2=7 tier3=5   approved_by: deterministic 7 · human 5\n  TB    7 columns written  tier1=0 tier2=6 tier3=1   approved_by: deterministic 6 · human 1\n  Registry: registry/mappings.json  (19 columns across gl, tb)\n  The next run of CLIENT_A resolves these at tier 1, with no model call.\n"
+ },
+ "runs": {
+  "asis": {
+   "received": 59,
+   "accepted": 59,
+   "aside": 0,
+   "ledger": 51,
+   "found": [
+    {
+     "check": "C1",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
+    },
+    {
+     "check": "C1",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
+    },
+    {
+     "check": "C2",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
+    },
+    {
+     "check": "C3",
+     "value": "95000.00",
+     "cause": "D5",
+     "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
+    },
+    {
+     "check": "C4",
+     "value": "40000.00",
+     "cause": "D4",
+     "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
+    },
+    {
+     "check": "C6",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "2 lines identical across all eight key fields: population rows [42, 50], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
+    }
+   ],
+   "set_aside": [],
+   "says": "RUN RUN-(date)-(id)  |  provider=CLIENT_A  engagement=FY2026-AUDIT  period=FY2026\n  Sources        : 2 files, SHA-256 recorded\n  Rows           : received 59 | accepted 59 | quarantined 0   [control total OK]\n  Mapping        : GL  tier1=12 tier2=0 tier3=0 review=0\n                   TB  tier1=7 tier2=0 tier3=0 review=0\n                                                       | model calls: 0 (StubMappingLLM)\n  Controls run   : 7  (C5 SKIPPED - no prior period loaded)\n  Exceptions     : 9  |  above materiality 7 | below 2\n  By control     : C1 2 · C2 3 · C3 1 · C4 1 · C6 1 · DEDUPE 1\n  Duration       : (time)\n  Artefacts      : out/reconciliation_statement.md, out/exception_register.csv, out/run_log.json, out/review_queue.json\n"
+  },
+  "journal": {
+   "received": 61,
+   "accepted": 61,
+   "aside": 0,
+   "ledger": 53,
+   "found": [
+    {
+     "check": "C1",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
+    },
+    {
+     "check": "C1",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "30000.00",
+     "cause": "journal",
+     "says": "account 1000: General Ledger derives 249470.00 from opening 250000.00 plus debits 156000.00 less credits 156530.00 over 10 lines, against a Trial Balance closing balance of 279470.00; a difference of 30000.00"
+    },
+    {
+     "check": "C2",
+     "value": "30000.00",
+     "cause": "journal",
+     "says": "account 3000: General Ledger derives -345000.00 from opening -405000.00 plus debits 60000.00 less credits 0.00 over 2 lines, against a Trial Balance closing balance of -375000.00; a difference of 30000.00"
+    },
+    {
+     "check": "C2",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
+    },
+    {
+     "check": "C2",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
+    },
+    {
+     "check": "C3",
+     "value": "95000.00",
+     "cause": "D5",
+     "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
+    },
+    {
+     "check": "C4",
+     "value": "40000.00",
+     "cause": "D4",
+     "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
+    },
+    {
+     "check": "C6",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "30000.00",
+     "cause": "journal",
+     "says": "2 lines identical across all eight key fields: population rows [27, 51], journal J-1010 line 1, account 3000, dated 2025-12-31, debit 30000.00 credit 0.00; hash 381b00d66b91"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "30000.00",
+     "cause": "journal",
+     "says": "2 lines identical across all eight key fields: population rows [28, 52], journal J-1010 line 2, account 1000, dated 2025-12-31, debit 0.00 credit 30000.00; hash 8f857f07491b"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "2 lines identical across all eight key fields: population rows [42, 50], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
+    }
+   ],
+   "set_aside": [],
+   "says": "RUN RUN-(date)-(id)  |  provider=CLIENT_A  engagement=FY2026-AUDIT  period=FY2026\n  Sources        : 2 files, SHA-256 recorded\n  Rows           : received 61 | accepted 61 | quarantined 0   [control total OK]\n  Mapping        : GL  tier1=12 tier2=0 tier3=0 review=0\n                   TB  tier1=7 tier2=0 tier3=0 review=0\n                                                       | model calls: 0 (StubMappingLLM)\n  Controls run   : 7  (C5 SKIPPED - no prior period loaded)\n  Exceptions     : 13  |  above materiality 11 | below 2\n  By control     : C1 2 · C2 5 · C3 1 · C4 1 · C6 1 · DEDUPE 3\n  Duration       : (time)\n  Artefacts      : out/reconciliation_statement.md, out/exception_register.csv, out/run_log.json, out/review_queue.json\n"
+  },
+  "garble": {
+   "received": 59,
+   "accepted": 58,
+   "aside": 1,
+   "ledger": 50,
+   "found": [
+    {
+     "check": "C1",
+     "value": "22000.00",
+     "cause": "garble",
+     "says": "journal J-1007 does not self-balance across 2 lines: debits 16000.00 against credits 38000.00, a difference of 22000.00"
+    },
+    {
+     "check": "C1",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
+    },
+    {
+     "check": "C1",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "22000.00",
+     "cause": "garble",
+     "says": "account 2000: General Ledger derives -237200.00 from opening -120000.00 plus debits 16000.00 less credits 133200.00 over 5 lines, against a Trial Balance closing balance of -215200.00; a difference of 22000.00"
+    },
+    {
+     "check": "C2",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
+    },
+    {
+     "check": "C2",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
+    },
+    {
+     "check": "C3",
+     "value": "95000.00",
+     "cause": "D5",
+     "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
+    },
+    {
+     "check": "C4",
+     "value": "40000.00",
+     "cause": "D4",
+     "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
+    },
+    {
+     "check": "C6",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "2 lines identical across all eight key fields: population rows [41, 49], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
+    }
+   ],
+   "set_aside": [
+    {
+     "source_file": "client_a_gl.csv",
+     "source_sha256": "fe2000ad5ce4e3ae28f95ff28892adc50f023ed9ef4e15e95e1ca0e0495dfe4e",
+     "row_number": 19,
+     "rule_id": "V-DECIMAL",
+     "field": "debit",
+     "detail": "'22O00.00' cannot be read as a monetary amount",
+     "failures": [
+      {
+       "rule_id": "V-DECIMAL",
+       "field": "debit",
+       "detail": "'22O00.00' cannot be read as a monetary amount"
+      }
+     ],
+     "raw": {
+      "entity": "AU01",
+      "account_code": "2000",
+      "account_name": "Trade Payables",
+      "posting_date": "2025-10-31",
+      "period": "FY2026",
+      "journal_id": "J-1007",
+      "line_no": "1",
+      "description": "Supplier payment - run 1",
+      "debit": "22O00.00",
+      "credit": "0.00",
+      "currency": "AUD",
+      "source_system": "ERP-X"
+     }
+    }
+   ],
+   "says": "RUN RUN-(date)-(id)  |  provider=CLIENT_A  engagement=FY2026-AUDIT  period=FY2026\n  Sources        : 2 files, SHA-256 recorded\n  Rows           : received 59 | accepted 58 | quarantined 1   [control total OK]\n  Mapping        : GL  tier1=12 tier2=0 tier3=0 review=0\n                   TB  tier1=7 tier2=0 tier3=0 review=0\n                                                       | model calls: 0 (StubMappingLLM)\n  Controls run   : 7  (C5 SKIPPED - no prior period loaded)\n  Exceptions     : 11  |  above materiality 9 | below 2\n  By control     : C1 3 · C2 4 · C3 1 · C4 1 · C6 1 · DEDUPE 1\n  Duration       : (time)\n  Artefacts      : out/reconciliation_statement.md, out/exception_register.csv, out/run_log.json, out/review_queue.json\n"
+  },
+  "both": {
+   "received": 57,
+   "accepted": 57,
+   "aside": 0,
+   "ledger": 49,
+   "found": [
+    {
+     "check": "C1",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
+    },
+    {
+     "check": "C1",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "account 4100: General Ledger derives -303500.00 from opening 0.00 plus debits 0.00 less credits 303500.00 over 4 lines, against a Trial Balance closing balance of -301650.00; a difference of 1850.00"
+    },
+    {
+     "check": "C2",
+     "value": "250.00",
+     "cause": "D1",
+     "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
+    },
+    {
+     "check": "C2",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
+    },
+    {
+     "check": "C3",
+     "value": "95000.00",
+     "cause": "D5",
+     "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
+    },
+    {
+     "check": "C4",
+     "value": "40000.00",
+     "cause": "D4",
+     "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
+    },
+    {
+     "check": "C6",
+     "value": "1850.00",
+     "cause": "D3",
+     "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -301650.00 does not follow from opening 0.00 plus debits 0.00 less credits 303500.00 (-303500.00), a difference of 1850.00"
+    },
+    {
+     "check": "DEDUPE",
+     "value": "1200.00",
+     "cause": "D2",
+     "says": "2 lines identical across all eight key fields: population rows [40, 48], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
+    }
+   ],
+   "set_aside": [],
+   "says": "RUN RUN-(date)-(id)  |  provider=CLIENT_A  engagement=FY2026-AUDIT  period=FY2026\n  Sources        : 2 files, SHA-256 recorded\n  Rows           : received 57 | accepted 57 | quarantined 0   [control total OK]\n  Mapping        : GL  tier1=12 tier2=0 tier3=0 review=0\n                   TB  tier1=7 tier2=0 tier3=0 review=0\n                                                       | model calls: 0 (StubMappingLLM)\n  Controls run   : 7  (C5 SKIPPED - no prior period loaded)\n  Exceptions     : 9  |  above materiality 7 | below 2\n  By control     : C1 2 · C2 3 · C3 1 · C4 1 · C6 1 · DEDUPE 1\n  Duration       : (time)\n  Artefacts      : out/reconciliation_statement.md, out/exception_register.csv, out/run_log.json, out/review_queue.json\n"
+  }
+ }
+}

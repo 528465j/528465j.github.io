@@ -2,6 +2,9 @@
 // Shiki themes only take hex, so a stand-in colour is swapped for the page's variable afterwards.
 const COMMENT = "#010203";
 
+/** Names in the rule files that the highlighter takes for keywords. */
+const NAMES = new Set(["sessions", "page", "site", "credits", "day"]);
+
 export const codeTheme = {
   name: "tape",
   type: "light" as const,
@@ -20,8 +23,9 @@ export const siteColours = {
     node.properties.style = "";
   },
   span(node: any) {
-    const style = String(node.properties.style ?? "");
-    node.properties.style = style.replace(/color:#010203/i, "color:var(--quiet)").replace(/color:#141412;?/i, "");
-    if (!node.properties.style) delete node.properties.style;
+    let style = String(node.properties.style ?? "").replace(/color:#010203/i, "color:var(--quiet)").replace(/color:#141412;?/i, "");
+    if (NAMES.has(String(node.children?.[0]?.value ?? "").trim().toLowerCase())) style = style.replace(/font-weight:bold;?/i, "");
+    node.properties.style = style;
+    if (!style) delete node.properties.style;
   },
 };

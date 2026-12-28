@@ -5,6 +5,8 @@ export interface Tick {
   at: number;
   size: "s" | "m" | "l";
   label?: string;
+  /** A shorter label for narrow screens. */
+  brief?: string;
   /** Left out on narrow screens. */
   thin?: boolean;
 }
@@ -40,8 +42,13 @@ export function tapeHtml(t: Tape): string {
     ruler += `<rect class="${cls}" x="${p(k.at)}"/>`;
     // A long mark carries its label at the foot of the tape, a middle one just below its own end.
     // On a phone, a wide label near the right end moves to the left of its mark, or it would be cut off.
-    const fit = `${k.label && k.label.length > 5 ? " wordy" : ""}${k.label && k.label.length > 2 && k.at > 0.9 ? " t-end" : ""}`;
-    if (k.label) ruler += `<text class="${cls}${fit}" x="${p(k.at)}" ${k.size === "l" ? 'y="100%" dx="9" dy="-12"' : 'y="34%" dx="6"'}>${esc(k.label)}</text>`;
+    const place = k.size === "l" ? 'y="100%" dx="9" dy="-12"' : 'y="34%" dx="6"';
+    const write = (label: string, extra: string): string => {
+      const fit = `${label.length > 5 ? " wordy" : ""}${label.length > 2 && k.at > 0.9 ? " t-end" : ""}`;
+      return `<text class="${cls}${fit}${extra}" x="${p(k.at)}" ${place}>${esc(label)}</text>`;
+    };
+    if (k.label) ruler += write(k.label, k.brief ? " full" : "");
+    if (k.brief) ruler += write(k.brief, " brief");
   }
   const [a, b] = t.handles;
   let on = "";
@@ -56,7 +63,7 @@ export function tapeHtml(t: Tape): string {
       `<div class="tape__end" data-k="end-${h.key}" data-end="${i}" style="left:${p(h.at)}"><span class="tape__flag" style="--at:${h.at.toFixed(4)}">${esc(h.flag)}</span></div>`;
   });
   return (
-    `<div class="tape${t.stretch ? " tape--two" : ""}${t.pins === undefined ? "" : " tape--pins"}"${t.lift ? ` style="--pins:${t.lift}px"` : ""}>` +
+    `<div class="tape${t.stretch ? " tape--two" : ""}${t.pins === undefined ? "" : " tape--pins"}${a ? "" : " tape--bare"}"${t.lift ? ` style="--pins:${t.lift}px"` : ""}>` +
     (t.pins === undefined ? "" : `<div class="tape__pins">${t.pins}</div>`) +
     `<div class="tape__strip"><svg class="tape__ruler" aria-hidden="true" focusable="false">${ruler}</svg></div>` +
     `<div class="tape__track">${on}</div></div>`

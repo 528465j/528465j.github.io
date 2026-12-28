@@ -12,6 +12,8 @@ themes: ["technical-ai-ml"]
 roles: ["data-engineer", "analytics-engineer", "data-scientist", "data-analyst"]
 outcomes: ["9 differences traced to 5 planted errors", "19 columns matched from the registry on the second run, with no model calls", "The same register from three mapping paths, run identifier aside", "16 tests, all passing"]
 demo: vergence
+code:
+  py: "The ledger to trial balance check, copied unchanged from src/s4_reconcile.py in the public repository."
 real:
   - t: "Real"
     d: "The code. Every figure here is output from the public repository, run unchanged. You can run it again in this page."

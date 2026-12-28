@@ -26,6 +26,7 @@ button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var
 .tape__ruler text { fill: #141412; font-weight: 800; font-stretch: 75%; }
 .tape__ruler text.t-l { font-size: 38px; }
 .tape__ruler text.t-m { font-size: 19px; font-weight: 700; }
+.tape__ruler .brief { display: none; }
 .tape__track { position: absolute; inset: 0 var(--edge); }
 .tape__off { position: absolute; top: var(--flag); height: var(--th); background: var(--stage); opacity: 0.76; pointer-events: none; }
 .tape__grab { position: absolute; top: var(--flag); height: var(--th); cursor: grab; }
@@ -45,6 +46,8 @@ button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var
 
 /* Marks above the tape */
 .tape--pins { --pins: 30px; padding-top: calc(var(--flag) + var(--pins)); }
+/* No line on the tape yet, so no room is kept for its flag */
+.tape.tape--bare { --flag: 8px; }
 .tape__pins { position: absolute; left: var(--edge); right: var(--edge); top: var(--flag); height: var(--pins, 0px); z-index: 1; pointer-events: none; }
 .tape--pins .tape__end { height: calc(var(--th) + var(--flag) + var(--pins)); }
 .tape--pins input, .tape--pins input::-webkit-slider-thumb { height: calc(var(--th) + var(--flag) + var(--pins)); }
@@ -54,6 +57,14 @@ button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var
 .who { position: absolute; left: calc(var(--at) * 100%); bottom: calc(6px + 28px * var(--lane)); width: 26px; height: 26px; margin-left: -13px; border: 2.5px solid var(--quiet); border-radius: 50%; background: var(--stage); color: var(--ink); font-size: 14px; line-height: 21px; font-weight: 800; font-style: normal; text-align: center; }
 .who.met { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .who.me { box-shadow: 0 0 0 3px var(--stage), 0 0 0 6px var(--mark); z-index: 1; }
+
+/* Beads heaped over the size they stand for: filled above the line, open below it */
+.heap { position: absolute; left: calc(var(--at) * 100%); bottom: 0; }
+.heap i { position: absolute; left: -10px; bottom: calc(6px + 23px * var(--lane)); width: 20px; height: 20px; border: 3px solid var(--quiet); border-radius: 50%; background: var(--stage); }
+.heap--on i { background: var(--ink); border-color: var(--ink); }
+.heap b { position: absolute; left: var(--dx); bottom: calc(var(--up) + 5px); transform: translateX(-50%); font-size: 17px; line-height: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.heap--s i { left: -7px; bottom: calc(4px + 16px * var(--lane)); width: 14px; height: 14px; border-width: 2.5px; }
+.heap--s b { bottom: calc(var(--up) + 3px); font-size: 14px; line-height: 17px; }
 
 /* Sheet and words */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 350px); gap: 28px; align-items: stretch; }
@@ -102,6 +113,19 @@ button.crit:hover { color: var(--mark); }
 .pts[data-n="1"] { background: linear-gradient(var(--ink) 0 0) 0 0 / 7px 100% no-repeat, linear-gradient(var(--low) 0 0) 10px 100% / 7px 2px no-repeat; }
 .pts[data-n="0"] { background: linear-gradient(var(--low) 0 0) 0 100% / 7px 2px no-repeat, linear-gradient(var(--low) 0 0) 10px 100% / 7px 2px no-repeat; }
 .counts { font-weight: 700; }
+
+/* Differences table */
+.finds { flex: 1 1 auto; }
+.finds th, .finds td { padding: 0 18px 0 0; height: 50px; vertical-align: middle; line-height: 1.32; }
+.finds thead th { height: auto; padding-bottom: 9px; vertical-align: bottom; }
+.finds th:first-child, .finds td[data-p="Status"] { width: 1%; white-space: nowrap; }
+.finds thead th:nth-child(2) { width: 100%; }
+.finds .n { padding-right: 28px; }
+.finds td:last-child, .finds thead th:last-child { padding-right: 0; }
+.finds [aria-expanded="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.finds .on > * { border-bottom-color: transparent; }
+.finds .says td { height: auto; padding: 0 0 14px 13px; box-shadow: inset 4px 0 var(--mark); }
+.says ul { display: grid; gap: 7px; font-size: 15.5px; line-height: 1.42; overflow-wrap: anywhere; }
 
 /* Team table */
 .team { flex: 1 1 auto; }
@@ -174,11 +198,11 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
 .bar .btn { min-height: 44px; padding: 6px 14px; }
 .present .data, .present .more { display: none; }
 .present .stage__rest { flex: 1; display: flex; flex-direction: column; }
-.present .board { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(330px, 430px); gap: 36px; }
+.present .board { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); gap: 36px; }
 .present .sheet svg[data-chart] { height: 0; min-height: 200px; flex: 1 1 0; }
 .present .say { font-size: clamp(24px, 2.5vw, 48px); }
 .present .work-line { font-size: 22px; }
-.present .tape { --th: 96px; --flag: 40px; margin: 12px 0 22px; }
+.present .tape { --th: 88px; --flag: 40px; margin: 10px 0 22px; }
 .present .tape__flag { font-size: 21px; line-height: 28px; }
 .present .side { gap: 18px; }
 .present .side h2 { font-size: 36px; }
@@ -189,6 +213,28 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
 .present .tl, .present .dl { font-size: 18.5px; }
 .present .gw { font-size: 28px; }
 .present .opts { padding-top: 14px; }
+/* Free exploration has more to fit beside the sheet than a guided step does */
+.present .side h3 { display: none; }
+.present .side:has([data-break]) { flex-flow: row wrap; align-content: flex-start; gap: 12px 10px; }
+.present .side:has([data-break]) :is(h2, p) { flex: 1 1 100%; }
+.present .side:has([data-break]) .go { display: contents; }
+.present .side:has([data-break]) h2 { font-size: 28px; }
+.present .side:has([data-break]) p { font-size: 18.5px; }
+.present .side:has([data-break]) .btn { min-height: 44px; padding: 6px 14px; font-size: 17px; }
+/* Tables take the room there is, so their last row stays on the screen */
+.present .sheet table { font-size: clamp(16px, 2.05vh, 22px); }
+.present .sheet tr { height: auto; }
+.present .sheet :is(th, td) { height: auto; padding-block: 1px; }
+.present .sheet thead th { padding-bottom: 6px; }
+.present :is(.crit, .rate) { min-height: 28px; font-size: inherit; }
+.present .says ul { font-size: 0.93em; }
+.present .sheet .says td { padding-bottom: 8px; }
+.present .sheet:has(table) .key { font-size: 16px; }
+.present .spark { height: 24px; }
+.present [data-demo="nps"] .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
+.present [data-demo="nps"] .board { display: contents; }
+.present [data-demo="nps"] .sheet { grid-row: 1 / 3; }
+.present [data-demo="nps"] .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
 
 @media (max-width: 1020px) {
   .board, .present .board { grid-template-columns: minmax(0, 1fr); }
@@ -206,6 +252,18 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .present .side { gap: 10px; }
   .present .side h2 { font-size: 27px; }
   .present .side p { font-size: 18.5px; line-height: 1.38; }
+  .present .side:has([data-break]) { gap: 8px; }
+  .present .side:has([data-break]) h2 { font-size: 25px; }
+  .present .side:has([data-break]) p { font-size: 17px; }
+  .present .side:has([data-break]) .btn { min-height: 38px; padding: 4px 13px; font-size: 16px; }
+  .present .says ul { gap: 3px; font-size: 14px; line-height: 1.34; }
+  .present .sheet:has(.finds) .key { display: none; }
+  .present .sheet:has(table) .key { gap: 4px 16px; font-size: 15px; }
+  .present :is(.crit, .rate) { min-height: 26px; }
+  .present .spark { height: 22px; }
+  .present .sum b { font-size: 25px; }
+  .present .sum i { height: 6px; margin-top: 4px; }
+  .present .matrix tfoot :is(th, td) { padding-top: 6px; }
   .present .stage__rest .btn { font-size: 17px; min-height: 44px; }
   .present .ax, .present .tl, .present .dl { font-size: 15px; }
   .present .gw { font-size: 21px; }
@@ -220,6 +278,9 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .tape__flag { font-size: 15px; line-height: 24px; padding: 3px 8px; }
   .tape__ruler .thin, .tape__ruler text.t-m { display: none; }
   .tape__ruler text.t-l { font-size: 27px; font-stretch: 70%; }
+  .tape__ruler .full { display: none; }
+  .tape__ruler text.brief { display: inline; }
+  .tape__ruler text.t-l.brief { font-size: 19px; }
   .tape__ruler text.t-l.wordy { font-size: 16px; transform: translateX(-4px); }
   .tape__ruler text.t-l.t-end { text-anchor: end; transform: translateX(-16px); }
   .sheet { margin-inline: calc(-1 * var(--pad) + 8px); padding: 10px; }
@@ -250,6 +311,17 @@ svg[data-chart] text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif
   .team td[data-p="Advocates to go"] b::before { content: "To go: "; font-size: 16px; font-weight: 400; color: var(--quiet); }
   .team td[data-p="Since February"] { grid-area: 3 / 2 / auto / 4; margin-top: 2px; }
   .team td:last-child:empty { display: none; }
+  .finds, .finds tbody { display: block; }
+  .finds thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .finds tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 5px 0 11px; border-bottom: 1px solid var(--rule); }
+  .finds th, .finds td { display: block; width: auto !important; height: auto; padding: 0; border: 0; }
+  .finds th { grid-area: 1 / 1; }
+  .finds td[data-p="Size"] { grid-area: 1 / 2; align-self: center; font-weight: 750; padding: 0; }
+  .finds td[data-p="Checks"] { grid-area: 2 / 1; font-size: 16px; }
+  .finds td[data-p="Status"] { grid-area: 2 / 2; font-size: 16px; text-align: right; }
+  .finds tr.on { border-bottom: 0; }
+  .finds .says { display: block; padding-top: 0; }
+  .finds .says td { padding: 0 0 0 13px; }
   .who { width: 23px; height: 23px; margin-left: -11.5px; font-size: 13px; line-height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .dot, .sum i { transition: none; } }
