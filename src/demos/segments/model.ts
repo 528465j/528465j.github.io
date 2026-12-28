@@ -1,5 +1,5 @@
 // Made-up customers, K-means, and the rule for when to stop adding groups. Pure functions, no page code.
-import { random } from "../lib/random.ts";
+import { bell, mix, random } from "../lib/random.ts";
 
 export interface Customer {
   id: number;
@@ -27,20 +27,6 @@ export const MOST = 10;
 /** Stop before the first group that explains less than this share of the differences. */
 export const STOP = 0.05;
 
-/** A number from a bell curve. Twelve even draws add up to one. */
-function bell(r: () => number): number {
-  let z = -6;
-  for (let i = 0; i < 12; i++) z += r();
-  return z;
-}
-function mix<T>(list: T[], r: () => number): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 const within = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
 const numbered = (list: Omit<Customer, "id">[]): Customer[] => list.map((x, i) => ({ id: i + 1, ...x }));
 

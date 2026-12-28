@@ -70,7 +70,7 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .heap i { position: absolute; left: -10px; bottom: calc(6px + 23px * var(--lane)); width: 20px; height: 20px; border: 3px solid var(--quiet); border-radius: 50%; background: var(--stage); }
 .heap--on i { background: var(--ink); border-color: var(--ink); }
 .heap b { position: absolute; left: var(--dx); bottom: calc(var(--up) + 5px); transform: translateX(-50%); font-size: 17px; line-height: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.heap--s i { left: -7px; bottom: calc(4px + 16px * var(--lane)); width: 14px; height: 14px; border-width: 2.5px; }
+.heap--s i { left: calc(var(--bead, 14px) / -2); bottom: calc(4px + (var(--bead, 14.5px) + 1.5px) * var(--lane)); width: var(--bead, 14px); height: var(--bead, 14px); border-width: calc(var(--bead, 14px) * 0.18); }
 .heap--s b { bottom: calc(var(--up) + 3px); font-size: 14px; line-height: 17px; }
 
 /* Each day as a bar, with the average so far and the average still needed as two levels */
@@ -298,6 +298,16 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .part.on path { fill: var(--mark); fill-opacity: 0.32; }
 .part.on text:not(.no) { fill: var(--on-mark); }
 
+/* Every image as a dot, flagged or left alone, and the usual measures of the split */
+.piles path { fill: none; stroke-linecap: round; }
+.piles .no { stroke: var(--low); }
+.piles .yes { stroke: var(--ink); }
+.key .k-low { background: var(--low); }
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin-top: 14px; padding-top: 11px; border-top: 2px solid var(--ink); }
+.meters dt { font-size: 15px; font-weight: 700; }
+.meters b { display: block; font-size: 27px; line-height: 1.15; font-weight: 830; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+.meters small { display: block; font-size: 14px; line-height: 1.3; color: var(--quiet); }
+
 /* One question's figures, a row for each place */
 .cap { margin-bottom: 8px; font-size: 16px; line-height: 1.35; font-weight: 700; }
 .placing { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -367,10 +377,10 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .offers :is(th, td) { padding-block: 5px; }
   .present .offers :is(.pays, .ends-on, small) { font-size: 0.9em; }
   .present .strip { height: 34px; }
-  .present :is([data-demo="nps"], [data-demo="sales"]) .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
-  .present :is([data-demo="nps"], [data-demo="sales"]) .board { display: contents; }
-  .present :is([data-demo="nps"], [data-demo="sales"]) .sheet { grid-row: 1 / 3; }
-  .present :is([data-demo="nps"], [data-demo="sales"]) .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
+  .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
+  .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .board { display: contents; }
+  .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .sheet { grid-row: 1 / 3; }
+  .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
 }
 
 @media screen and (max-width: 1180px) {
@@ -424,6 +434,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .side:has([data-break]) .btn { min-height: 34px; padding: 2px 12px; }
   .present .sheet { padding: 6px 12px 5px; }
   .present .sheet svg[data-chart] { min-height: 132px; }
+  .present .meters { margin-top: 6px; padding-top: 5px; }
+  .present .meters small { display: none; }
   .present .opts { padding-top: 6px; }
 }
 @media (max-width: 1180px) {

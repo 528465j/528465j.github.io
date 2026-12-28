@@ -10,6 +10,7 @@ export const DEMOS = [
   { id: "sql", slug: "sql-business-insights-proapp", name: "SQL-driven business insights", brief: "SQL" },
   { id: "segments", slug: "customer-segmentation-retail", name: "Customer segmentation", brief: "Segments" },
   { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics", brief: "Health" },
+  { id: "melanoma", slug: "melanoma-detection-deep-learning", name: "Melanoma detection", brief: "Melanoma" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

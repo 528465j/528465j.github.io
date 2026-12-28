@@ -5,8 +5,8 @@ import type { BaseState, Demo, View } from "./types.ts";
 const button = (key: string, label: string, attrs: string, main = false): string =>
   `<button type="button" class="btn${main ? " btn--main" : ""}" data-k="b-${key}" ${attrs}>${esc(label)}</button>`;
 
-/** Keeps a word such as K-means on one line. */
-const whole = (html: string): string => html.replace(/\b[A-Z]-[a-z]+/g, '<span class="tie">$&</span>');
+/** Keeps a word such as K-means or cut-off on one line. */
+const whole = (html: string): string => html.replace(/\b(?:[A-Z]-[a-z]+|cut-off)/g, '<span class="tie">$&</span>');
 
 export function sideHtml<S extends BaseState>(demo: Demo<S>, state: S, view: View): string {
   const n = demo.steps.length;

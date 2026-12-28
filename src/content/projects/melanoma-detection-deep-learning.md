@@ -12,6 +12,19 @@ stack: ["python-ml-dl"]
 themes: ["technical-ai-ml"]
 roles: ["data-scientist"]
 outcomes: ["Accuracy up 11% on imbalanced data", "93% precision", "Convergence time cut by 25%", "15,000+ images, at 88% GPU utilisation"]
+demo: melanoma
+code:
+  py: "Checked before this page is published: at every cut-off, on four sets of 1,000 images, the Python gives the same counts, the same cheapest cut-off and the same AUC as the demo."
+real:
+  - t: "Real"
+    d: "The PyTorch classifier, the dermoscopic images, Grad-CAM, and the four results above."
+  - t: "Made up"
+    d: "The 1,000 images, how many are melanoma, and every score in the demo. No patient’s data is used, and the demo’s figures aren’t the real model’s."
+  - t: "Written for this page"
+    d: "The SQL, the Python, and choosing the cut-off by what a miss costs."
+  - t: "What the demo leaves out"
+    d: "Training and Grad-CAM. It starts from the scores, where a model’s output becomes someone’s decision."
+    paper: false
 evidence: { type: "none", note: "The work behind these figures was done within the internal systems of the Australian Institute of Health Innovation and on NCI’s Gadi supercomputer." }
 ---
 

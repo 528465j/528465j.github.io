@@ -1,26 +1,15 @@
-"""Runs the GA4 page's Python on every date range. Called by checks/rules.mjs, which sends the rows.
+"""Runs the GA4 page's Python on every date range."""
 
-Prints the ranges that differ from the demo as JSON. Exits 0 if there are none, 1 if there are some.
-"""
+from common import finish, given, rule
 
-import json
-import sys
-from pathlib import Path
+rate_pages = rule("ga4").rate_pages
 
-try:
-    import pandas as pd
-except ImportError:
-    print("pandas is not installed. Run: pip install pandas", file=sys.stderr)
-    sys.exit(3)
+import pandas as pd  # noqa: E402  (after rule(), which says how to install it if it is missing)
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src" / "demos" / "ga4"))
-sys.dont_write_bytecode = True
-from rule import rate_pages  # noqa: E402
-
-given = json.load(sys.stdin)
-page_days = pd.DataFrame(given["rows"], columns=given["columns"])
+sent = given()
+page_days = pd.DataFrame(sent["rows"], columns=sent["columns"])
 different = []
-for r in given["ranges"]:
+for r in sent["ranges"]:
     rated = rate_pages(page_days, r["from"], r["to"])
     got = {
         page: f"{sessions} {group} {'yes' if clicked else 'no'}"
@@ -28,5 +17,4 @@ for r in given["ranges"]:
     }
     if got != r["pages"]:
         different.append(f"{r['from']} to {r['to']}")
-print(json.dumps(different))
-sys.exit(1 if different else 0)
+finish(different)

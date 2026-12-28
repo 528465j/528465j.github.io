@@ -26,3 +26,19 @@ export function poisson(mean: number, r: () => number): number {
   } while (p > limit);
   return k - 1;
 }
+
+/** A number from a bell curve. Twelve even draws add up to one. */
+export function bell(r: () => number): number {
+  let z = -6;
+  for (let i = 0; i < 12; i++) z += r();
+  return z;
+}
+/** The same list in another order. */
+export function mix<T>(list: T[], r: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

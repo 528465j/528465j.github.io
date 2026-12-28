@@ -54,6 +54,10 @@
     .sheet :is(.crit, .rate) { min-height: 0; font-size: 9pt; }
     .spark { height: 5mm; }
     .sum b { font-size: 14pt; }
+    .meters { gap: 1mm 5mm; margin-top: 1.5mm; padding-top: 1.2mm; border-top-width: 1.2px; }
+    .meters dt { font-size: 8.2pt; }
+    .meters b { font-size: 12pt; }
+    .meters small { font-size: 7.8pt; }
     .side { display: block; margin-top: 1.5mm; }
     .side h2 { display: inline; font-size: 9.6pt; letter-spacing: 0; }
     .side h2::after { content: ". "; }

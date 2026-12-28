@@ -1,5 +1,6 @@
 // The pages say the SQL and the Python give the same answers as the demo. This is where that is checked.
-//   node checks/rules.mjs
+//   node checks/rules.mjs               every demo
+//   node checks/rules.mjs melanoma      only the demos named
 // The SQL runs in the same SQLite the page uses. The Python needs pandas: set PYTHON to choose which Python.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -13,6 +14,9 @@ import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
 import { demo as healthDemo } from "../src/demos/health/demo.ts";
 import { lab as healthLab } from "../src/demos/health/lab.ts";
 import { PLACES as REGIONS } from "../src/demos/health/model.ts";
+import { demo as melanomaDemo } from "../src/demos/melanoma/demo.ts";
+import { lab as melanomaLab } from "../src/demos/melanoma/lab.ts";
+import * as melanoma from "../src/demos/melanoma/model.ts";
 import * as nps from "../src/demos/nps/model.ts";
 import { lab as npsLab } from "../src/demos/nps/lab.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
@@ -30,6 +34,8 @@ import { FIXES } from "../src/demos/sql/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
+const only = process.argv.slice(2);
+const wanted = (id) => !only.length || only.includes(id);
 let failed = 0;
 const report = (name, cases, bad) => {
   if (bad.length) failed++;
@@ -67,20 +73,33 @@ for (let from = 0; from < DAYS; from++) for (let to = from; to < DAYS; to++) ran
 /** The Python rule on the same rows, a third of the ranges at a time. It runs while the SQL does. */
 const SHARES = 3;
 const [{ columns, rows: pageDays }] = ga4Lab.tables();
-const python = Array.from({ length: SHARES }, (_, k) => inPython("ga4.py", { columns: columns.map((c) => c.split(" ")[0]), rows: pageDays, ranges: ranges.filter((_, i) => i % SHARES === k) }));
+const pagesInPython = Array.from({ length: wanted("ga4") ? SHARES : 0 }, (_, k) => inPython("ga4.py", { columns: columns.map((c) => c.split(" ")[0]), rows: pageDays, ranges: ranges.filter((_, i) => i % SHARES === k) }));
 
 /** Every number of groups, on each set of customers, with and without a common scale. */
 const grouped = [];
-for (const which of [0, 1, 2]) for (const scaled of [true, false]) grouped.push({ which, scaled, fits: segments.fitted(which, scaled) });
-const groupsInPython = inPython("segments.py", {
+if (wanted("segments")) for (const which of [0, 1, 2]) for (const scaled of [true, false]) grouped.push({ which, scaled, fits: segments.fitted(which, scaled) });
+const groupsInPython = wanted("segments") && inPython("segments.py", {
   customers: segments.SETS.map((list) => list.map((c) => [c.age, c.income])),
   cases: grouped.map(({ which, scaled, fits }) => ({ which, scaled, stop: segments.stopAt(fits), groups: fits.map((f) => [...f.group]), explained: fits.map((f) => f.explained) })),
 });
-await Promise.all([...python, groupsInPython].map((p) => p.sent));
+/** Every cut-off on each set of images, and the cheapest one for each cost of a miss. */
+const COSTS = [1, 5, 10, 20, 50, 100];
+const cutsInPython = wanted("melanoma") && inPython(
+  "melanoma.py",
+  melanoma.SETS.map((list, i) => ({
+    name: `set ${i}`,
+    score: list.map((x) => x.score),
+    melanoma: list.map((x) => x.melanoma),
+    tallies: melanoma.every(list).map((t) => [t.found, t.missed, t.needless]),
+    cheapest: COSTS.map((miss) => [miss, melanoma.cheapest(list, miss)]),
+    auc: melanoma.auc(list),
+  })),
+);
+await Promise.all([...pagesInPython, groupsInPython, cutsInPython].map((p) => p && p.sent));
 
 /** Sends one of the Python checks what it needs, and waits for the list of cases that differ. */
 function inPython(script, given) {
-  const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), [fileURLToPath(new URL(script, import.meta.url))]);
+  const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), ["-B", fileURLToPath(new URL(script, import.meta.url))]);
   let out = "";
   let err = "";
   run.stdout.on("data", (d) => (out += d));
@@ -96,7 +115,7 @@ function inPython(script, given) {
 
 const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
 
-{
+if (wanted("ga4")) {
   const db = database(ga4Lab.tables());
   const query = db.prepare(rule("ga4"));
   const bad = ranges.filter((r) => {
@@ -106,7 +125,7 @@ const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object
   report("GA4, SQL against the demo", ranges.length, bad.map((r) => `${r.from} to ${r.to}`));
 }
 
-{
+if (wanted("cloud")) {
   // Every way to leave criteria out, then every weight on the tape for each criterion.
   const seven = cloud.ONCE.length;
   const cases = Array.from({ length: 2 ** seven }, (_, k) => cloud.ONCE.map((_, c) => (k >> c) & 1));
@@ -125,7 +144,7 @@ const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object
   report("Cloud platforms, SQL against the demo", cases.length, bad.map((w) => `weights ${w.join(" ")}`));
 }
 
-{
+if (wanted("nps")) {
   const db = database(npsLab.tables());
   const query = db.prepare(rule("nps"));
   const bad = [];
@@ -160,14 +179,14 @@ function agree(name, id, lab, states) {
   report(`${name}, SQL against the demo`, states.length, bad);
 }
 
-{
+if (wanted("sales")) {
   const states = [];
   for (let store = 0; store < sales.STORES.length; store++)
     for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
   agree("Sales", "sales", salesLab, states);
 }
 
-{
+if (wanted("pricing")) {
   // Every need and stay, on the day before, the day of and the day after each offer ends.
   const days = [...new Set([14, 93, ...pricing.OFFERS.flatMap((o) => [o.ends - 1, o.ends, o.ends + 1])])];
   const states = [];
@@ -175,28 +194,35 @@ function agree(name, id, lab, states) {
   agree("Pricing", "pricing", pricingLab, states);
 }
 
-{
+if (wanted("sql")) {
   // Every set of fixes, on the orders as they came and with June loaded twice.
   const states = [];
   for (let off = 0; off < 2 ** FIXES.length; off++) for (const twice of [0, 1]) states.push({ ...sqlDemo.initial, n: FIXES.length, off, twice });
   agree("SQL insights", "sql", sqlLab, states);
 }
 
-{
+if (wanted("segments")) {
   // One to ten groups, on each set of customers, with and without a common scale.
   const states = [];
   for (const which of [0, 1, 2]) for (const raw of [0, 1]) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw, k });
   agree("Segmentation", "segments", segmentsLab, states);
 }
 
-{
+if (wanted("health")) {
   // Every question and place, in both surveys, with the blanks counted and left out.
   const states = [];
   for (let q = 0; q < healthDemo.view(healthDemo.initial, { w: 820, h: 430, text: 14.5, track: 1396, present: false }).tape.ticks.length; q++) for (const pick of REGIONS.keys()) for (const before of [0, 1]) for (const drop of [0, 1]) states.push({ ...healthDemo.initial, q, pick, before, drop });
   agree("Mental health", "health", healthLab, states);
 }
 
-const different = (await Promise.all(python)).flat();
-report("GA4, Python against the demo", ranges.length, different);
-report("Segmentation, Python against the demo", grouped.length * segments.MOST, await groupsInPython);
+if (wanted("melanoma")) {
+  // Every cut-off for each cost of a miss, on each set of images.
+  const states = [];
+  for (const which of melanoma.SETS.keys()) for (const miss of COSTS) for (let cut = 1; cut <= 100; cut++) states.push({ ...melanomaDemo.initial, which, miss, at: miss, cut });
+  agree("Melanoma", "melanoma", melanomaLab, states);
+}
+
+if (wanted("ga4")) report("GA4, Python against the demo", ranges.length, (await Promise.all(pagesInPython)).flat());
+if (groupsInPython) report("Segmentation, Python against the demo", grouped.length * segments.MOST, await groupsInPython);
+if (cutsInPython) report("Melanoma, Python against the demo", melanoma.SETS.length * (100 + COSTS.length + 1), await cutsInPython);
 process.exit(failed ? 1 : 0);
