@@ -192,6 +192,7 @@ export const demo: Demo<State> = {
   label: "Published figures.",
   data: "Aboriginal and Torres Strait Islander people in seven states and territories: the ABS health survey, and Medicare records. Source: based on Productivity Commission data. The ACT’s survey figures for 2022-23 aren’t published.",
   tableName: "Every answer, place by place",
+  paper: 205,
   breaksTitle: "See what changes the answer",
   view(s, size) {
     const me = placeOf(s);

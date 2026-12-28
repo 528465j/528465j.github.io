@@ -1,6 +1,6 @@
 ---
 interface Props {
-  items: { t: string; d: string; links?: { t: string; url: string }[] }[];
+  items: { t: string; d: string; paper?: boolean; links?: { t: string; url: string }[] }[];
   one?: boolean;
 }
 const { items, one = false } = Astro.props;
@@ -11,7 +11,7 @@ const { items, one = false } = Astro.props;
   <dl class:list={["real", { "real--one": one }]}>
     {
       items.map((r) => (
-        <div>
+        <div class:list={{ "screen-only": r.paper === false }}>
           <dt>{r.t}</dt>
           <dd>{r.d}</dd>
           {!!r.links?.length && (

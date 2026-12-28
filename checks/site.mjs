@@ -18,6 +18,8 @@ const BUDGET = 400;
 /** The smallest side of a control, in pixels: for a thumb on any page, and for a mouse while presenting. */
 const TOUCH = 44;
 const MOUSE = 24;
+/** Screens to present on: a large laptop, two common ones, a shared meeting, and a browser window on a small laptop. */
+const SCREENS = [[1920, 950], [1536, 864], [1440, 900], [1280, 720], [1366, 640]];
 
 const files = [];
 (function walk(folder) {
@@ -171,7 +173,7 @@ const small = (least) => {
 const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [];
 let heaviest = [0, ""];
 const looks = pages.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
-const shows = DEMOS.flatMap((d) => [[1440, 900], [1280, 720]].map((size) => ["present", d, size]));
+const shows = DEMOS.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
 const runs = DEMOS.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
 const jobs = [...runs, ...shows, ...looks, ...pages.map((path) => ["paper", path]), ...pages.map((path) => ["plain", path])];
 
@@ -271,7 +273,7 @@ const every = `${pages.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
-report("Present mode fits one screen", `${DEMOS.length} demos at 1440 × 900 and 1280 × 720, every step, break and question`, spill);
+report("Present mode fits one screen", `${DEMOS.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 report("Code runs in the page", `SQL, Python and planted mistakes on ${DEMOS.length} demo pages, at 1440 and 390 px`, dud);
 report("Prints on one A4 page", `${pages.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
 report("Works without a script", every, plainOnly);

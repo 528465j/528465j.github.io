@@ -8,6 +8,9 @@ import type { BaseState, Demo, Size } from "./types.ts";
 const html = document.documentElement;
 export const presenting = (): boolean => html.classList.contains("present");
 
+/** On paper a chart is wide and low, and its words match the words around it. */
+const PAPER: Size = { w: 820, h: 250, text: 14.5, track: 857, present: false };
+
 export interface Mounted<S = any> {
   get: () => S;
   toStep: (n: number) => void;
@@ -222,6 +225,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   else draw();
   // A second pass once the web font is in, because flags and labels are measured.
   document.fonts?.ready.then(draw);
+  addEventListener("beforeprint", () => render({ ...PAPER, h: demo.paper ?? PAPER.h }));
+  addEventListener("afterprint", draw);
   let width = 0;
   new ResizeObserver(() => {
     const w = stage.clientWidth;

@@ -1,10 +1,10 @@
 /* On paper: a project fits one A4 page, with the demo as it stands on the screen. */
-@page { size: A4; margin: 11mm 13mm; }
+@page { size: A4; margin: 9mm 12mm; }
 
 .paper { display: none; }
 
 @media print {
-  :root, :root[data-theme] { color-scheme: light; --pad: 0px; --gap: 9mm; --ink: #000000; --quiet: #3d3d39; }
+  :root, :root[data-theme] { color-scheme: light; --pad: 0px; --gap: 9mm; --ink: #000000; --quiet: #3d3d39; --stage: #ffffff; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
   /* Nested in html so these win over the screen styles, whichever file loads last. */
@@ -26,7 +26,7 @@
     .say { font-size: 12pt; line-height: 1.38; }
     .work-line { min-height: 0; margin-top: 0.6mm; font-size: 9pt; }
     .work-line label { display: none; }
-    .tape { --th: 14mm; --flag: 6mm; --edge: 0px; margin: 1mm 0 2.5mm; }
+    .tape { --th: 14mm; --flag: 6mm; --edge: 0px; margin: 1mm 0 2.5mm; zoom: 0.82; }
     .tape__end::before { top: 4mm; bottom: -1mm; width: 2.5px; }
     .tape__flag { padding: 0.6mm 2mm; font-size: 8.4pt; line-height: 3.6mm; transform: translateX(calc(var(--at) * -100%)) !important; }
     /* Two flags lean away from each other, but never off the paper */
@@ -39,8 +39,11 @@
     .tape__off { background: #ffffff; }
     .heap b { font-size: 7.8pt; }
     .board { display: block; }
-    .sheet { display: block; margin: 0; padding: 0; }
-    .sheet svg[data-chart] { height: 68mm; }
+    .sheet { display: block; margin: 0; padding: 0 0.6mm; }
+    .sheet svg[data-chart] { width: 100%; height: auto; min-height: 0; max-height: 64mm; }
+    .strip { height: 4.6mm; }
+    .cap { margin-bottom: 1mm; font-size: 9pt; }
+    .zone { fill: #ececea; opacity: 1; }
     .sheet table { font-size: 9pt; }
     .sheet :is(tbody, tfoot, thead) tr { height: auto; }
     .sheet table :is(th, td) { height: auto; padding-block: 0.65mm; font-size: 9pt; }
@@ -78,14 +81,16 @@
     .real { gap: 1.4mm; }
     .real dt { font-size: 9.2pt; }
     .real dd { margin-top: 0; font-size: 8.6pt; line-height: 1.33; }
+    .real .from { gap: 0 4mm; font-size: 8.6pt; }
+    .real .from a { min-height: 0; }
     .rows > div { padding: 1mm 0; }
 
     /* Contact details go at the top, as they do on a resume */
     .paper { display: block; }
     p.paper--top { margin-bottom: 2mm; padding-bottom: 1.2mm; border-bottom: 1px solid var(--rule); font-size: 8.6pt; }
     /* The screens it points to stay on the screen */
-    .proof:has(.lock) { display: none; }
-    .proof { margin-top: 1.4mm; gap: 0; }
+    .proof:is(:has(.lock), :not(:has(.paper, .note:not(.screen-only)))) { display: none; }
+    .proof { margin-top: 1.4mm !important; gap: 0; }
     .foot { display: none; }
 
     /* The home page prints as a list of the work */

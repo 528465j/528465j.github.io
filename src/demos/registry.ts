@@ -1,14 +1,15 @@
 // The demos, by the short name used in interview links: /present/?show=ga4,vergence,cloud
+// The brief name is the one written above the tape on that page.
 export const DEMOS = [
-  { id: "ga4", slug: "ga4-power-bi-pipeline", name: "GA4-to-Power BI pipeline" },
-  { id: "vergence", slug: "vergence", name: "Vergence" },
-  { id: "cloud", slug: "cloud-platform-evaluation", name: "Cloud data platform evaluation" },
-  { id: "nps", slug: "telstra-nps-reporting-pipeline", name: "NPS reporting pipeline" },
-  { id: "sales", slug: "telstra-sales-performance-pipeline", name: "Sales performance pipeline" },
-  { id: "pricing", slug: "telstra-pricing-promo-lookup", name: "Pricing and promo lookup" },
-  { id: "sql", slug: "sql-business-insights-proapp", name: "SQL-driven business insights" },
-  { id: "segments", slug: "customer-segmentation-retail", name: "Customer segmentation" },
-  { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics" },
+  { id: "ga4", slug: "ga4-power-bi-pipeline", name: "GA4-to-Power BI pipeline", brief: "GA4" },
+  { id: "vergence", slug: "vergence", name: "Vergence", brief: "Vergence" },
+  { id: "cloud", slug: "cloud-platform-evaluation", name: "Cloud data platform evaluation", brief: "Cloud" },
+  { id: "nps", slug: "telstra-nps-reporting-pipeline", name: "NPS reporting pipeline", brief: "NPS" },
+  { id: "sales", slug: "telstra-sales-performance-pipeline", name: "Sales performance pipeline", brief: "Sales" },
+  { id: "pricing", slug: "telstra-pricing-promo-lookup", name: "Pricing and promo lookup", brief: "Pricing" },
+  { id: "sql", slug: "sql-business-insights-proapp", name: "SQL-driven business insights", brief: "SQL" },
+  { id: "segments", slug: "customer-segmentation-retail", name: "Customer segmentation", brief: "Segments" },
+  { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics", brief: "Health" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

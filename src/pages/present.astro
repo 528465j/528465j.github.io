@@ -90,6 +90,7 @@ const rest = projects.filter((p) => !p.data.demo && p.data.home);
   .walk__link { flex: 1 1 420px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
   [data-walk] .opts { justify-content: space-between; padding: 0 0 22px; }
   .pin.quiet { border-color: var(--low); }
+  [data-walk] .pin { padding-left: clamp(5px, 0.8vw, 9px); font-size: clamp(13px, 1.7vw, 16px); }
   .keys > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 11px 0; border-top: 1px solid var(--rule); }
   .keys dt { flex: 0 1 300px; font-weight: 750; }
   .keys dd { flex: 1 1 220px; }

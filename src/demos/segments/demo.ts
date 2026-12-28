@@ -55,7 +55,7 @@ function say(s: State, fault: Fault): string {
   const many = chip("groups", count(s.k, "group"), s.chip);
   const { explained } = fits[s.k - 1];
   const share = chip("share", pct(explained, 0), s.chip);
-  if (fault === "scale") return s.k === 1 ? `With no common scale, ${many} explains ${share} of the differences.` : `With no common scale, income decides these ${many}. Age has ${chip("age", pct(ageSay(s.which), 0), s.chip)} of the say.`;
+  if (fault === "scale") return s.k === 1 ? `With no common scale, ${many} explains ${share} of the differences.` : `Unscaled, income decides these ${many}. Age has ${chip("age", pct(ageSay(s.which), 0), s.chip)} of the say.`;
   if (fault === "tiny") return `Look again: one of these ${many} is only ${chip("tiny", count(Math.min(...all.map((g) => g.n)), "customer"), s.chip)}.`;
   const explain = s.k === 1 ? "explains" : "explain";
   if (fault === "chance") return `${many} ${explain} ${share} here and ${chip("chance", pct(byChance(s.which)[s.k - 1].explained, 0), s.chip)} when shuffled, so ${s.k === 1 ? "it isn’t" : "they aren’t"} real.`;

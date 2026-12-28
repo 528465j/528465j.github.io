@@ -54,7 +54,9 @@ function view(s: WalkState, size: Size): View {
   const names = ids.map((id) => demoFor(id)!.name);
   const minutes = s.n * EACH;
   const span = s.order.length * EACH;
-  const ticks: Tick[] = Array.from({ length: span + 1 }, (_, m) => ({ at: m / span, size: m % EACH ? "s" : "l", label: m % EACH ? undefined : String(m), thin: m % EACH > 0 && size.track < 600 }));
+  // On a phone the numbers would run into each other, so every second one is written.
+  const written = size.track / s.order.length < 60 ? 2 * EACH : EACH;
+  const ticks: Tick[] = Array.from({ length: span + 1 }, (_, m) => ({ at: m / span, size: m % EACH ? "s" : "l", label: m % written ? undefined : String(m), thin: m % EACH > 0 && size.track < 600 }));
   const link = s.site + shortLink(ids);
   return {
     say: `In ${mark(`${minutes} minutes`)}: ${names.map(esc).join(", then ")}.`,
@@ -62,7 +64,7 @@ function view(s: WalkState, size: Size): View {
     tape: {
       ticks,
       handles: [{ key: "time", at: minutes / span, flag: `${minutes} minutes`, name: "Time you have, in minutes", value: minutes, min: 0, max: span, step: EACH }],
-      pins: s.order.map((id, i) => `<div class="pin${i < s.n ? "" : " quiet"}" data-k="pin-${i}" style="--at:${(i * EACH) / span}"><b>${i + 1}</b><span> ${esc(demoFor(id)!.name)}</span></div>`).join(""),
+      pins: s.order.map((id, i) => `<div class="pin${i < s.n ? "" : " quiet"}" data-k="pin-${i}" style="--at:${(i * EACH) / span}"><b>${i + 1}</b><span> ${esc(demoFor(id)!.brief)}</span></div>`).join(""),
       lift: 30,
     },
     sheet: `<ol class="walk">${s.order.map((id, i) => row(s, id, i)).join("")}</ol>`,

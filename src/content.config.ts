@@ -28,8 +28,8 @@ const projects = defineCollection({
     demo: z.enum(["ga4", "nps", "vergence", "cloud", "sales", "pricing", "sql", "segments", "health"]).optional(),
     /** A line under each version of the rule's code, such as how it was checked. */
     code: z.object({ sql: z.string(), py: z.string(), dax: z.string() }).partial().optional(),
-    /** What is real on a demo page, and what is made up. */
-    real: z.array(z.object({ t: z.string(), d: z.string(), links: z.array(z.object({ t: z.string(), url: z.string() })).default([]) })).default([]),
+    /** What is real on a demo page, and what is made up. An item can stay off the printed page when the line under the demo already says it. */
+    real: z.array(z.object({ t: z.string(), d: z.string(), paper: z.boolean().default(true), links: z.array(z.object({ t: z.string(), url: z.string() })).default([]) })).default([]),
     evidence: z.object({
       type: z.enum(["repo", "link", "none", "confidential"]),
       url: z.string().optional(),

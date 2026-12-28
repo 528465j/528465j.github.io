@@ -23,8 +23,9 @@ const { type, url, note } = Astro.props.evidence;
           {type === "repo" ? "See the code on GitHub" : "Open the project file"}
         </a>
       )}
-      {url && <p class="paper">{url.replace("https://", "")}</p>}
-      {note && <p class="note">{note}</p>}
+      {/* A file's long address is no use on paper. */}
+      {url && type === "repo" && <p class="paper">{url.replace("https://", "")}</p>}
+      {note && <p class:list={["note", { "screen-only": type === "link" }]}>{note}</p>}
     </div>
   )
 }

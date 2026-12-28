@@ -66,6 +66,8 @@ export interface Demo<S extends BaseState = any> {
   data: string;
   /** Names the table version of the chart. */
   tableName?: string;
+  /** The chart's height on paper, where the usual one leaves the words too little room. */
+  paper?: number;
   view: (state: S, size: Size) => View;
   /** The tape moved. Returns the change it makes. */
   pull: (state: S, handle: string, value: number) => Partial<S>;
