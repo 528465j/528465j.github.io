@@ -158,7 +158,6 @@ html:not(.js) .needs-js { display: none !important; }
 .head__say { flex: 5 1 380px; }
 .head__say p { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.36; font-weight: 600; }
 .head__say p + p { margin-top: 14px; font-size: 16px; line-height: 1.45; font-weight: 400; color: var(--quiet); }
-.crumb { padding: 14px var(--pad) 0; font-size: 15.5px; color: var(--quiet); }
 
 /* The band a project opens on when it has no demo yet */
 .facts { background: var(--stage); padding: 36px var(--pad) 40px; }
