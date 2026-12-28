@@ -25,7 +25,7 @@ const projects = defineCollection({
     roles: z.array(z.enum(["business-analyst", "analytics-engineer", "data-analyst", "data-scientist", "data-engineer"])),
     outcomes: z.array(z.string()).default([]),
     /** The working demo on this page, if it has one. */
-    demo: z.enum(["ga4", "nps", "vergence", "cloud", "sales", "pricing", "sql", "segments", "health", "melanoma", "srp", "wgan", "rag", "agents"]).optional(),
+    demo: z.enum(["ga4", "nps", "vergence", "cloud", "sales", "pricing", "sql", "segments", "health", "melanoma", "srp", "wgan", "rag", "market", "agents"]).optional(),
     /** A line under each version of the rule's code, such as how it was checked. */
     code: z.object({ sql: z.string(), py: z.string(), dax: z.string(), torch: z.string(), embed: z.string(), json: z.string() }).partial().optional(),
     /** The steps of the work, drawn as a line. `here` is the one the demo shows. */

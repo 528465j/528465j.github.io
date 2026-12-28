@@ -365,6 +365,19 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .bars .now b { left: calc(50% + 3px); padding: 0; transform: none; color: var(--ink); font-weight: 800; }
 .opts select[data-bind="q"] { width: 21em; }
 
+/* Sales as dots, each with a tail as long as its wait to go on record */
+.market .wait { fill: none; stroke: var(--low); stroke-width: 1.5; }
+.market .used circle { fill: var(--ink); stroke: var(--sheet); stroke-width: 1.5; }
+.market .late circle { fill: var(--sheet); stroke: var(--quiet); stroke-width: 2; }
+.market .old { fill: var(--low); }
+.market .up { fill: none; stroke: var(--ink); stroke-width: 2; }
+.market .level-line { stroke: var(--ink); stroke-width: 3; }
+.market .say-price { fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
+.market .tl { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.key .k-wait { width: 24px; height: 9px; border: solid var(--quiet); border-width: 0 1.5px 0 0; border-radius: 0; background: linear-gradient(var(--quiet) 0 0) 0 50% / 100% 1.5px no-repeat; vertical-align: 0; }
+.path-up__two u { display: inline-block; width: 22px; height: 0; margin: 0 6px 0 10px; border-top: 3px solid var(--ink); vertical-align: 4px; text-decoration: none; }
+.path-up__two u.later { border-color: var(--low); }
+
 /* A bar for each claim over the counts that keep it true, and the draft beside its records */
 .rooms { position: absolute; inset: 0; }
 .room { position: absolute; background: var(--low); }
