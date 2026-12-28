@@ -12,6 +12,9 @@ import { DAYS, iso, rate } from "../src/demos/ga4/model.ts";
 import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
 import * as nps from "../src/demos/nps/model.ts";
 import { lab as npsLab } from "../src/demos/nps/lab.ts";
+import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
+import { lab as pricingLab } from "../src/demos/pricing/lab.ts";
+import * as pricing from "../src/demos/pricing/model.ts";
 import { demo as salesDemo } from "../src/demos/sales/demo.ts";
 import { lab as salesLab } from "../src/demos/sales/lab.ts";
 import * as sales from "../src/demos/sales/model.ts";
@@ -144,6 +147,14 @@ function agree(name, id, lab, states) {
   for (let store = 0; store < sales.STORES.length; store++)
     for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
   agree("Sales", "sales", salesLab, states);
+}
+
+{
+  // Every need and stay, on the day before, the day of and the day after each offer ends.
+  const days = [...new Set([14, 93, ...pricing.OFFERS.flatMap((o) => [o.ends - 1, o.ends, o.ends + 1])])];
+  const states = [];
+  for (let want = 0; want < pricing.WANTS.length; want++) for (let stay = 1; stay <= pricing.LONGEST; stay++) for (const today of days) states.push({ ...pricingDemo.initial, want, stay, today });
+  agree("Pricing", "pricing", pricingLab, states);
 }
 
 const different = (await Promise.all(python)).flat();

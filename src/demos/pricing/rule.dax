@@ -1,0 +1,31 @@
+-- Slicers: Feature[Feature] for what they want, and Stay[Months].
+-- Offer holds one row per offer, with the parts it doesn't use at 0.
+Monthly price =
+CALCULATE ( MIN ( 'Plan'[Monthly] ), Feature )
+
+Saved over the stay =
+VAR Months = SELECTEDVALUE ( Stay[Months], 12 )
+VAR Price = [Monthly price]
+RETURN
+    SUMX (
+        FILTER ( Offer, Offer[Ends] >= TODAY () ),
+        Offer[Fee off]
+            + MIN ( Months, COALESCE ( Offer[Months on], Months ) )
+                * ( Price * Offer[Percent off] / 100
+                    + Offer[Dollars off] )
+            + Price * ( MIN ( Months, Offer[Covers] ) - Offer[Prepaid] )
+    )
+
+Days remaining =
+VAR Ends = SELECTEDVALUE ( Offer[Ends] )
+RETURN
+    IF ( Ends >= TODAY (), DATEDIFF ( TODAY (), Ends, DAY ) )
+
+Best offer =
+VAR Running = FILTER ( Offer, Offer[Ends] >= TODAY () )
+RETURN
+    CONCATENATEX (
+        TOPN ( 1, Running, [Saved over the stay] ),
+        Offer[Offer],
+        " or "
+    )

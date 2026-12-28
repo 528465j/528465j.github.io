@@ -5,6 +5,7 @@ export const DEMOS = [
   { id: "cloud", slug: "cloud-platform-evaluation", name: "Cloud data platform evaluation" },
   { id: "nps", slug: "telstra-nps-reporting-pipeline", name: "NPS reporting pipeline" },
   { id: "sales", slug: "telstra-sales-performance-pipeline", name: "Sales performance pipeline" },
+  { id: "pricing", slug: "telstra-pricing-promo-lookup", name: "Pricing and promo lookup" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

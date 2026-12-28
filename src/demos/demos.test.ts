@@ -9,6 +9,7 @@ import type { BaseState, Demo, Size, View } from "./lib/types.ts";
 import * as cloud from "./cloud/model.ts";
 import * as ga4 from "./ga4/model.ts";
 import * as nps from "./nps/model.ts";
+import * as pricing from "./pricing/model.ts";
 import * as sales from "./sales/model.ts";
 import * as vergence from "./vergence/model.ts";
 
@@ -107,6 +108,19 @@ test("sales: the figures in the steps and questions", () => {
   };
   assert.equal(Math.round(on(6) / on(2)), 3, "a Saturday sells about three times as much as a Tuesday");
   assert.ok(mean(1, 11) > mean(1, 14) && mean(1, 9) < mean(1, 14), "too hopeful just after a weekend, too gloomy just before one");
+});
+
+test("pricing: the figures in the steps and questions", () => {
+  const CLASSES = 2;
+  const [, HALF, , UP_FRONT, EIGHT] = [0, 1, 2, 3, 4];
+  const best = (stay: number, today = 14) => pricing.deal(CLASSES, stay, today).best;
+  const saves = (offer: number, stay: number) => pricing.deal(CLASSES, stay, 14).saves[offer]!;
+  assert.deepEqual([best(3), best(12), best(24)], [HALF, UP_FRONT, EIGHT]);
+  assert.deepEqual([saves(HALF, 24), saves(EIGHT, 14), saves(EIGHT, 15)], [118.5, 112, 120], "$8 off passes half price in month 15");
+  for (let stay = 2; stay <= 11; stay++) assert.equal(best(stay), HALF);
+  assert.ok(saves(UP_FRONT, 6) + saves(UP_FRONT, 12) < 0, "half leaving after six months costs more than it saves");
+  assert.notEqual(best(12, 19), UP_FRONT, "an offer that has ended is not picked");
+  assert.ok(pricing.OFFERS.every((o) => o.ends < 93) && !pricing.planFor(4));
 });
 
 test("cloud: the figures in the questions and on the project page", () => {

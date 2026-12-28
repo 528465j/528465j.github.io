@@ -5,7 +5,8 @@ import type { DemoId } from "./registry.ts";
 import * as cloud from "./cloud/index.ts";
 import * as ga4 from "./ga4/index.ts";
 import * as nps from "./nps/index.ts";
+import * as pricing from "./pricing/index.ts";
 import * as sales from "./sales/index.ts";
 import * as vergence from "./vergence/index.ts";
 
-export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales };
+export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales, pricing };

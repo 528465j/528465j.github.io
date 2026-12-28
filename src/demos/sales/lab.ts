@@ -18,7 +18,7 @@ export const lab: Lab<State> = {
         .map((t) => [STORES[t.store], PRODUCTS[t.product], t.target]),
     },
   ],
-  params: (s) => ({ ":store": STORES[s.store], ":today": s.day, ":days": DAYS, ":full_week": s.wait }),
+  params: (s) => ({ ":store": STORES[s.store], ":today": s.day, ":month_days": DAYS, ":full_week": s.wait }),
   about: (s) => `Reads ${num(STORES.length * PRODUCTS.length * DAYS)} rows, for ${STORES[s.store]} at the end of ${s.day} October.`,
   agree(rows, s) {
     if (s.day < s.wait) return rows.length ? `The demo waits until day ${s.wait}. This gives ${count(rows.length, "row")}.` : `All ${PRODUCTS.length} products wait until day ${s.wait}, the same as in the demo.`;

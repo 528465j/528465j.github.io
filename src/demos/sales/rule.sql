@@ -12,9 +12,9 @@ rates as (
          -- on the last day there is no rate left to ask for
          case when s.sold >= t.target then 0
               else 1.0 * (t.target - s.sold)
-                   / nullif(:days - :today, 0)
+                   / nullif(:month_days - :today, 0)
          end as required_rate,
-         100.0 * s.sold * :days
+         100.0 * s.sold * :month_days
            / (:today * t.target) as on_pace_for
   from so_far s
   left join targets t
