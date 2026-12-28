@@ -1,4 +1,5 @@
 // Runs a demo that the build has already drawn. The page is complete before this loads.
+import { tie } from "./html.ts";
 import { morph } from "./morph.ts";
 import { sideHtml } from "./side.ts";
 import { tapeHtml } from "./tape.ts";
@@ -7,12 +8,13 @@ import type { BaseState, Demo, Size } from "./types.ts";
 const html = document.documentElement;
 export const presenting = (): boolean => html.classList.contains("present");
 
-export interface Mounted {
+export interface Mounted<S = any> {
+  get: () => S;
   toStep: (n: number) => void;
   redraw: () => void;
 }
 
-export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, start: Partial<S> = {}): Mounted {
+export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, start: Partial<S> = {}): Mounted<S> {
   const part = (name: string) => stage.querySelector<HTMLElement>(`[data-r="${name}"]`);
   const first: S = { ...demo.initial, ...start };
   const guided = !!part("side");
@@ -21,7 +23,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
 
   const size = (): Size => {
     const svg = part("sheet")?.querySelector("svg[data-chart]");
-    return { w: Math.round(svg?.clientWidth || 820), h: Math.round(svg?.clientHeight || 430), present: presenting() };
+    const track = stage.querySelector(".tape__track")?.clientWidth || 1396;
+    return { w: Math.round(svg?.clientWidth || 820), h: Math.round(svg?.clientHeight || 430), track, present: presenting() };
   };
 
   function draw(): void {
@@ -30,15 +33,14 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
       const el = part(name);
       if (el && text !== undefined) morph(el, text);
     };
-    put("say", v.say);
+    put("say", tie(v.say));
     put("work", v.work);
     put("tape", tapeHtml(v.tape));
     put("sheet", v.sheet);
     put("key", v.key ?? "");
     put("side", sideHtml(demo, state, v));
     put("opts", state.step || state.ask ? "" : (v.opts ?? ""));
-    const line = part("line");
-    if (line) morph(line, v.text[0] ?? "");
+    if (v.table) put("table", v.table);
     stage.classList.toggle("is-held", holding);
     placeFlags();
     stage.dispatchEvent(new CustomEvent("demo:draw", { detail: { step: state.step, ask: state.ask }, bubbles: true }));
@@ -218,7 +220,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   }).observe(stage);
 
   if (guided) keys(stage, demo, { get: () => state, toStep, change, ask, reset: () => toStep(presenting() ? 1 : 0) });
-  return { toStep, redraw: draw };
+  return { get: () => state, toStep, redraw: draw };
 }
 
 interface Reach<S> {

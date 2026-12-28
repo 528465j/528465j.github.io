@@ -2,11 +2,13 @@
 /** The questions a panel is likely to ask, numbered to match the keys in Present mode. */
 interface Props {
   asks: { q: string; a: string }[];
+  /** One under the other, for a half-width column. */
+  one?: boolean;
 }
-const { asks } = Astro.props;
+const { asks, one = false } = Astro.props;
 ---
 
-<div class="asks asks--num">
+<div class:list={["asks", "asks--num", { "asks--one": one }]}>
   {
     asks.map((x, i) => (
       <div>

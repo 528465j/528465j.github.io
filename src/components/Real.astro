@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: { t: string; d: string }[];
+  one?: boolean;
+}
+const { items, one = false } = Astro.props;
+---
+
+<section>
+  <h2>What is real here</h2>
+  <dl class:list={["real", { "real--one": one }]}>
+    {
+      items.map((r) => (
+        <div>
+          <dt>{r.t}</dt>
+          <dd>{r.d}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

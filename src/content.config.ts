@@ -26,6 +26,8 @@ const projects = defineCollection({
     outcomes: z.array(z.string()).default([]),
     /** The working demo on this page, if it has one. */
     demo: z.enum(["ga4", "nps", "vergence", "cloud"]).optional(),
+    /** A line under each version of the rule's code, such as how it was checked. */
+    code: z.object({ sql: z.string(), py: z.string(), dax: z.string() }).partial().optional(),
     /** What is real on a demo page, and what is made up. */
     real: z.array(z.object({ t: z.string(), d: z.string() })).default([]),
     evidence: z.object({

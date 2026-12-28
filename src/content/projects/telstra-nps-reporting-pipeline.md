@@ -12,6 +12,8 @@ themes: ["analytics-bi"]
 roles: ["data-analyst", "business-analyst", "analytics-engineer"]
 outcomes: ["Decision-ready reporting from three inputs", "Safety guards, target projections and trend-direction cues", "A volatility indicator that shows how steady a score is"]
 demo: nps
+code:
+  dax: "DAX for a Power BI model. A browser can’t run it, so only the SQL runs on this page."
 real:
   - t: "Real"
     d: "What the report did: scores by consultant, the advocates required for 3, 4 and 5 stars, trend-direction cues, a volatility indicator and safety guards."

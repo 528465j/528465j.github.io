@@ -11,8 +11,11 @@ export interface BaseState {
 }
 
 export interface Size {
+  /** The chart, in pixels. */
   w: number;
   h: number;
+  /** The length of the tape, in pixels. */
+  track: number;
   present: boolean;
 }
 
@@ -27,6 +30,8 @@ export interface View {
   title: string;
   text: string[];
   opts?: string;
+  /** The chart as a table, for anyone who would rather read it. */
+  table?: string;
 }
 
 export interface Step<S> {
@@ -49,18 +54,16 @@ export interface Question<S> {
   set?: Partial<S>;
 }
 
-export interface CodeBlock {
-  lang: "sql" | "python" | "dax";
-  label: string;
-  code: string;
-}
-
 export interface Demo<S extends BaseState = any> {
   /** Short name used in interview links: /present/?show=ga4,cloud */
   id: string;
   initial: S;
+  /** Says whether the data is made up. Starts the line under the demo. */
+  label?: string;
   /** What the sample data is, in a few words. */
   data: string;
+  /** Names the table version of the chart. */
+  tableName?: string;
   view: (state: S, size: Size) => View;
   /** The tape moved. Returns the change it makes. */
   pull: (state: S, handle: string, value: number) => Partial<S>;

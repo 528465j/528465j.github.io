@@ -3,14 +3,16 @@ import type { CollectionEntry } from "astro:content";
 interface Props {
   projects: CollectionEntry<"projects">[];
   big?: boolean;
+  /** Side by side, for a short list across the page. */
+  row?: boolean;
   /** Heading level of each title, so the page outline stays in order. */
   level?: 3 | 4;
 }
-const { projects, big = false, level = 4 } = Astro.props;
+const { projects, big = false, row = false, level = 4 } = Astro.props;
 const Title = `h${level}` as "h3" | "h4";
 ---
 
-<ul class:list={["plist", { "plist--big": big }]}>
+<ul class:list={["plist", { "plist--big": big, "plist--row": row }]}>
   {
     projects.map(({ id, data }) => (
       <li>

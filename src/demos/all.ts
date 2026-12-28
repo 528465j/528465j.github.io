@@ -1,0 +1,9 @@
+// Every demo, for the build. The browser loads only the one on the page.
+import type { CheckSet } from "./lib/checks.ts";
+import type { Demo } from "./lib/types.ts";
+import type { DemoId } from "./registry.ts";
+import * as cloud from "./cloud/index.ts";
+import * as ga4 from "./ga4/index.ts";
+import * as nps from "./nps/index.ts";
+
+export const all: Partial<Record<DemoId, { demo: Demo; checks?: CheckSet }>> = { ga4, cloud, nps };

@@ -1,11 +1,11 @@
 ---
 // A working demo. The build draws the first result into the page, so it reads without any script.
 import "../styles/demo.css";
-import type { Demo } from "../demos/lib/types.ts";
 import type { DemoId } from "../demos/registry.ts";
+import { all } from "../demos/all.ts";
+import { tie } from "../demos/lib/html.ts";
 import { sideHtml } from "../demos/lib/side.ts";
 import { tapeHtml } from "../demos/lib/tape.ts";
-import { ga4 } from "../demos/ga4/demo.ts";
 
 interface Props {
   id: DemoId;
@@ -15,10 +15,9 @@ interface Props {
   name?: string;
 }
 const { id, mini = false, start = {}, name } = Astro.props;
-const demos: Record<string, Demo> = { ga4 };
-const demo = demos[id];
+const demo = all[id]!.demo;
 const state = { ...demo.initial, ...start };
-const view = demo.view(state, { w: 820, h: 430, present: false });
+const view = demo.view(state, { w: 820, h: 430, track: 1396, present: false });
 ---
 
 <section class="stage" data-demo={id} data-start={JSON.stringify(start)} data-mini={mini ? "" : undefined} aria-label={mini ? "A rule you can try" : "Working demo"}>
@@ -42,7 +41,7 @@ const view = demo.view(state, { w: 820, h: 430, present: false });
     )
   }
   <div class="in">
-    <p class="say" data-r="say" set:html={view.say} />
+    <p class="say" data-r="say" set:html={tie(view.say)} />
     <div class="work-line" id="work-line" data-r="work" aria-live="polite" set:html={view.work} />
   </div>
   <div data-r="tape" set:html={tapeHtml(view.tape)} />
@@ -61,8 +60,16 @@ const view = demo.view(state, { w: 820, h: 430, present: false });
         </div>
         <div class="opts" data-r="opts" set:html={view.opts ?? ""} />
         <p class="data">
-          <b>Made-up data.</b> <span>{demo.data}</span>
+          <b>{demo.label ?? "Made-up data."}</b> <span>{demo.data}</span>
         </p>
+        {view.table && (
+          <details class="more">
+            <summary>{demo.tableName}</summary>
+            <div class="scroll" tabindex="0" role="region" aria-label={demo.tableName}>
+              <table data-r="table" set:html={view.table} />
+            </div>
+          </details>
+        )}
       </div>
     )
   }
@@ -71,16 +78,23 @@ const view = demo.view(state, { w: 820, h: 430, present: false });
 <script>
   import { mount } from "../demos/lib/frame.ts";
   import { stand } from "../demos/lib/present.ts";
-  import type { Demo } from "../demos/lib/types.ts";
+  import { wireChecks, wireCode } from "../demos/lib/lab.ts";
 
-  const load: Record<string, () => Promise<Demo>> = {
-    ga4: () => import("../demos/ga4/demo.ts").then((m) => m.ga4),
+  const load: Record<string, () => Promise<any>> = {
+    ga4: () => import("../demos/ga4/index.ts"),
+    cloud: () => import("../demos/cloud/index.ts"),
+    nps: () => import("../demos/nps/index.ts"),
   };
   for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {
-    load[stage.dataset.demo!]().then((demo) => {
+    load[stage.dataset.demo!]().then(({ demo, lab, checks }) => {
       const live = mount(stage, demo, JSON.parse(stage.dataset.start || "{}"));
-      if (stage.dataset.mini === undefined) stand(stage, live);
       stage.dataset.ready = "";
+      if (stage.dataset.mini !== undefined) return;
+      stand(stage, live);
+      const code = document.querySelector<HTMLElement>("[data-code]");
+      if (code) wireCode(code, live, lab);
+      const list = document.querySelector<HTMLElement>("[data-checks]");
+      if (list && checks) wireChecks(list, checks);
     });
   }
 </script>

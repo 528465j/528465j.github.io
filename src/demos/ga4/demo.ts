@@ -87,7 +87,7 @@ function working(s: State, r: Rated, chips: string[]): string {
     if (!v.length) return "No page has enough sessions.";
     return v.length % 2 ? `The middle one of ${v.length} rated pages, in order of sessions.` : `Halfway between ${num(v[m - 1])} and ${num(v[m])}, the middle two of ${v.length} rated pages.`;
   }
-  return `${num(r.clicks)} clicks ÷ ${num(r.total)} sessions. The table below compares every page with it.`;
+  return `${num(r.clicks)} clicks ÷ ${num(r.total)} sessions. The table under the chart compares every page with it.`;
 }
 
 const TICKS: Tick[] = [];
@@ -187,16 +187,32 @@ function words(s: State, r: Rated, v: Look): { title: string; text: string[] } {
   };
 }
 
+/** The chart as a table, busiest page first. */
+function table(s: State, r: Rated): string {
+  const rows = [...r.pages]
+    .sort((a, b) => b.s - a.s)
+    .map((p) => {
+      const clicks = p.s ? `${p.cps.toFixed(2)}${p.rated ? (p.cps >= r.cps ? ", above" : ", below") : ""}` : "";
+      return `<tr data-k="r${p.id}"><th scope="row">${esc(p.name)}</th><td class="n">${num(p.s)}</td><td class="n">${p.s ? pct(p.er) : ""}</td><td class="n">${clicks}</td><td>${GROUP[p.group]}</td></tr>`;
+    })
+    .join("");
+  return (
+    `<caption>${span(s.from, s.to)}. Clicks a session are compared with the site’s ${r.cps.toFixed(2)}.</caption>` +
+    `<thead><tr><th scope="col">Page</th><th scope="col" class="n">Sessions</th><th scope="col" class="n">Engaged</th><th scope="col" class="n">Clicks a session</th><th scope="col">Group</th></tr></thead><tbody>${rows}</tbody>`
+  );
+}
+
 const clamp = (n: number) => Math.min(LAST, Math.max(0, n));
 
 export const ga4: Demo<State> = {
   id: "ga4",
   initial,
   data: "A made-up library website. Nothing here comes from Destination NSW.",
+  tableName: `All ${PAGES.length} pages as a table`,
   view(s, size) {
     const r = run(s);
     const v = look(s, r);
-    return { say: sentence(s, r, v.chips), work: working(s, r, v.chips), tape: tape(s), sheet: chart(r, v, size), key: key(s, v), opts: options(s, r), ...words(s, r, v) };
+    return { say: sentence(s, r, v.chips), work: working(s, r, v.chips), tape: tape(s), sheet: chart(r, v, size), key: key(s, v), opts: options(s, r), table: table(s, r), ...words(s, r, v) };
   },
   pull(s, handle, value) {
     if (handle === "stretch") return { from: value, to: value + s.to - s.from };

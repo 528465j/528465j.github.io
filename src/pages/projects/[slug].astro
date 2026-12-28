@@ -3,9 +3,12 @@ import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Demo from "../../components/Demo.astro";
 import Asks from "../../components/Asks.astro";
+import Checks from "../../components/Checks.astro";
+import Code from "../../components/Code.astro";
 import ProjectList from "../../components/ProjectList.astro";
-import { KINDS } from "../../config/site";
-import { ga4 } from "../../demos/ga4/demo.ts";
+import Proof from "../../components/Proof.astro";
+import Real from "../../components/Real.astro";
+import { all as demos } from "../../demos/all.ts";
 import profile from "../../data/profile.json";
 
 export async function getStaticPaths() {
@@ -17,15 +20,25 @@ const { project, all } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
 const job = profile.experience.find((j) => j.slug === d.employer);
-const demo = { ga4 }[d.demo as "ga4"];
-const kind = KINDS.find((k) => k.id === d.kind)!;
-const more = all.filter((p) => p.data.kind === d.kind && p.id !== project.id && p.data.home).slice(0, 3);
+const { demo, checks } = (d.demo && demos[d.demo]) || {};
+/** The rule files beside each demo. What the page shows is what the tests run. */
+const files = import.meta.glob<string>("../../demos/*/rule.{sql,py,dax}", { query: "?raw", import: "default", eager: true });
+const rule = (["sql", "py", "dax"] as const).flatMap((ext) => {
+  const code = d.demo && files[`../../demos/${d.demo}/rule.${ext}`];
+  return code ? [{ lang: { sql: "sql", py: "python", dax: "dax" }[ext] as "sql" | "python" | "dax", label: { sql: "SQL", py: "Python", dax: "DAX" }[ext], code, note: d.code?.[ext] }] : [];
+});
+const results = d.outcomes.length > 0;
+/** Same kind of work first, then whatever comes next, so no page is a dead end. */
+const others = all.filter((p) => p.id !== project.id && p.data.home);
+const at = others.findIndex((p) => p.data.order > d.order);
+const ahead = [...others.slice(at < 0 ? 0 : at), ...others.slice(0, at < 0 ? 0 : at)];
+const more = [...ahead.filter((p) => p.data.kind === d.kind), ...ahead.filter((p) => p.data.kind !== d.kind)].slice(0, 3);
 const facts = [d.where, job?.dates, d.tools.join(", ")].filter(Boolean).join(" | ");
 const short = d.title.length < 14;
 ---
 
 <Base title={`${d.title} | Jatin Jassi`} description={d.result}>
-  {demo && <button type="button" slot="more" class="needs-js" data-present>Present</button>}
+  {demo && <button type="button" slot="more" class="btn needs-js" data-present>Present</button>}
 
   <section class:list={["head", { "head--short": short }]}>
     <div class="head__name">
@@ -34,7 +47,7 @@ const short = d.title.length < 14;
     </div>
     <div class="head__say">
       <p>{d.result}</p>
-      {demo && <p>Sample data: {demo.data}</p>}
+      {demo && !demo.label && <p>Sample data: {demo.data}</p>}
     </div>
   </section>
 
@@ -56,65 +69,48 @@ const short = d.title.length < 14;
     <section>
       <h2>My part</h2>
       <div class="prose"><Content /></div>
-    </section>
-    <section>
-      {
-        demo && d.outcomes.length > 0 && (
-          <Fragment>
-            <h2>Results</h2>
-            <ul class="ticks">
-              {d.outcomes.map((o) => (
-                <li>{o}</li>
-              ))}
-            </ul>
-          </Fragment>
-        )
-      }
-      {
-        (d.evidence.type !== "none" || d.evidence.note) && (
-          <div class="proof">
-            {d.evidence.type === "confidential" && (
-              <p class="lock">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-                  <rect x="4" y="11" width="16" height="10" rx="1" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
-                Confidential as per company policy
-              </p>
-            )}
-            {d.evidence.url && (
-              <a class="btn btn--main" href={d.evidence.url} target="_blank" rel="noopener">
-                {d.evidence.type === "repo" ? "See the code on GitHub" : "Open the project file"}
-              </a>
-            )}
-            {d.evidence.note && <p class="note">{d.evidence.note}</p>}
-          </div>
-        )
-      }
+      {demo && !results && d.evidence.note && <p class="note aside">{d.evidence.note}</p>}
     </section>
     {
-      demo && (
+      demo && !results ? (
+        <section>
+          <h2>Questions worth asking me</h2>
+          <Asks asks={demo.questions} one />
+        </section>
+      ) : (
+        <section>
+          {demo && (
+            <Fragment>
+              <h2>Results</h2>
+              <ul class="ticks">
+                {d.outcomes.map((o) => (
+                  <li>{o}</li>
+                ))}
+              </ul>
+            </Fragment>
+          )}
+          <Proof evidence={d.evidence} />
+        </section>
+      )
+    }
+    {rule.length > 0 && <Code blocks={rule} />}
+    {
+      checks && (
+        <div class="pile">
+          <Checks set={checks} />
+          <Real items={d.real} one />
+        </div>
+      )
+    }
+    {
+      demo && results && (
         <section class="wide">
           <h2>Questions worth asking me</h2>
           <Asks asks={demo.questions} />
         </section>
       )
     }
-    {
-      d.real.length > 0 && (
-        <section class="wide">
-          <h2>What is real here</h2>
-          <dl class="real">
-            {d.real.map((r) => (
-              <div>
-                <dt>{r.t}</dt>
-                <dd>{r.d}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )
-    }
+    {!checks && d.real.length > 0 && <div class="wide"><Real items={d.real} /></div>}
     {
       d.screens && (
         <section class="wide">
@@ -133,8 +129,8 @@ const short = d.title.length < 14;
     {
       more.length > 0 && (
         <section class="wide">
-          <h2>{kind.name}</h2>
-          <ProjectList projects={more} level={3} />
+          <h2>More projects</h2>
+          <ProjectList projects={more} level={3} row />
         </section>
       )
     }
@@ -142,6 +138,5 @@ const short = d.title.length < 14;
 </Base>
 
 <style>
-  .proof { display: grid; gap: 12px; justify-items: start; }
-  .ticks + .proof, .proof:not(:first-child) { margin-top: 26px; }
+  .aside { margin-top: 18px; }
 </style>

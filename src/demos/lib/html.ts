@@ -18,5 +18,8 @@ export const patch = (change: object): string => esc(JSON.stringify(change));
 export const chip = (key: string, text: string, open: string | null): string =>
   `<button type="button" class="chip" data-k="chip-${key}" data-set="${patch({ chip: key })}" aria-expanded="${open === key}" aria-controls="work-line">${esc(text)}</button>`;
 
+/** Keeps a full stop or comma on the same line as the number before it. */
+export const tie = (sentence: string): string => sentence.replace(/(<(button|b)\b[^>]*class="chip"[^>]*>[^<]*<\/\2>)([.,])/g, '<span class="tie">$1$3</span>');
+
 /** A number in the sentence that has no working of its own. */
 export const mark = (text: string): string => `<b class="chip">${esc(text)}</b>`;

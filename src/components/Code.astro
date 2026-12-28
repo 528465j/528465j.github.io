@@ -1,0 +1,46 @@
+---
+// The rule in code. The SQL runs on the page, on the same sample data as the demo.
+import { Code as Highlight } from "astro:components";
+import { codeTheme, siteColours } from "../config/code-theme.ts";
+interface Props {
+  blocks: { lang: "sql" | "python" | "dax"; label: string; code: string; note?: string }[];
+  runs?: boolean;
+}
+const { blocks, runs = true } = Astro.props;
+---
+
+<section class="code" data-code>
+  <h2>The rule, in code</h2>
+  {
+    blocks.length > 1 && (
+      <div class="tabs needs-js" role="group" aria-label="Language">
+        {blocks.map((b) => (
+          <button type="button" class="btn" data-tab={b.lang} aria-pressed="false">
+            {b.label}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {
+    blocks.map((b) => (
+      <div data-lang={b.lang}>
+        <Highlight code={b.code.trimEnd()} lang={b.lang} theme={codeTheme} transformers={[siteColours]} tabindex="0" />
+        {b.lang === "sql" && runs && (
+          <Fragment>
+            <div class="btns code__run needs-js">
+              <button type="button" class="btn btn--main" data-run>
+                Run it here
+              </button>
+              <button type="button" class="btn" data-undo hidden>
+                Undo my changes
+              </button>
+            </div>
+            <div class="ran" data-ran role="status"></div>
+          </Fragment>
+        )}
+        {b.note && <p class="note">{b.note}</p>}
+      </div>
+    ))
+  }
+</section>

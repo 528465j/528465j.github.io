@@ -1,0 +1,25 @@
+-- Survey[Score] runs from 0 to 10. 'Target'[Score] is a slicer.
+Surveys = COUNTROWS ( Survey )
+
+Net advocates =
+CALCULATE ( COUNTROWS ( Survey ), Survey[Score] >= 9 )
+    - CALCULATE ( COUNTROWS ( Survey ), Survey[Score] <= 6 )
+
+-- The guard: no score until there are enough surveys
+NPS =
+IF (
+    [Surveys] >= [Minimum surveys],
+    DIVIDE ( 100 * [Net advocates], [Surveys] )
+)
+
+Advocates needed =
+VAR Target = SELECTEDVALUE ( 'Target'[Score], 55 )
+VAR Gap = Target * [Surveys] - 100 * [Net advocates]
+RETURN
+    SWITCH (
+        TRUE (),
+        [Surveys] < [Minimum surveys], BLANK (),
+        Gap <= 0, 0,
+        Target >= 100, BLANK (),
+        ROUNDUP ( DIVIDE ( Gap, 100 - Target ), 0 )
+    )
