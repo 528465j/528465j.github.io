@@ -88,6 +88,7 @@ html:not(.js) .needs-js { display: none !important; }
 .lede { margin-top: 16px; font-size: 20px; line-height: 1.45; max-width: 62ch; }
 .routes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 24px; }
 .routes p { font-weight: 700; margin-right: 6px; }
+.routes__own { display: inline-flex; align-items: center; min-height: 48px; margin-left: 8px; font-weight: 700; }
 .first { display: flex; flex-wrap: wrap; gap: 20px 56px; align-items: stretch; margin-top: 44px; }
 .first__fig { flex: 1 1 460px; padding: 32px; background: var(--tape); border-radius: 3px; display: flex; justify-content: center; align-items: center; }
 .first__list { flex: 1 1 480px; }
@@ -222,8 +223,9 @@ caption { padding: 4px 0 12px; text-align: left; color: var(--quiet); }
 
 @media (max-width: 1020px) { .body { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
-  .top { padding-top: 6px; }
-  .top nav, .top__more { gap: 0 14px; font-size: 15px; }
+  .top { padding-top: 6px; gap: 0 10px; }
+  .top nav, .top__more { gap: 0 clamp(8px, 2.6vw, 14px); font-size: clamp(13.5px, 3.7vw, 15px); }
+  .top [data-present] { display: none; }
   .hero { padding-top: 14px; gap: 18px; }
   .hero h1 { font-size: clamp(54px, 17.2vw, 96px); }
   .hero__title { margin-top: 14px; }

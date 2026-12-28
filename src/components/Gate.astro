@@ -13,7 +13,7 @@ const matched = GATE.columns - GATE.waiting.length;
 const recorded = [`$ python -m src.run --client CLIENT_A\n${GATE.first}`, `$ python -m src.approve --client CLIENT_A --approve-all\n${GATE.approved}`, `$ python -m src.run --client CLIENT_A\n${data.runs.asis.says}`].join("\n");
 ---
 
-<section class="wide gate" data-gate>
+<section class="wide gate screen-only" data-gate>
   <div class="gate__fig"><Figure name="gate" alt="Crates on a belt, with one held at a gate" /></div>
   <div class="gate__say">
     <h2>Nothing runs until a person approves the columns</h2>

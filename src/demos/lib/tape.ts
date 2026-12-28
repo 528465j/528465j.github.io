@@ -42,7 +42,9 @@ export function tapeHtml(t: Tape): string {
     ruler += `<rect class="${cls}" x="${p(k.at)}"/>`;
     // A long mark carries its label at the foot of the tape, a middle one just below its own end.
     // On a phone, a wide label near the right end moves to the left of its mark, or it would be cut off.
-    const place = k.size === "l" ? 'y="100%" dx="9" dy="-12"' : 'y="34%" dx="6"';
+    // A mark at the very end of the tape has no room after it on any screen.
+    const last = k.at > 0.995;
+    const place = `${k.size === "l" ? `y="100%" dx="${last ? -8 : 9}" dy="-12"` : `y="34%" dx="${last ? -5 : 6}"`}${last ? ' text-anchor="end"' : ""}`;
     const write = (label: string, extra: string): string => {
       const fit = `${label.length > 5 ? " wordy" : ""}${label.length > 2 && k.at > 0.9 ? " t-end" : ""}`;
       return `<text class="${cls}${fit}${extra}" x="${p(k.at)}" ${place}>${esc(label)}</text>`;

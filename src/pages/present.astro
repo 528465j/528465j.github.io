@@ -1,0 +1,101 @@
+---
+// An interview link such as /present/?show=ga4,vergence,cloud opens the first demo in Present mode.
+// Without a list, this page makes one. Without a script, it is a list of the live demos.
+import { getCollection } from "astro:content";
+import "../styles/demo.css";
+import Base from "../layouts/Base.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { SITE_URL } from "../config/site";
+import { DEMOS } from "../demos/registry.ts";
+import { tie } from "../demos/lib/html.ts";
+import { tapeHtml } from "../demos/lib/tape.ts";
+import { walk } from "../demos/walk.ts";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const lines = Object.fromEntries(projects.filter((p) => p.data.demo).map((p) => [p.data.demo!, p.data.line]));
+const start = { lines, site: SITE_URL };
+const view = walk.view({ ...walk.initial, ...start }, { w: 820, h: 430, track: 1396, present: false });
+const slugs = Object.fromEntries(DEMOS.map((d) => [d.id, d.slug]));
+const rest = projects.filter((p) => !p.data.demo && p.data.home);
+---
+
+<Base title="Choose a walkthrough | Jatin Jassi" description="Pick the projects to see, in order, and get one link that opens them for an interview.">
+  <script slot="head" is:inline define:vars={{ slugs }}>
+    (function () {
+      var ids = (new URLSearchParams(location.search).get("show") || "").split(",").filter(function (id, i, all) {
+        return Object.prototype.hasOwnProperty.call(slugs, id) && all.indexOf(id) === i;
+      });
+      if (ids.length) location.replace("/projects/" + slugs[ids[0]] + "/?present&show=" + ids.join(","));
+    })();
+  </script>
+
+  <section class="head">
+    <div class="head__name"><h1>Choose a walkthrough</h1></div>
+    <div class="head__say">
+      <p>Set the time you have, then the order you want. The link opens the first demo, and the arrow keys do the rest.</p>
+    </div>
+  </section>
+
+  <section class="stage" data-walk={JSON.stringify(start)} aria-label="Your walkthrough">
+    <div class="in">
+      <p class="say" data-r="say" set:html={tie(view.say)} />
+      <div class="work-line" data-r="work" aria-live="polite" set:html={view.work} />
+    </div>
+    <div data-r="tape" set:html={tapeHtml(view.tape)} />
+    <div class="in">
+      <div class="opts needs-js" data-r="opts" set:html={view.opts} />
+      <div data-r="sheet" set:html={view.sheet} />
+    </div>
+  </section>
+
+  <div class="body">
+    <section>
+      <h2>While you present</h2>
+      <dl class="keys">
+        <div><dt>Right arrow, Page Down or a clicker</dt><dd>Next step, then the next demo</dd></div>
+        <div><dt>Left arrow or Page Up</dt><dd>Back one step</dd></div>
+        <div><dt>1 to 4</dt><dd>Answer a question the panel is likely to ask</dd></div>
+        <div><dt>R</dt><dd>Start this demo again</dd></div>
+        <div><dt>Esc</dt><dd>Leave, and see the whole project page</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>On paper</h2>
+      <div class="prose">
+        <p>Any project page prints on one A4 page, with the demo as it stands on your screen. Use your browser’s print command.</p>
+      </div>
+    </section>
+    <section class="wide">
+      <h2>More projects to ask about</h2>
+      <ProjectList projects={rest} level={3} row />
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { mount } from "../demos/lib/frame.ts";
+  import { walk } from "../demos/walk.ts";
+  const stage = document.querySelector<HTMLElement>("[data-walk]")!;
+  mount(stage, walk, JSON.parse(stage.dataset.walk!));
+</script>
+
+<style is:global>
+  .walk li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--low); }
+  .walk li:last-child { border-bottom: 1px solid var(--low); }
+  .walk__n { font-size: 31px; line-height: 1; font-weight: 830; }
+  .walk h3 a { text-decoration: none; }
+  .walk p { margin-top: 2px; line-height: 1.45; max-width: 74ch; }
+  .walk li:not(.on) .walk__what { color: var(--quiet); }
+  .walk__link { flex: 1 1 420px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  [data-walk] .opts { justify-content: space-between; padding: 0 0 22px; }
+  .pin.quiet { border-color: var(--low); }
+  .keys > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 11px 0; border-top: 1px solid var(--rule); }
+  .keys dt { flex: 0 1 300px; font-weight: 750; }
+  .keys dd { flex: 1 1 220px; }
+  @media (max-width: 640px) {
+    .walk li { grid-template-columns: 28px minmax(0, 1fr); }
+    .walk .btns { grid-column: 2; margin-top: 6px; }
+    .walk__n { align-self: start; font-size: 25px; }
+    [data-walk] .pin span { display: none; }
+  }
+</style>

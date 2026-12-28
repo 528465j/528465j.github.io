@@ -2,9 +2,12 @@
 // the visitor's focus, a slider they are holding, and the movement of dots on a chart.
 
 export function morph(target: Element, html: string): void {
+  const held = document.activeElement;
   const next = document.createElement("template");
   next.innerHTML = html;
   children(target, next.content);
+  // Moving an element drops its focus, so hand it back.
+  if (held instanceof HTMLElement && held !== document.activeElement && target.contains(held)) held.focus({ preventScroll: true });
 }
 
 const keyOf = (n: Node): string | null => (n instanceof Element ? n.getAttribute("data-k") : null);

@@ -1,0 +1,40 @@
+---
+// GitHub Pages serves this for any address it doesn't know.
+import { getCollection } from "astro:content";
+import "../styles/demo.css";
+import Base from "../layouts/Base.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { tapeHtml, type Tick } from "../demos/lib/tape.ts";
+
+const projects = (await getCollection("projects", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
+const ticks: Tick[] = [];
+for (let i = 0; i <= 100; i++) {
+  const whole = i % 10 === 0;
+  ticks.push({ at: i / 100, size: whole ? "l" : i % 5 ? "s" : "m", label: whole && i < 100 ? String(400 + i / 10) : undefined, thin: i % 40 > 0 });
+  // A phone has room for every fourth label, so the marks between them are short.
+  if (whole && i % 40) ticks.push({ at: i / 100, size: "m" });
+}
+---
+
+<Base title="No page at this address | Jatin Jassi" description="No page at this address. Every project is listed here." noindex>
+  <section class="head">
+    <div class="head__name"><h1>No page at this address</h1></div>
+    <div class="head__say"><p>The link may be out of date, or a letter may be missing. Every project is listed below.</p></div>
+  </section>
+  <section class="stage lost" aria-hidden="true">
+    <Fragment set:html={tapeHtml({ ticks, handles: [] })} />
+    <div class="lost__at"><span>You are here</span></div>
+  </section>
+  <div class="body">
+    <section class="wide">
+      <h2>Projects</h2>
+      <ProjectList projects={projects} level={3} row />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .lost { position: relative; padding: 46px 0 20px; }
+  .lost__at { position: absolute; top: 24px; bottom: 34px; left: calc(22px + 0.4 * (100% - 44px)); width: 4px; margin-left: -2px; background: var(--mark); }
+  .lost__at span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 4px 12px; border-radius: 2px; background: var(--mark); color: var(--on-mark); font-size: 18px; line-height: 26px; font-weight: 750; white-space: nowrap; }
+</style>

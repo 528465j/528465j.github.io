@@ -23,6 +23,7 @@ const { type, url, note } = Astro.props.evidence;
           {type === "repo" ? "See the code on GitHub" : "Open the project file"}
         </a>
       )}
+      {url && <p class="paper">{url.replace("https://", "")}</p>}
       {note && <p class="note">{note}</p>}
     </div>
   )

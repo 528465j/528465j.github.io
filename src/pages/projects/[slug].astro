@@ -115,7 +115,7 @@ const short = d.title.length < 14;
     {!checks && d.real.length > 0 && <div class="wide"><Real items={d.real} /></div>}
     {
       d.screens && (
-        <section class="wide">
+        <section class="wide screen-only">
           <h2>{d.screens.title}</h2>
           <ul class="shots" tabindex="0" aria-label={d.screens.title}>
             {d.screens.images.map((i) => (
@@ -130,7 +130,7 @@ const short = d.title.length < 14;
     }
     {
       more.length > 0 && (
-        <section class="wide">
+        <section class="wide screen-only">
           <h2>More projects</h2>
           <ProjectList projects={more} level={3} row />
         </section>

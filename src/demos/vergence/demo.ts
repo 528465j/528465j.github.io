@@ -161,7 +161,7 @@ function sheet(s: State, run: Run): string {
 
 function key(s: State, run: Run): string {
   if (s.step === 1) return "<span>Account 1500 has a balance in the trial balance and no lines at all in the ledger.</span>";
-  return of(run, s.open).length ? "<span>Those are Vergence’s own words, as it wrote them.</span>" : "<span>Press a row to read what Vergence wrote about it.</span>";
+  return of(run, s.open).length ? "<span>Those are Vergence’s own words, as it wrote them.</span>" : '<span class="screen-only">Press a row to read what Vergence wrote about it.</span>';
 }
 
 function words(s: State, run: Run): { title: string; text: string[] } {

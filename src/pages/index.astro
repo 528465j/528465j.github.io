@@ -8,6 +8,7 @@ import WorkRights from "../components/WorkRights.astro";
 import profile from "../data/profile.json";
 import skills from "../data/skills.json";
 import { KINDS, ROUTES } from "../config/site";
+import { opening } from "../demos/walk.ts";
 
 const projects = (await getCollection("projects", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
 const [first, ...kinds] = KINDS.map((k) => ({ ...k, projects: projects.filter((p) => p.data.kind === k.id) }));
@@ -39,14 +40,15 @@ const august = { from: 31, to: 61 };
     </div>
   </Demo>
 
-  <section class="work" id="work">
+  <section class="work" id="projects">
     <h2 class="big">Projects you can test</h2>
     <p class="lede">
       Each page opens on its result. Where there is a live demo, change the numbers, or try to break it. Confidential work runs on made-up data, and the page says so.
     </p>
     <div class="routes">
       <p>Short on time?</p>
-      {ROUTES.map((r) => <a class="btn" href={`/present/?show=${r.show.join(",")}`}>{r.minutes} minutes</a>)}
+      {ROUTES.map((r) => <a class="btn" href={opening(r.show)}>{r.minutes} minutes</a>)}
+      <a class="routes__own" href="/present/">Choose your own</a>
     </div>
 
     <section class="first">
@@ -135,7 +137,7 @@ const august = { from: 31, to: 61 };
         </ul>
         <p class="edu__more">{profile.foundation.body}</p>
       </div>
-      <div>
+      <div id="certifications">
         <h3>Certificates</h3>
         <ul>
           {

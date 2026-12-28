@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import "../styles/print.css";
 import profile from "../data/profile.json";
 import { SITE_URL } from "../config/site";
 import WorkRights from "../components/WorkRights.astro";
@@ -32,6 +33,7 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
         } catch (e) {}
       })(document.documentElement);
     </script>
+    <slot name="head" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -55,7 +57,7 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
     <header class="top">
       <nav aria-label="Main">
         {!home && <a href="/">{profile.name}</a>}
-        <a href="/#work" aria-current={inWork ? "true" : undefined}>Projects</a>
+        <a href="/#projects" aria-current={inWork ? "true" : undefined}>Projects</a>
         <a href="/#experience" aria-current={here.startsWith("/experience/") ? "true" : undefined}>Experience</a>
         <a href="/#contact">Contact</a>
       </nav>
@@ -73,6 +75,10 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
       </div>
     </header>
 
+    <p class="paper paper--top">
+      <b>{profile.name}</b> | {profile.email} | {canonical.replace("https://", "")}
+      {!home && <Fragment><br /><WorkRights /></Fragment>}
+    </p>
     <main id="main">
       <slot />
     </main>

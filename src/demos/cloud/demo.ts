@@ -103,7 +103,7 @@ function sheet(s: State, r: Result): string {
 }
 
 function key(s: State): string {
-  if (!s.why) return "<span>Press a rating to see the reason the report gives.</span>";
+  if (!s.why) return '<span class="screen-only">Press a rating to see the reason the report gives.</span>';
   const [c, p] = s.why;
   const [rating, reason] = CRITERIA[c].ratings[p];
   return `<span class="reason"><b>${PLATFORMS[p]}, ${rating} on ${lower(c)}.</b> ${esc(reason)}</span>`;

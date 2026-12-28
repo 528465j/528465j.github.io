@@ -9,10 +9,13 @@
   "scripts": {
     "engines": "node scripts/engines.mjs",
     "dev": "npm run engines && astro dev",
+    "start": "npm run dev",
     "build": "npm run engines && astro build",
     "preview": "astro preview",
+    "astro": "astro",
     "test": "node --test \"src/**/*.test.ts\"",
-    "check": "node checks/run.mjs"
+    "check": "node checks/run.mjs",
+    "share-image": "node scripts/share-image.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3",
