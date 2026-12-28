@@ -172,7 +172,23 @@ const small = (least) => {
   return out;
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [], lost = [];
+/** Everything the Tab key should stop at, numbered in the order it is written. */
+const stops = () => {
+  const all = [...document.querySelectorAll("a[href], button, input, select, summary, [contenteditable], [tabindex='0']")].filter((el) => !el.disabled && el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true }));
+  window.stopNumber = new Map(all.map((el, i) => [el, i]));
+  return all.map((el) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}"`);
+};
+/** Where the keyboard is, and whether anyone could see that. The end of the tape draws its own outline. */
+const stop = () => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const ringed = (x) => x && getComputedStyle(x).outlineStyle !== "none" && parseFloat(getComputedStyle(x).outlineWidth) >= 2;
+  const { top, bottom } = el.getBoundingClientRect();
+  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag"))) && bottom > 0 && top < innerHeight };
+};
+
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [], lost = [], stuck = [];
+let pressed = 0;
 let heaviest = [0, ""];
 const asked = process.argv.slice(2);
 const wanted = (path) => !asked.length || asked.some((part) => path.includes(part));
@@ -182,7 +198,7 @@ const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["lo
 const shows = demos.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
 const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
-const jobs = [...runs, ...shows, ...walks, ...looks, ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
+const jobs = [...runs, ...shows, ...walks, ...looks, ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -262,6 +278,27 @@ await pool(jobs, async ([kind, what, how]) => {
       for (const v of r.violations) barred.push(`${what} at ${how}px, after pressing its buttons: ${v.id}: ${v.nodes[0].target.join(" ")}`);
       for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
     });
+  if (kind === "keys")
+    await open(what + how, {}, async (page) => {
+      const names = await page.evaluate(stops);
+      const order = [];
+      // Presenting starts with the keyboard on the Next button, so the first round is a partial one.
+      for (let i = 0; i < 2 * names.length + 4; i++) {
+        await page.keyboard.press("Tab");
+        const now = await page.evaluate(stop);
+        pressed++;
+        if (!now) {
+          if (order.length >= names.length) break;
+          order.length = 0;
+          continue;
+        }
+        order.push(now.at);
+        if (!now.seen) stuck.push(`${what}${how}: nothing shows that the keyboard is on ${names[now.at] ?? "something unexpected"}`);
+      }
+      const missed = names.filter((_, i) => !order.includes(i));
+      if (missed.length) stuck.push(`${what}${how}: Tab never reaches ${missed.slice(0, 3).join(", ")}`);
+      else if (order.some((at, i) => at !== i)) stuck.push(`${what}${how}: Tab jumps about at ${names[order.find((at, i) => at !== i)]}`);
+    });
   if (kind === "walk")
     await open(what, { viewport: { width: how, height: 900 } }, async (page, errors) => {
       const must = (fine, name) => { if (!fine) lost.push(`${what} at ${how}px: ${name}`); };
@@ -301,6 +338,7 @@ const every = seen.length === 1 ? "1 page" : `${seen.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
+report("Works from the keyboard", `${pressed.toLocaleString("en-AU")} presses of Tab on ${every}, and while presenting: every control in order, and always in sight`, [...new Set(stuck)]);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 report("Code runs in the page", `SQL, Python and planted mistakes on ${demos.length} demo pages, at 1440 and 390 px`, dud);
 if (walks.length) report("Interview links work", "made with a keyboard, capped at half an hour, and opened, at 1440 and 390 px", lost);
