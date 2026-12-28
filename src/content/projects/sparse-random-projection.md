@@ -12,6 +12,19 @@ stack: ["python-ml-dl"]
 themes: ["technical-ai-ml"]
 roles: ["data-scientist", "data-engineer"]
 outcomes: ["65% dimensionality reduction", "Feature-extraction time cut by 35% against PCA", "10,000+ images standardised", "Scales to 3D with under 10% code change"]
+demo: srp
+code:
+  py: "Checked before this page is published: on every set of scans, at 40 counts and five limits, the Python gives the same distances and the same fewest numbers as the demo."
+real:
+  - t: "Real"
+    d: "The pipeline, the OpenCV preprocessing, and the four results above."
+  - t: "Made up"
+    d: "The 40 scans and the bright spot in each. No patient’s data is used. I picked 20 by 20 pixels so that the rule lands on the project’s 65%."
+  - t: "Written for this page"
+    d: "The SQL, the Python, and the rule that nine in ten distances may move by 10%."
+  - t: "What the demo leaves out"
+    d: "The preprocessing, the histogram, texture and pixel-difference features, and the timing against PCA."
+    paper: false
 evidence: { type: "none", note: "The work behind these figures was done within the internal systems of the Australian Institute of Health Innovation." }
 ---
 

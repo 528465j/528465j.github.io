@@ -1,5 +1,6 @@
 // Checks the built site, first as files and then in a real browser. Build it first.
-//   node checks/site.mjs
+//   node checks/site.mjs                 every page
+//   node checks/site.mjs melanoma nps    in the browser, only the addresses that contain one of these
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
@@ -81,7 +82,8 @@ const plain = (text) =>
     ["a phrase that reads as machine-written", /\b(leverag(e|es|ed|ing)|seamless(ly)?|robust and scalable|actionable insights?|harness(es|ed|ing)?|delve|cutting-edge|game-?changer|synerg(y|ies)|fast-paced|passionate|coming soon)\b/i],
     ["American spelling", /\b(organiz|analyz|optimiz|utiliz|visualiz|prioritiz|summariz|standardiz|customiz|categoriz|minimiz|maximiz)(e|es|ed|ing|ation|ations|er|ers)\b|\bmodel(ing|ed|er)\b|\bbehaviors?\b|\bcolors?\b/i],
     ["a personal detail that must stay off the site", /\b(date of birth|marital|married|nationality|born in|student (id|number))\b|\b04\d\d[ -]?\d{3}[ -]?\d{3}\b|\+61/i],
-    ["a claim that was withdrawn", /\b10M\+|\b10 ?TB\b|50-page report|\b12% (accuracy|improvement)|accuracy up 12%|\b98%|\buniversity (project|assignment|coursework)/i],
+    ["a claim that was withdrawn", /\b10M\+|\b10 ?TB\b|50-page report|\b12% (accuracy|improvement)|accuracy up 12%|\buniversity (project|assignment|coursework)/i],
+    ["a figure its report doesn’t have", /\b(98|40)%|\b3x\b/i, "/projects/cloud-platform-evaluation/"],
     ["a broken value", /\bundefined\b|\bNaN\b|\[object /],
   ];
   const bad = [];
@@ -89,8 +91,8 @@ const plain = (text) =>
   for (const path of pages) {
     const text = plain(html.get(path)) + " " + [...html.get(path).matchAll(/\b(alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[2]).join(" | ");
     words += text.split(" ").length;
-    for (const [what, rule] of RULES) {
-      const m = rule.exec(text);
+    for (const [what, rule, only] of RULES) {
+      const m = (!only || only === path) && rule.exec(text);
       if (m) bad.push(`${path} has ${what}: "${text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30)}"`);
     }
   }
@@ -172,10 +174,14 @@ const small = (least) => {
 
 const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [];
 let heaviest = [0, ""];
-const looks = pages.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
-const shows = DEMOS.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
-const runs = DEMOS.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
-const jobs = [...runs, ...shows, ...looks, ...pages.map((path) => ["paper", path]), ...pages.map((path) => ["plain", path])];
+const asked = process.argv.slice(2);
+const wanted = (path) => !asked.length || asked.some((part) => path.includes(part));
+const seen = pages.filter(wanted);
+const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
+const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
+const shows = demos.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
+const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
+const jobs = [...runs, ...shows, ...looks, ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -269,13 +275,13 @@ await pool(jobs, async ([kind, what, how]) => {
 }).finally(() => browser.close());
 server.close();
 
-const every = `${pages.length} pages`;
+const every = seen.length === 1 ? "1 page" : `${seen.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
-report("Present mode fits one screen", `${DEMOS.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
-report("Code runs in the page", `SQL, Python and planted mistakes on ${DEMOS.length} demo pages, at 1440 and 390 px`, dud);
-report("Prints on one A4 page", `${pages.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
+report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
+report("Code runs in the page", `SQL, Python and planted mistakes on ${demos.length} demo pages, at 1440 and 390 px`, dud);
+report("Prints on one A4 page", `${seen.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
 report("Works without a script", every, plainOnly);
 report(`First visit under ${BUDGET} KB`, `the heaviest is ${heaviest[1]} at ${Math.round(heaviest[0])} KB`, heavy);
 report("No errors in the console", every, loud);

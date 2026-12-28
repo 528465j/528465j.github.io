@@ -94,6 +94,10 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .spot.done i { border-color: var(--ink); background: var(--ink); }
 .spot.here b { font-size: 22px; line-height: 24px; font-weight: 830; }
 
+.level--end span { left: auto; right: 0; top: auto; bottom: 2px; }
+.level--under span { top: 1px; bottom: auto; }
+.path-up__name { position: absolute; top: 0; padding: 0 4px; background: var(--stage); font-size: 15px; line-height: 20px; color: var(--quiet); white-space: nowrap; }
+
 /* How much each extra step adds, above its number on the tape, with the level to stop at */
 .gains { position: absolute; inset: 0; }
 .gain { position: absolute; bottom: 0; width: 44px; margin-left: -22px; background: var(--low); }
@@ -308,6 +312,17 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .meters b { display: block; font-size: 27px; line-height: 1.15; font-weight: 830; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
 .meters small { display: block; font-size: 14px; line-height: 1.3; color: var(--quiet); }
 
+/* Pictures drawn as squares, the pixels in the last mix, and every pair of pictures as a dot */
+.scans .adds, .scans .last { fill: none; stroke: var(--mark); stroke-width: 2; }
+.scans .adds { fill: var(--mark); stroke: #ffffff; stroke-width: 1.5; }
+.scans .takes { fill: #ffffff; stroke: var(--mark); stroke-width: 1.5; }
+.scans .pairs { fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; opacity: 0.55; }
+.scans .me { stroke: var(--mark); stroke-width: 5; opacity: 1; }
+.scans .full { fill: none; stroke: var(--quiet); stroke-dasharray: 4 4; }
+.scans .tl, .scans .ax { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.key .k-adds, .key .k-takes { border-radius: 0; background: var(--mark); }
+.key .k-takes { border: 2px solid var(--mark); background: #ffffff; }
+
 /* One question's figures, a row for each place */
 .cap { margin-bottom: 8px; font-size: 16px; line-height: 1.35; font-weight: 700; }
 .placing { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -325,7 +340,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .months .raw { fill: none; stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .months .raw.in { stroke: var(--sheet); stroke-width: 2; }
 .months .tl { paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
-.key .k-one { width: 8px; height: 8px; background: var(--quiet); vertical-align: 1px; }
+.key .k-one { width: 8px; height: 8px; vertical-align: 1px; }
+.key .k-one:not(.c) { background: var(--quiet); }
 .key .k-l { width: 22px; height: 0; border-top: 2px solid var(--ink); border-radius: 0; background: none; vertical-align: 4px; }
 .key .k-o { width: 14px; height: 14px; border: 1.5px dashed var(--quiet); border-radius: 0; background: none; vertical-align: -2px; }
 .key .k-m { width: 22px; height: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; vertical-align: 4px; }
@@ -455,6 +471,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .tape__ruler text.t-l.t-end { text-anchor: end; transform: translateX(-16px); }
   .sheet { margin-inline: calc(-1 * var(--pad) + 8px); padding: 10px; }
   .sheet svg[data-chart] { height: 360px; font-size: 13px; }
+  .sheet svg.scans { height: 610px; }
   .gw { font-size: 1.25em; }
 }
 /* On phones each row becomes a small block: its name and result, then the detail. */

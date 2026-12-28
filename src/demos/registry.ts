@@ -11,6 +11,7 @@ export const DEMOS = [
   { id: "segments", slug: "customer-segmentation-retail", name: "Customer segmentation", brief: "Segments" },
   { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics", brief: "Health" },
   { id: "melanoma", slug: "melanoma-detection-deep-learning", name: "Melanoma detection", brief: "Melanoma" },
+  { id: "srp", slug: "sparse-random-projection", name: "Sparse random projection", brief: "Projection" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

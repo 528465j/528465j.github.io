@@ -7,8 +7,8 @@ export interface Tick {
   label?: string;
   /** A shorter label for narrow screens. */
   brief?: string;
-  /** Left out on narrow screens. */
-  thin?: boolean;
+  /** Left out on a phone: the mark and its label, or only the label. */
+  thin?: boolean | "label";
   /** Switched off: the label is struck through. */
   off?: boolean;
 }
@@ -44,15 +44,15 @@ const p = (x: number): string => +(100 * x).toFixed(3) + "%";
 export function tapeHtml(t: Tape): string {
   let ruler = "";
   for (const k of t.ticks) {
-    const cls = `t-${k.size}${k.thin ? " thin" : ""}${k.off ? " off" : ""}`;
-    ruler += `<rect class="${cls}" x="${p(k.at)}"/>`;
+    const cls = `t-${k.size}${k.off ? " off" : ""}`;
+    ruler += `<rect class="${cls}${k.thin === true ? " thin" : ""}" x="${p(k.at)}"/>`;
     // A long mark carries its label at the foot of the tape, a middle one just below its own end.
     // On a phone, a wide label near the right end moves to the left of its mark, or it would be cut off.
     // A mark at the very end of the tape has no room after it on any screen.
     const last = k.at > 0.995;
     const place = `${k.size === "l" ? `y="100%" dx="${last ? -8 : 9}" dy="-12"` : `y="34%" dx="${last ? -5 : 6}"`}${last ? ' text-anchor="end"' : ""}`;
     const write = (label: string, extra: string): string => {
-      const fit = `${label.length > 5 ? " wordy" : ""}${label.length > 2 && k.at > 0.9 ? " t-end" : ""}`;
+      const fit = `${label.length > 5 ? " wordy" : ""}${label.length > 2 && k.at > 0.9 && !last ? " t-end" : ""}${k.thin ? " thin" : ""}`;
       return `<text class="${cls}${fit}${extra}" x="${p(k.at)}" ${place}>${esc(label)}</text>`;
     };
     if (k.label) ruler += write(k.label, k.brief ? " full" : "");

@@ -32,6 +32,9 @@ import * as segments from "../src/demos/segments/model.ts";
 import { demo as sqlDemo } from "../src/demos/sql/demo.ts";
 import { lab as sqlLab } from "../src/demos/sql/lab.ts";
 import { FIXES } from "../src/demos/sql/model.ts";
+import { demo as srpDemo } from "../src/demos/srp/demo.ts";
+import { lab as srpLab } from "../src/demos/srp/lab.ts";
+import * as srp from "../src/demos/srp/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
@@ -221,6 +224,28 @@ const RULES = {
     for (const which of melanoma.SETS.keys()) for (const miss of costs) for (let cut = 1; cut <= 100; cut++) states.push({ ...melanomaDemo.initial, which, miss, at: miss, cut });
     agree("Melanoma", "melanoma", melanomaLab, states);
     report("Melanoma, Python against the demo", melanoma.SETS.length * (100 + costs.length + 1), await python);
+  },
+
+  async srp() {
+    // Forty counts and every limit in Python. The SQL compares every pixel of every pair, so it takes a few of each.
+    const limits = [5, 10, 15, 20, 30];
+    const counts = Array.from({ length: 40 }, (_, i) => 10 * (i + 1) - (i ? 0 : 5));
+    const sets = Array.from({ length: srp.SETS }, (_, which) => ({ which, study: srp.look(which) }));
+    const python = inPython(
+      "srp.py",
+      sets.map(({ which, study }) => ({
+        name: `set ${which}`,
+        scans: study.scans.map((s) => s.pixels),
+        mix: study.mix,
+        moved: counts.map((k) => [k, study.kept[k - 1].nine]),
+        fewest: limits.map((limit) => [limit, srp.fewest(study.kept, limit)]),
+      })),
+    );
+    await python.sent;
+    const states = sets.flatMap(({ which }) => [1, 5, 140, 400].map((kept) => ({ ...srpDemo.initial, which, kept })));
+    for (const limit of limits) states.push({ ...srpDemo.initial, limit });
+    agree("Random projection", "srp", srpLab, states);
+    report("Random projection, Python against the demo", sets.length * (counts.length + limits.length + 1), await python);
   },
 };
 
