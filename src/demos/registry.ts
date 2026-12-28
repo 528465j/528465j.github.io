@@ -12,6 +12,7 @@ export const DEMOS = [
   { id: "health", slug: "nsw-health-mental-health-analytics", name: "Mental health disparity analytics", brief: "Health" },
   { id: "melanoma", slug: "melanoma-detection-deep-learning", name: "Melanoma detection", brief: "Melanoma" },
   { id: "srp", slug: "sparse-random-projection", name: "Sparse random projection", brief: "Projection" },
+  { id: "wgan", slug: "wgan-image-synthesis", name: "Wasserstein GAN", brief: "GAN" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

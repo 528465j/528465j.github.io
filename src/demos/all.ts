@@ -13,5 +13,6 @@ import * as segments from "./segments/index.ts";
 import * as sql from "./sql/index.ts";
 import * as srp from "./srp/index.ts";
 import * as vergence from "./vergence/index.ts";
+import * as wgan from "./wgan/index.ts";
 
-export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales, pricing, sql, segments, health, melanoma, srp };
+export const all: Record<DemoId, { demo: Demo; checks: CheckSet }> = { ga4, vergence, cloud, nps, sales, pricing, sql, segments, health, melanoma, srp, wgan };

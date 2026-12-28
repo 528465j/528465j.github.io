@@ -35,6 +35,9 @@ import { FIXES } from "../src/demos/sql/model.ts";
 import { demo as srpDemo } from "../src/demos/srp/demo.ts";
 import { lab as srpLab } from "../src/demos/srp/lab.ts";
 import * as srp from "../src/demos/srp/model.ts";
+import { demo as wganDemo } from "../src/demos/wgan/demo.ts";
+import { lab as wganLab } from "../src/demos/wgan/lab.ts";
+import * as wgan from "../src/demos/wgan/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
@@ -246,6 +249,35 @@ const RULES = {
     for (const limit of limits) states.push({ ...srpDemo.initial, limit });
     agree("Random projection", "srp", srpLab, states);
     report("Random projection, Python against the demo", sets.length * (counts.length + limits.length + 1), await python);
+  },
+
+  async wgan() {
+    // Every check of every run, scored on 160 points and on 20.
+    const limits = [50, 60, 70, 80, 90];
+    const states = [];
+    for (const few of [0, 1]) {
+      for (let start = 1; start <= wgan.STARTS; start++) states.push({ ...wganDemo.initial, start, few });
+      for (const which of [1, 2, 3]) states.push({ ...wganDemo.initial, which, few });
+    }
+    const runs = states.map((s) => ({ s, name: `start ${s.start}, ${["as trained", "no penalty", "100 times the penalty", "a copy of four groups"][s.which]}, ${s.few ? "few points" : "all points"}`, model: "wasserstein" }));
+    for (const { s } of [...runs]) if (!s.which) runs.push({ s, name: `the plain GAN, start ${s.start}, ${s.few ? "few points" : "all points"}`, model: "plain" });
+    const python = inPython("wgan.py", {
+      real: wgan.REAL,
+      middles: wgan.MIDDLES,
+      close: wgan.CLOSE,
+      runs: runs.map(({ s, name, model }) => {
+        const judged = wgan.report(model, s.start, s.which, s.few);
+        return {
+          name,
+          points: wgan.made(model, s.start, s.which, s.few).map((points, i) => [i * wgan.EVERY, points]),
+          judged: judged.map((c) => ({ score: c.total, counts: c.counts })),
+          stops: limits.map((limit) => [limit, wgan.stopAt(judged, limit)]),
+        };
+      }),
+    });
+    await python.sent;
+    agree("Wasserstein GAN", "wgan", wganLab, states.flatMap((s) => limits.flatMap((limit) => Array.from({ length: wgan.CHECKS }, (_, i) => ({ ...s, limit, asked: limit, at: i * wgan.EVERY })))));
+    report("Wasserstein GAN, Python against the demo", runs.length * (wgan.CHECKS + limits.length), await python);
   },
 };
 

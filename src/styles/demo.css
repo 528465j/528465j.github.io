@@ -323,6 +323,20 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .key .k-adds, .key .k-takes { border-radius: 0; background: var(--mark); }
 .key .k-takes { border: 2px solid var(--mark); background: #ffffff; }
 
+/* Points made by two models, over the groups they should copy, and their scores above the tape */
+.rings .frame { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.rings .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.rings .empty { stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.rings path { fill: none; stroke-linecap: round; }
+.rings .in { stroke: var(--ink); }
+.rings .out { stroke: var(--low); }
+.rings .tl, .rings .ax { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.scored i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--ink); }
+.scored .p { background: var(--low); }
+.scored .now { width: 15px; height: 15px; margin: -7.5px; background: var(--mark); box-shadow: 0 0 0 2px var(--stage); }
+.key .k-ring { width: 14px; height: 14px; border: 2px solid var(--ink); background: none; vertical-align: -2px; }
+.key .k-l.low { border-color: var(--low); }
+
 /* One question's figures, a row for each place */
 .cap { margin-bottom: 8px; font-size: 16px; line-height: 1.35; font-weight: 700; }
 .placing { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -472,6 +486,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .sheet { margin-inline: calc(-1 * var(--pad) + 8px); padding: 10px; }
   .sheet svg[data-chart] { height: 360px; font-size: 13px; }
   .sheet svg.scans { height: 610px; }
+  .sheet svg.rings { height: calc(50vw + 34px); }
   .gw { font-size: 1.25em; }
 }
 /* On phones each row becomes a small block: its name and result, then the detail. */

@@ -23,11 +23,17 @@ const d = project.data;
 const { Content } = await render(project);
 const job = profile.experience.find((j) => j.slug === d.employer);
 const { demo, checks } = (d.demo && demos[d.demo]) || {};
-/** The rule files beside each demo. What the page shows is what the tests run. */
-const files = import.meta.glob<string>("../../demos/*/rule.{sql,py,dax}", { query: "?raw", import: "default", eager: true });
-const rule = (["sql", "py", "dax"] as const).flatMap((ext) => {
-  const code = d.demo && files[`../../demos/${d.demo}/rule.${ext}`];
-  return code ? [{ lang: { sql: "sql", py: "python", dax: "dax" }[ext] as "sql" | "python" | "dax", label: { sql: "SQL", py: "Python", dax: "DAX" }[ext], code, note: d.code?.[ext] }] : [];
+/** The code beside each demo. What the page shows is what the tests run, and what trained the models. */
+const files = import.meta.glob<string>("../../demos/*/{rule.sql,rule.py,rule.dax,train.py}", { query: "?raw", import: "default", eager: true });
+const kinds = [
+  { key: "sql", file: "rule.sql", lang: "sql", label: "SQL" },
+  { key: "py", file: "rule.py", lang: "python", label: "Python" },
+  { key: "dax", file: "rule.dax", lang: "dax", label: "DAX" },
+  { key: "torch", file: "train.py", lang: "python", label: "PyTorch" },
+] as const;
+const rule = kinds.flatMap(({ key, file, lang, label }) => {
+  const code = d.demo && files[`../../demos/${d.demo}/${file}`];
+  return code ? [{ key, lang, label, code, note: d.code?.[key] }] : [];
 });
 const results = d.outcomes.length > 0;
 /** Same kind of work first, then whatever comes next, so no page is a dead end. */
