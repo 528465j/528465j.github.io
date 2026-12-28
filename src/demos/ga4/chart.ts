@@ -70,7 +70,7 @@ export function chart(r: Rated, v: Look, size: Size): string {
 
   const seen = r.pages.filter((p) => p.s > 0);
   const points: Box[] = seen.map((p) => [X(p.s) - dot - 2, Y(p.er) - dot - 2, dot * 2 + 4, dot * 2 + 4]);
-  if (on("floor")) back += `<rect class="zone" x="${f(L)}" y="${T}" width="${f(Math.max(0, xf - L))}" height="${f(H - T - B)}"/>`;
+  if (on("floor")) back += `<rect class="zone" x="${f(L)}" y="${f(T)}" width="${f(Math.max(0, xf - L))}" height="${f(H - T - B)}"/>`;
   for (const p of [0, 0.25, 0.5, 0.75, 1]) back += line("gr", L, Y(p), W - R, Y(p)) + text("ax", L - 8, Y(p) + 5, p * 100 + "%", "end");
   for (const s of [1, 10, 100, 1000, 10000]) back += text("ax", X(s), H - B + fs * 1.25, num(s), "middle");
   back += text("ax", 4, two ? fs : top, "Engagement rate");
