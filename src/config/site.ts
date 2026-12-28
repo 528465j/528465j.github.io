@@ -55,3 +55,6 @@ export const ROUTES = [
   { minutes: 10, show: ["ga4", "vergence"] },
   { minutes: 15, show: ["ga4", "vergence", "cloud"] },
 ] as const;
+
+/** Where a walkthrough of your own starts: one demo from each kind of work above, then one more. */
+export const WALK = ["ga4", "vergence", "cloud", "health", "melanoma", "nps"];

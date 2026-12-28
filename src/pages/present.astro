@@ -4,19 +4,18 @@
 import { getCollection } from "astro:content";
 import "../styles/demo.css";
 import Base from "../layouts/Base.astro";
-import ProjectList from "../components/ProjectList.astro";
-import { SITE_URL } from "../config/site";
+import { SITE_URL, WALK } from "../config/site";
 import { DEMOS } from "../demos/registry.ts";
 import { tie } from "../demos/lib/html.ts";
 import { tapeHtml } from "../demos/lib/tape.ts";
 import { walk } from "../demos/walk.ts";
 
-const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-const lines = Object.fromEntries(projects.filter((p) => p.data.demo).map((p) => [p.data.demo!, p.data.line]));
-const start = { lines, site: SITE_URL };
+// The home page's projects. A link can still name one that is not on it.
+const projects = (await getCollection("projects", (p) => p.data.home && !!p.data.demo)).sort((a, b) => a.data.order - b.data.order);
+const lines = Object.fromEntries(projects.map((p) => [p.data.demo!, p.data.line]));
+const start = { order: [...new Set([...WALK, ...Object.keys(lines)])], lines, site: SITE_URL };
 const view = walk.view({ ...walk.initial, ...start }, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
 const slugs = Object.fromEntries(DEMOS.map((d) => [d.id, d.slug]));
-const rest = projects.filter((p) => !p.data.demo && p.data.home);
 ---
 
 <Base title="Choose a walkthrough | Jatin Jassi" description="Pick the projects to see, in order, and get one link that opens them for an interview.">
@@ -65,10 +64,6 @@ const rest = projects.filter((p) => !p.data.demo && p.data.home);
         <p>Any project page prints on one A4 page, with the demo as it stands on your screen. Use your browser’s print command.</p>
       </div>
     </section>
-    <section class="wide">
-      <h2>More projects to ask about</h2>
-      <ProjectList projects={rest} level={3} row />
-    </section>
   </div>
 </Base>
 
@@ -77,16 +72,24 @@ const rest = projects.filter((p) => !p.data.demo && p.data.home);
   import { walk } from "../demos/walk.ts";
   const stage = document.querySelector<HTMLElement>("[data-walk]")!;
   mount(stage, walk, JSON.parse(stage.dataset.walk!));
+  // A demo changes lists when it is added or taken out. The keyboard goes with it, and a mouse leaves the page where it is.
+  stage.addEventListener("click", (e) => {
+    const key = (e.target as Element).closest<HTMLElement>("[data-set]")?.dataset.k;
+    if (key) stage.querySelector<HTMLElement>(`[data-k="${key}"]`)?.focus({ preventScroll: e.detail > 0 });
+  });
 </script>
 
 <style is:global>
+  .walk__head { margin-bottom: 14px; font-size: 26px; line-height: 1.1; font-weight: 800; }
+  .walk + .walk__head { margin: 34px 0 6px; }
+  .walk__full { margin-bottom: 14px; color: var(--quiet); }
   .walk li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--low); }
-  .walk li:last-child { border-bottom: 1px solid var(--low); }
   .walk__n { font-size: 31px; line-height: 1; font-weight: 830; }
-  .walk h2 { font-size: 20px; line-height: 1.25; font-weight: 780; letter-spacing: 0; }
-  .walk h2 a { display: inline-block; padding: 11px 0; margin: -11px 0; text-decoration: none; }
+  .walk h3 { font-size: 20px; line-height: 1.25; font-weight: 780; letter-spacing: 0; }
+  .walk h3 a { display: inline-block; padding: 11px 0; margin: -11px 0; text-decoration: none; }
   .walk p { margin-top: 2px; line-height: 1.45; max-width: 74ch; }
-  .walk li:not(.on) .walk__what { color: var(--quiet); }
+  .walk--more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 0 40px; }
+  .walk--more li { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .walk__link { flex: 1 1 420px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
   [data-walk] .opts { justify-content: space-between; padding: 0 0 22px; }
   .pin.quiet { border-color: var(--low); }
@@ -95,8 +98,8 @@ const rest = projects.filter((p) => !p.data.demo && p.data.home);
   .keys dt { flex: 0 1 300px; font-weight: 750; }
   .keys dd { flex: 1 1 220px; }
   @media (max-width: 640px) {
-    .walk li { grid-template-columns: 28px minmax(0, 1fr); }
-    .walk .btns { grid-column: 2; margin-top: 6px; }
+    ol.walk li { grid-template-columns: 28px minmax(0, 1fr); }
+    ol.walk .btns { grid-column: 2; margin-top: 6px; }
     .walk__n { align-self: start; font-size: 25px; }
     [data-walk] .pin span { display: none; }
   }

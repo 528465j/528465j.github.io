@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { SIZES, shown } from "./lib/trial.ts";
-import { DEMOS } from "./registry.ts";
-import { opening, shortLink, showing, walk } from "./walk.ts";
+import { KINDS, WALK } from "../config/site.ts";
+import { DEMOS, demoFor } from "./registry.ts";
+import { MOST, opening, shortLink, showing, walk, type WalkState } from "./walk.ts";
 
 test("every demo has a test file of its own", () => {
   for (const { id } of DEMOS) assert.ok(existsSync(new URL(`${id}/${id}.test.ts`, import.meta.url)), id);
@@ -16,5 +17,19 @@ test("an interview link keeps the order it was given, and drops what it doesn't 
   assert.equal(opening(["cloud", "ga4"], 1), "/projects/ga4-power-bi-pipeline/?present&show=cloud,ga4");
   assert.equal(opening(["cloud", "ga4"], 2), "");
   assert.equal(shortLink(["ga4"]), "/present/?show=ga4");
-  for (let n = 1; n <= DEMOS.length; n++) assert.doesNotMatch(shown(walk.view({ ...walk.initial, n }, SIZES[0])), /undefined|NaN/);
+});
+
+test("a walkthrough holds one to six demos, and starts with one from each kind of work", () => {
+  const start = walk.initial as WalkState;
+  for (const size of SIZES)
+    for (let n = 1; n <= MOST; n++) {
+      const html = shown(walk.view({ ...start, n }, size));
+      assert.doesNotMatch(html, /undefined|NaN/);
+      assert.equal(html.includes("Add:") && !/data-set="[^"]*"[^>]*>Add</.test(html), n === MOST, "nothing can be added to a full half hour");
+    }
+  assert.deepEqual([0, 5, 17, 30].map((minutes) => walk.pull(start, "time", minutes)), [{ n: 1 }, { n: 1 }, { n: 3 }, { n: 6 }]);
+  assert.equal(WALK.length, MOST);
+  assert.deepEqual(showing(WALK.join()), WALK, "every one of them is a demo");
+  const kind = (id: string): string => /^kind: (\w+)/m.exec(readFileSync(new URL(`../content/projects/${demoFor(id)!.slug}.md`, import.meta.url), "utf8"))![1];
+  assert.deepEqual(WALK.slice(0, KINDS.length).map(kind).sort(), KINDS.map((k) => k.id).sort());
 });

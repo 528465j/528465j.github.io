@@ -172,7 +172,7 @@ const small = (least) => {
   return out;
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [];
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [], lost = [];
 let heaviest = [0, ""];
 const asked = process.argv.slice(2);
 const wanted = (path) => !asked.length || asked.some((part) => path.includes(part));
@@ -181,7 +181,8 @@ const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
 const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
 const shows = demos.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
 const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
-const jobs = [...runs, ...shows, ...looks, ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
+const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
+const jobs = [...runs, ...shows, ...walks, ...looks, ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -261,6 +262,27 @@ await pool(jobs, async ([kind, what, how]) => {
       for (const v of r.violations) barred.push(`${what} at ${how}px, after pressing its buttons: ${v.id}: ${v.nodes[0].target.join(" ")}`);
       for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
     });
+  if (kind === "walk")
+    await open(what, { viewport: { width: how, height: 900 } }, async (page, errors) => {
+      const must = (fine, name) => { if (!fine) lost.push(`${what} at ${how}px: ${name}`); };
+      const named = async () => (await page.locator("[data-copy]").first().getAttribute("data-copy")).split("show=")[1].split(",");
+      const before = await named();
+      const added = (await page.locator(".walk--more [data-k^=in-]").first().getAttribute("data-k")).slice(3);
+      await page.locator(`[data-k=in-${added}]`).press("Enter");
+      must((await named()).join() === [...before, added].join(), "a demo that was added isn't last in the link");
+      must((await page.evaluate(() => document.activeElement.dataset.k)) === `in-${added}`, "the keyboard lost the demo that was added");
+      await page.locator(`[data-k=up-${added}]`).press("Enter");
+      must((await named()).at(-2) === added, "a demo didn't move up");
+      await page.locator("[data-pull]").press("End");
+      must((await named()).length === 6 && (await page.locator(".walk--more button:enabled").count()) === 0, "more than half an hour can be added");
+      const all = await named();
+      await page.click("[data-k=start]");
+      await page.waitForURL(`${site}${opening(all)}*`);
+      must(await page.evaluate(() => document.documentElement.classList.contains("present")), "the first demo didn't open in Present mode");
+      await page.goto(`${site}/present/?show=cloud,ga4`);
+      await page.waitForURL(`${site}${opening(["cloud", "ga4"])}*`);
+      for (const e of errors) loud.push(`${what}, making a link: ${e}`);
+    });
   if (kind === "paper" && what.startsWith("/projects/"))
     await open(what, {}, async (page) => {
       const sheets = ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
@@ -281,6 +303,7 @@ report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light a
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 report("Code runs in the page", `SQL, Python and planted mistakes on ${demos.length} demo pages, at 1440 and 390 px`, dud);
+if (walks.length) report("Interview links work", "made with a keyboard, capped at half an hour, and opened, at 1440 and 390 px", lost);
 report("Prints on one A4 page", `${seen.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
 report("Works without a script", every, plainOnly);
 report(`First visit under ${BUDGET} KB`, `the heaviest is ${heaviest[1]} at ${Math.round(heaviest[0])} KB`, heavy);
