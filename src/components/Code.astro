@@ -3,7 +3,7 @@
 import { Code as Highlight } from "astro:components";
 import { codeTheme, siteColours } from "../config/code-theme.ts";
 interface Props {
-  blocks: { key: string; lang: "sql" | "python" | "dax"; label: string; code: string; note?: string }[];
+  blocks: { key: string; lang: "sql" | "python" | "dax" | "json"; label: string; code: string; note?: string }[];
   runs?: boolean;
 }
 const { blocks, runs = true } = Astro.props;

@@ -14,6 +14,7 @@ export const DEMOS = [
   { id: "srp", slug: "sparse-random-projection", name: "Sparse random projection", brief: "Projection" },
   { id: "wgan", slug: "wgan-image-synthesis", name: "Wasserstein GAN", brief: "GAN" },
   { id: "rag", slug: "rag-azure-openai-assistant", name: "Azure OpenAI assistant", brief: "Assistant" },
+  { id: "agents", slug: "agentic-ai-document-generation", name: "Document-generation workflow", brief: "Agents" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

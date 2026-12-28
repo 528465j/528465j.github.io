@@ -365,6 +365,27 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .bars .now b { left: calc(50% + 3px); padding: 0; transform: none; color: var(--ink); font-weight: 800; }
 .opts select[data-bind="q"] { width: 21em; }
 
+/* A bar for each claim over the counts that keep it true, and the draft beside its records */
+.rooms { position: absolute; inset: 0; }
+.room { position: absolute; background: var(--low); }
+.room.holds { background: var(--ink); }
+.room__name { position: absolute; padding: 0 8px; font-size: 14.5px; color: var(--quiet); white-space: nowrap; }
+.room__name.holds { color: var(--ink); font-weight: 650; }
+.room__name.open { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.room__what { position: absolute; right: 0; font-size: 14.5px; color: var(--quiet); }
+.draft { flex: 1 1 auto; }
+.draft th, .draft td { padding: 0 18px 0 0; height: 44px; vertical-align: middle; line-height: 1.3; }
+.draft thead th { height: auto; padding-bottom: 9px; vertical-align: bottom; }
+.draft :is(th, td):first-child { width: 50px; }
+.draft :is(th, td):last-child { width: 1%; padding-right: 0; white-space: nowrap; }
+.draft tbody th { width: 57%; font-size: 1.06em; font-weight: 550; }
+.draft .crit { min-width: 44px; font-weight: 800; }
+.draft tbody tr:last-child > * { border-bottom: 0; }
+.draft s { color: var(--quiet); text-decoration-color: var(--mark); text-decoration-thickness: 2px; }
+.draft ins { font-weight: 800; text-decoration: none; }
+.draft .proofs, .draft :is(.kept, .loose) .done { color: var(--quiet); }
+.draft :is(.mended, .gone) .done { font-weight: 800; }
+
 /* One question's figures, a row for each place */
 .cap { margin-bottom: 8px; font-size: 16px; line-height: 1.35; font-weight: 700; }
 .placing { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -435,6 +456,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .offers :is(th, td) { padding-block: 5px; }
   .present .offers :is(.pays, .ends-on, small) { font-size: 0.9em; }
   .present .strip { height: 34px; }
+  .present .draft .crit { min-width: 32px; }
   .present .asked { flex: 1 1 0; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); }
   .present .asked__q { font-size: 26px; }
   .present .asked__a { font-size: 23px; }
@@ -446,6 +468,9 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
 }
 
+@media screen and (min-width: 1750px) {
+  .present :is(.room__name, .room__what) { font-size: 17px; }
+}
 @media screen and (max-width: 1180px) {
   .board, .present .board { grid-template-columns: minmax(0, 1fr); }
   .present .sheet svg[data-chart] { height: 380px; flex: none; }
@@ -602,6 +627,16 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .pace td:empty { display: none; }
   .pace td:last-child { grid-column: 1 / -1; }
   .strip { height: 30px; }
+  .room__name, .room__what { padding: 0 5px; font-size: 12.5px; }
+  .draft, .draft tbody { display: block; }
+  .draft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .draft tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 10px; padding: 6px 0 9px; border-bottom: 1px solid var(--rule); }
+  .draft tbody tr:last-child { border: 0; }
+  .draft th, .draft td { display: block; width: auto !important; height: auto; padding: 0; border: 0; }
+  .draft td:first-child { grid-area: 1 / 1 / 3; }
+  .draft th { grid-area: 1 / 2 / auto / 4; }
+  .draft .proofs { grid-area: 2 / 2; font-size: 15.5px; }
+  .draft .done { grid-area: 2 / 3; font-size: 15.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .dot, .placing, .sum i { transition: none; } }
 @media (forced-colors: active) { .tape__end::before, .prog i, .key i { forced-color-adjust: none; } }

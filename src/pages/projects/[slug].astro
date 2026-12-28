@@ -10,6 +10,7 @@ import Gate from "../../components/Gate.astro";
 import ProjectList from "../../components/ProjectList.astro";
 import Proof from "../../components/Proof.astro";
 import Real from "../../components/Real.astro";
+import Stages from "../../components/Stages.astro";
 import { all as demos } from "../../demos/all.ts";
 import profile from "../../data/profile.json";
 
@@ -24,13 +25,14 @@ const { Content } = await render(project);
 const job = profile.experience.find((j) => j.slug === d.employer);
 const { demo, checks } = (d.demo && demos[d.demo]) || {};
 /** The code beside each demo. What the page shows is what the tests run, and what trained the models. */
-const files = import.meta.glob<string>("../../demos/*/{rule.sql,rule.py,rule.dax,train.py,embed.py}", { query: "?raw", import: "default", eager: true });
+const files = import.meta.glob<string>("../../demos/*/{rule.sql,rule.py,rule.dax,train.py,embed.py,claims.json}", { query: "?raw", import: "default", eager: true });
 const kinds = [
   { key: "sql", file: "rule.sql", lang: "sql", label: "SQL" },
   { key: "py", file: "rule.py", lang: "python", label: "Python" },
   { key: "dax", file: "rule.dax", lang: "dax", label: "DAX" },
   { key: "torch", file: "train.py", lang: "python", label: "PyTorch" },
   { key: "embed", file: "embed.py", lang: "python", label: "Embeddings" },
+  { key: "json", file: "claims.json", lang: "json", label: "Claims" },
 ] as const;
 const rule = kinds.flatMap(({ key, file, lang, label }) => {
   const code = d.demo && files[`../../demos/${d.demo}/${file}`];
@@ -75,6 +77,7 @@ const short = d.title.length < 14;
   }
 
   <div class="body">
+    {d.stages && <Stages {...d.stages} />}
     <section>
       <h2>My part</h2>
       <div class="prose"><Content /></div>

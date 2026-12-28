@@ -1,0 +1,55 @@
+---
+// The steps of a piece of work, as marks along a line. Red marks the one the demo shows.
+interface Props {
+  title: string;
+  list: { t: string; d: string; here?: boolean }[];
+  /** A loop: work that goes back from one step to an earlier one. */
+  back?: { from: number; to: number; note: string };
+}
+const { title, list, back } = Astro.props;
+---
+
+<section class="wide stages screen-only" style={`--n:${list.length}`}>
+  <h2>{title}</h2>
+  <ol>
+    {
+      list.map((s, i) => (
+        <li class:list={[{ here: s.here }]}>
+          <b>{i + 1}</b>
+          <span>
+            <strong>{s.t}</strong> {s.d}
+            {s.here && <em>The demo above</em>}
+            {back?.from === i + 1 && <small>{back.note}</small>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  {back && <p aria-hidden="true" style={`grid-column:${back.to} / ${back.from + 1}`}>{back.note}</p>}
+</section>
+
+<style>
+  ol, .stages { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 14px; }
+  h2, ol { grid-column: 1 / -1; }
+  li { position: relative; padding-top: 40px; font-size: 16.5px; line-height: 1.35; }
+  li::before { content: ""; position: absolute; left: 0; right: -14px; top: 12px; height: 3px; background: var(--ink); }
+  li:last-child::before { right: 0; }
+  b { position: absolute; left: 0; top: 0; min-width: 27px; height: 27px; padding: 0 6px; border-radius: 2px; background: var(--ink); color: var(--ground); font-size: 15px; line-height: 27px; font-weight: 800; text-align: center; }
+  strong { display: block; font-size: 18px; font-weight: 800; }
+  .here b { background: var(--mark); color: var(--on-mark); }
+  em { display: block; margin-top: 4px; font-size: 15px; font-style: normal; font-weight: 700; color: var(--mark); }
+  small { display: none; }
+  p { position: relative; margin-top: 14px; padding: 6px 12px 7px; border: solid var(--ink); border-width: 0 2px 2px; font-size: 15.5px; line-height: 1.35; text-align: center; color: var(--quiet); }
+  /* The arrow points up at the step the work goes back to. */
+  p::before { content: ""; position: absolute; left: -8px; top: -4px; border: solid transparent; border-width: 0 7px 10px; border-bottom-color: var(--ink); }
+  @media (max-width: 1020px) {
+    .stages, ol { display: block; }
+    li { padding: 0 0 18px 46px; }
+    li::before { left: 12px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    li:last-child::before { display: none; }
+    li:last-child { padding-bottom: 0; }
+    strong { display: inline; font-size: inherit; }
+    small { display: block; font-size: 15.5px; color: var(--quiet); }
+    p { display: none; }
+  }
+</style>

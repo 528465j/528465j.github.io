@@ -34,6 +34,10 @@ import * as segments from "../src/demos/segments/model.ts";
 import { demo as sqlDemo } from "../src/demos/sql/demo.ts";
 import { lab as sqlLab } from "../src/demos/sql/lab.ts";
 import { FIXES } from "../src/demos/sql/model.ts";
+import { read as readDraft } from "../src/demos/agents/chart.ts";
+import { demo as agentsDemo, people as onRecord } from "../src/demos/agents/demo.ts";
+import { lab as agentsLab } from "../src/demos/agents/lab.ts";
+import * as agents from "../src/demos/agents/model.ts";
 import { demo as srpDemo } from "../src/demos/srp/demo.ts";
 import { lab as srpLab } from "../src/demos/srp/lab.ts";
 import * as srp from "../src/demos/srp/model.ts";
@@ -280,6 +284,25 @@ const RULES = {
     await python.sent;
     agree("Wasserstein GAN", "wgan", wganLab, states.flatMap((s) => limits.flatMap((limit) => Array.from({ length: wgan.CHECKS }, (_, i) => ({ ...s, limit, asked: limit, at: i * wgan.EVERY })))));
     report("Wasserstein GAN, Python against the demo", runs.length * (wgan.CHECKS + limits.length), await python);
+  },
+
+  async agents() {
+    // Every count on the tape and a missing one, with rounding and without.
+    const states = [0, 1].flatMap((exact) => [...agents.COUNTS.map((v) => ({ v, lost: 0 })), { v: agents.WRITTEN, lost: 1 }].map((set) => ({ ...agentsDemo.initial, ...set, exact })));
+    const python = inPython(
+      "agents.py",
+      states.map((s) => ({
+        name: `${s.lost ? "no count" : `${s.v} volunteers`}${s.exact ? ", no rounding" : ""}`,
+        year: agents.YEAR,
+        garden: Object.fromEntries([...agents.EARLIER, { ...agents.NOW, volunteers: onRecord(s) }].map((y) => [y.year, y])),
+        claims: agents.claimsFor(s.exact),
+        results: Object.fromEntries(readDraft(onRecord(s), s.exact).map((l) => [l.claim.line, l.result])),
+        known: Object.fromEntries(agents.figures(onRecord(s))),
+      })),
+    );
+    await python.sent;
+    agree("Document workflow", "agents", agentsLab, states);
+    report("Document workflow, Python against the demo", states.length, await python);
   },
 
   async rag() {
