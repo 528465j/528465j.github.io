@@ -13,12 +13,11 @@ Run rate = DIVIDE ( [Sold], [Days gone] )
 Required run rate =
 VAR Goal = SUM ( Target[Units] )
 RETURN
-    IF (
-        NOT ISBLANK ( Goal ),
-        DIVIDE (
-            MAX ( 0, Goal - [Sold] ),
-            COUNTROWS ( 'Date' ) - [Days gone]
-        )
+    SWITCH (
+        TRUE (),
+        ISBLANK ( Goal ), BLANK (),
+        [Sold] >= Goal, 0,
+        DIVIDE ( Goal - [Sold], COUNTROWS ( 'Date' ) - [Days gone] )
     )
 
 -- The guard: no comparison until a full week is in
@@ -26,8 +25,8 @@ On pace for =
 IF (
     [Days gone] >= 7,
     DIVIDE (
-        [Run rate] * COUNTROWS ( 'Date' ),
-        SUM ( Target[Units] )
+        [Sold] * COUNTROWS ( 'Date' ),
+        [Days gone] * SUM ( Target[Units] )
     )
 )
 

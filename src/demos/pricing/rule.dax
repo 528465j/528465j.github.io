@@ -3,12 +3,15 @@
 Monthly price =
 CALCULATE ( MIN ( 'Plan'[Monthly] ), Feature )
 
+-- Blank once the offer has ended, or if no plan fits
 Saved over the stay =
 VAR Months = SELECTEDVALUE ( Stay[Months], 12 )
 VAR Price = [Monthly price]
+VAR Running =
+    FILTER ( Offer, Offer[Ends] >= TODAY () && NOT ISBLANK ( Price ) )
 RETURN
     SUMX (
-        FILTER ( Offer, Offer[Ends] >= TODAY () ),
+        Running,
         Offer[Fee off]
             + MIN ( Months, COALESCE ( Offer[Months on], Months ) )
                 * ( Price * Offer[Percent off] / 100
@@ -22,7 +25,7 @@ RETURN
     IF ( Ends >= TODAY (), DATEDIFF ( TODAY (), Ends, DAY ) )
 
 Best offer =
-VAR Running = FILTER ( Offer, Offer[Ends] >= TODAY () )
+VAR Running = FILTER ( Offer, NOT ISBLANK ( [Saved over the stay] ) )
 RETURN
     CONCATENATEX (
         TOPN ( 1, Running, [Saved over the stay] ),
