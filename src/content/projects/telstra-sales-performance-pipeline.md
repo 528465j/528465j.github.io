@@ -12,7 +12,17 @@ stack: ["microsoft-bi-fabric", "sql-cloud-data-engineering"]
 themes: ["analytics-bi"]
 roles: ["data-analyst", "business-analyst", "data-engineer", "analytics-engineer"]
 outcomes: ["Store rating lifted from 2 stars to 3 in August 2025", "Ended a four-month low-performance streak", "8 stores and 8 core products, refreshed daily"]
-evidence: { type: "confidential", note: "Delivered at Telstra. The screens below are masked." }
+demo: sales
+code:
+  dax: "DAX for a Power BI model. A browser can’t run it, so only the SQL runs on this page."
+real:
+  - t: "Real"
+    d: "What the report did: eight stores and eight core products, refreshed daily, with each store beside its cohort, the run rate beside the required run rate, and a PACE score for each product."
+  - t: "Made up"
+    d: "The garden centres, the products, and every sale and target."
+  - t: "Written for this page"
+    d: "The SQL, the DAX, the wait for a full week, and the projection, which carries the run rate to the end of the month. The PACE score isn’t in the demo."
+evidence: { type: "confidential", note: "Delivered at Telstra. The screens below are masked, and the demo runs on made-up sales." }
 screens:
   title: "The real report, masked"
   note: "Screenshots are masked due to NDA."

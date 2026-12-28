@@ -12,6 +12,9 @@ import { DAYS, iso, rate } from "../src/demos/ga4/model.ts";
 import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
 import * as nps from "../src/demos/nps/model.ts";
 import { lab as npsLab } from "../src/demos/nps/lab.ts";
+import { demo as salesDemo } from "../src/demos/sales/demo.ts";
+import { lab as salesLab } from "../src/demos/sales/lab.ts";
+import * as sales from "../src/demos/sales/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
@@ -120,6 +123,27 @@ const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object
         if (!ok) bad.push(`${nps.MONTHS[month]}, target ${target}, minimum ${min}`);
       }
   report("NPS, SQL against the demo", n, bad);
+}
+
+/** Runs a demo's SQL in many states and asks the demo itself whether each answer matches, the same way the page does. */
+function agree(name, id, lab, states) {
+  const bad = [];
+  const ready = new Map();
+  for (const s of states) {
+    const tables = lab.tables(s);
+    const key = JSON.stringify(tables);
+    if (!ready.has(key)) ready.set(key, database(tables).prepare(rule(id)));
+    const words = lab.agree(rows(ready.get(key), lab.params(s)), s);
+    if (!words.startsWith("All ")) bad.push(`${JSON.stringify(s)}: ${words}`);
+  }
+  report(`${name}, SQL against the demo`, states.length, bad);
+}
+
+{
+  const states = [];
+  for (let store = 0; store < sales.STORES.length; store++)
+    for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
+  agree("Sales", "sales", salesLab, states);
 }
 
 const different = (await Promise.all(python)).flat();

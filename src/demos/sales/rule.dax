@@ -1,0 +1,41 @@
+-- 'Date' holds the days of the month on show.
+-- Target holds one row per store, product and month.
+Sold = SUM ( Sales[Units] )
+
+Days gone =
+VAR LastSale = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () )
+RETURN
+    CALCULATE ( COUNTROWS ( 'Date' ), 'Date'[Date] <= LastSale )
+
+Run rate = DIVIDE ( [Sold], [Days gone] )
+
+-- DIVIDE returns a blank on the last day, not an error
+Required run rate =
+VAR Goal = SUM ( Target[Units] )
+RETURN
+    IF (
+        NOT ISBLANK ( Goal ),
+        DIVIDE (
+            MAX ( 0, Goal - [Sold] ),
+            COUNTROWS ( 'Date' ) - [Days gone]
+        )
+    )
+
+-- The guard: no comparison until a full week is in
+On pace for =
+IF (
+    [Days gone] >= 7,
+    DIVIDE (
+        [Run rate] * COUNTROWS ( 'Date' ),
+        SUM ( Target[Units] )
+    )
+)
+
+-- One store behind is a conversation. Six is the product.
+Stores behind =
+COUNTROWS (
+    FILTER (
+        ALL ( Store[Store] ),
+        NOT ISBLANK ( [On pace for] ) && [On pace for] < 1
+    )
+)

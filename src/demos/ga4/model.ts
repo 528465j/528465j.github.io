@@ -1,4 +1,5 @@
 // Made-up sample data and the rating rule for the GA4 demo. Pure functions, no page code.
+import { poisson, random } from "../lib/random.ts";
 
 /** 1 July to 30 September 2026. */
 export const DAYS = 92;
@@ -48,31 +49,6 @@ export const PAGES: PageSpec[] = [
 
 /** One row per page per day: page, day, sessions that started on the page, engaged sessions, clicks. */
 export type Row = [number, number, number, number, number];
-
-function random(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function poisson(mean: number, r: () => number): number {
-  if (mean > 40) {
-    const u = Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
-    return Math.max(0, Math.round(mean + u * Math.sqrt(mean)));
-  }
-  const limit = Math.exp(-mean);
-  let k = 0;
-  let p = 1;
-  do {
-    k++;
-    p *= r();
-  } while (p > limit);
-  return k - 1;
-}
 
 function draws(n: number, p: number, r: () => number): number {
   let k = 0;

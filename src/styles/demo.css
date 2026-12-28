@@ -71,6 +71,14 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .heap--s i { left: -7px; bottom: calc(4px + 16px * var(--lane)); width: 14px; height: 14px; border-width: 2.5px; }
 .heap--s b { bottom: calc(var(--up) + 3px); font-size: 14px; line-height: 17px; }
 
+/* Each day as a bar, with the average so far and the average still needed as two levels */
+.run { position: absolute; inset: 0 0 8px; }
+.run__plot { position: absolute; inset: 26px 0 0; }
+.run__plot i { position: absolute; bottom: 0; width: calc(100% / 31 - 3px); margin-left: 1.5px; background: var(--low); }
+.run__plot b { position: absolute; height: 4px; margin-bottom: -2px; background: var(--ink); }
+.run__plot .need { right: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); }
+.run span { position: absolute; top: 0; font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+
 /* Sheet and words */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 350px); gap: 28px; align-items: stretch; }
 .sheet { position: relative; display: flex; flex-direction: column; padding: 16px 20px 14px; background: var(--sheet); border-radius: 3px; }
@@ -158,6 +166,27 @@ button.crit:hover { color: var(--mark); }
 .spark polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .spark circle { fill: var(--ink); }
 
+/* Pace table: a strip for each product, with the target in the middle and every store as a dot */
+.pace { flex: 1 1 auto; }
+.pace th, .pace td { padding: 0 18px 0 0; height: 44px; vertical-align: middle; }
+.pace thead th { height: auto; padding-bottom: 9px; vertical-align: bottom; }
+.pace :is(th, td):not(:last-child) { width: 1%; }
+.pace :is(tbody th, td) { white-space: nowrap; }
+.pace :is(th, td):last-child { padding-right: 0; }
+.pace :is(th, td):nth-child(4) { padding-right: 34px; }
+.pace small { font-size: 15px; color: var(--quiet); }
+.pace .behind :is(td:nth-child(4), .share) { font-weight: 800; }
+.pace tbody tr:last-child > * { border-bottom: 0; }
+.ends { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 12px; align-items: center; }
+.share { text-align: right; font-variant-numeric: tabular-nums; }
+.share .quiet { white-space: nowrap; float: right; }
+.scale { display: grid; grid-template-columns: 1fr auto 1fr; font-weight: 400; }
+.scale span:last-child { text-align: right; }
+.strip { position: relative; display: block; height: 44px; background: linear-gradient(var(--quiet) 0 0) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--rule) 0 0) 0 50% / 100% 1px no-repeat; }
+.strip :is(i, b) { position: absolute; left: calc(var(--at) * 100%); top: 50%; border-radius: 50%; }
+.strip i { width: 11px; height: 11px; margin: -5.5px; border: 2px solid var(--quiet); }
+.strip b { width: 16px; height: 16px; margin: -8px; background: var(--ink); box-shadow: 0 0 0 2px var(--sheet); }
+
 .matrix .out .rate, .matrix .out .counts, .matrix .out .crit { color: var(--quiet); font-weight: 400; }
 .matrix .out .pts { opacity: 0.3; }
 .matrix tfoot th, .matrix tfoot td { padding-top: 12px; border-bottom: 0; }
@@ -234,10 +263,12 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .sheet .says td { padding-bottom: 8px; }
   .present .sheet:has(table) .key { font-size: 16px; }
   .present .spark { height: 24px; }
-  .present [data-demo="nps"] .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
-  .present [data-demo="nps"] .board { display: contents; }
-  .present [data-demo="nps"] .sheet { grid-row: 1 / 3; }
-  .present [data-demo="nps"] .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
+  .present .pace td:last-child { padding-block: 0; }
+  .present .strip { height: 34px; }
+  .present :is([data-demo="nps"], [data-demo="sales"]) .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
+  .present :is([data-demo="nps"], [data-demo="sales"]) .board { display: contents; }
+  .present :is([data-demo="nps"], [data-demo="sales"]) .sheet { grid-row: 1 / 3; }
+  .present :is([data-demo="nps"], [data-demo="sales"]) .opts { grid-area: 2 / 2; align-self: start; padding: 0; }
 }
 
 @media screen and (max-width: 1180px) {
@@ -265,6 +296,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .sheet:has(table) .key { gap: 4px 16px; font-size: 15px; }
   .present :is(.crit, .rate) { min-height: 26px; }
   .present .spark { height: 22px; }
+  .present .strip { height: 28px; }
   .present .sum b { font-size: 25px; }
   .present .sum i { height: 6px; margin-top: 4px; }
   .present .matrix tfoot :is(th, td) { padding-top: 6px; }
@@ -327,6 +359,21 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .finds .says { display: block; padding-top: 0; }
   .finds .says td { padding: 0 0 0 13px; }
   .who { width: 23px; height: 23px; margin-left: -11.5px; font-size: 13px; line-height: 18px; }
+  .run__plot i { width: calc(100% / 31 - 2px); margin-left: 1px; }
+  .run span { font-size: 15px; }
+  .pace, .pace tbody { display: block; }
+  .pace thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pace tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 0 12px; padding: 5px 0 9px; border-bottom: 1px solid var(--rule); }
+  .pace tbody tr:last-child { border: 0; }
+  .pace th, .pace td { display: block; width: auto !important; height: auto; padding: 0 !important; border: 0; text-align: left; }
+  .pace td:nth-child(2) { text-align: right; }
+  .pace td:is([data-now], [data-need])::before { content: "Now "; font-weight: 400; color: var(--quiet); }
+  .pace td[data-need]::before { content: "Needs "; }
+  .pace td:is([data-now], [data-need])::after { content: " a day"; font-weight: 400; color: var(--quiet); }
+  .pace td:nth-child(4) { text-align: right; }
+  .pace td:empty { display: none; }
+  .pace td:last-child { grid-column: 1 / -1; }
+  .strip { height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .dot, .sum i { transition: none; } }
 @media (forced-colors: active) { .tape__end::before, .prog i, .key i { forced-color-adjust: none; } }
