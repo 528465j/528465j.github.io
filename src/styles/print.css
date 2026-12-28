@@ -120,7 +120,6 @@
     .plist li, .plist--big li { padding: 1.1mm 0; }
     .plist :is(h3, h4), .plist--big h4 { font-size: 9.8pt; }
     .plist p, .plist--big .plist__line { margin-top: 0; font-size: 8.8pt; max-width: none; }
-    .live { padding: 0 1.2mm; font-size: 7.4pt; line-height: 3.4mm; }
     .jobs li { display: grid; grid-template-columns: 58mm minmax(0, 1fr) 34mm; padding: 1.2mm 0; gap: 0 5mm; }
     .jobs__title, .rows dt { font-size: 9.6pt; }
     :is(.jobs__line, .jobs__dates) { margin: 0; font-size: 8.8pt; }

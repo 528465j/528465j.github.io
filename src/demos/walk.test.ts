@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { SIZES, shown } from "./lib/trial.ts";
 import { KINDS, WALK } from "../config/site.ts";
@@ -8,6 +8,13 @@ import { MOST, opening, shortLink, showing, walk, type WalkState } from "./walk.
 
 test("every demo has a test file of its own", () => {
   for (const { id } of DEMOS) assert.ok(existsSync(new URL(`${id}/${id}.test.ts`, import.meta.url)), id);
+});
+
+test("every project has a demo, as the home page says", () => {
+  const folder = new URL("../content/projects/", import.meta.url);
+  const pages = readdirSync(folder).filter((f) => f.endsWith(".md"));
+  assert.equal(pages.length, DEMOS.length);
+  for (const f of pages) assert.equal(demoFor(/^demo: (\w+)$/m.exec(readFileSync(new URL(f, folder), "utf8"))?.[1] ?? "")?.slug, f.slice(0, -3));
 });
 
 test("an interview link keeps the order it was given, and drops what it doesn't know", () => {
