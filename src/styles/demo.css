@@ -378,6 +378,28 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .path-up__two u { display: inline-block; width: 22px; height: 0; margin: 0 6px 0 10px; border-top: 3px solid var(--ink); vertical-align: 4px; text-decoration: none; }
 .path-up__two u.later { border-color: var(--low); }
 
+/* The change between two weeks as blocks from one level to the other, under a bar for every week */
+.bridge .block { cursor: pointer; }
+.bridge rect { fill: var(--ink); }
+.bridge .less rect { fill: var(--low); }
+.bridge .hit, .bridge .less .hit { fill: transparent; }
+.bridge .join { fill: none; stroke: var(--quiet); stroke-width: 1.5; }
+.bridge .end { stroke: var(--ink); stroke-width: 5; }
+.bridge .end.me { stroke: var(--mark); }
+.bridge .amount { font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.bridge .on .tl { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.bridge .gw { paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round; }
+.bridge.held .block rect:not(.hit) { fill: none; stroke: var(--low); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.bridge.held .block .tl { font-weight: 400; fill: var(--quiet); }
+.bridge.held .join { stroke: var(--low); stroke-dasharray: 4 4; }
+.bridge.held .end.me { stroke-dasharray: 9 6; }
+.weeks path { fill: var(--low); }
+.weeks .was { fill: var(--ink); }
+.weeks .now { fill: var(--mark); }
+.weeks .due { fill: none; stroke: var(--mark); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.weeks .year { fill: none; stroke: var(--quiet); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.weeks .year.me { stroke: var(--ink); stroke-width: 4; }
+
 /* A bar for each claim over the counts that keep it true, and the draft beside its records */
 .rooms { position: absolute; inset: 0; }
 .room { position: absolute; background: var(--low); }

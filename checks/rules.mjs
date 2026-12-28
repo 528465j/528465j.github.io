@@ -41,6 +41,9 @@ import * as agents from "../src/demos/agents/model.ts";
 import { demo as marketDemo } from "../src/demos/market/demo.ts";
 import { lab as marketLab } from "../src/demos/market/lab.ts";
 import * as market from "../src/demos/market/model.ts";
+import { against, demo as revenueDemo } from "../src/demos/revenue/demo.ts";
+import { lab as revenueLab, missing } from "../src/demos/revenue/lab.ts";
+import * as revenue from "../src/demos/revenue/model.ts";
 import { demo as srpDemo } from "../src/demos/srp/demo.ts";
 import { lab as srpLab } from "../src/demos/srp/lab.ts";
 import * as srp from "../src/demos/srp/model.ts";
@@ -293,6 +296,24 @@ const RULES = {
     // Every date the report can carry, each way back, with the records of that day and of today, and with a price typed wrong.
     const states = market.DAYS.flatMap((day) => market.WINDOWS.flatMap((days) => [0, 1].flatMap((late) => [0, 1].map((typo) => ({ ...marketDemo.initial, day, days, late, typo })))));
     agree("Property prices", "market", marketLab, states);
+  },
+
+  async revenue() {
+    // Every week, against the week before and a year before, in both orders, and with a Saturday missing.
+    const two = [0, 1];
+    const states = Array.from({ length: revenue.WEEKS }, (_, week) => week).flatMap((week) => two.flatMap((back) => two.flatMap((order) => two.map((lost) => ({ ...revenueDemo.initial, week, back, order, lost })))));
+    const [tickets, snacks] = revenueLab.tables(revenueDemo.initial).map((t) => t.rows);
+    const python = inPython("revenue.py", {
+      tickets,
+      snacks,
+      cases: states.map((s) => {
+        const now = revenue.total(s.week, s.lost ? revenue.SATURDAY : -1);
+        return { this_week: revenue.iso(s.week), other_week: revenue.iso(against(s)), prices_first: !!s.order, missing: missing(s), reasons: { ...revenue.reasons(now, revenue.total(against(s)), s.order), days_loaded: now.days } };
+      }),
+    });
+    await python.sent;
+    agree("Weekly takings", "revenue", revenueLab, states);
+    report("Weekly takings, Python against the demo", states.length, await python);
   },
 
   async agents() {

@@ -95,6 +95,7 @@ const view = demo.view(state, { w: 820, h: 430, text: 14.5, track: 1396, present
     wgan: () => import("../demos/wgan/index.ts"),
     rag: () => import("../demos/rag/index.ts"),
     market: () => import("../demos/market/index.ts"),
+    revenue: () => import("../demos/revenue/index.ts"),
     agents: () => import("../demos/agents/index.ts"),
   };
   for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {

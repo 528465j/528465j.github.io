@@ -53,7 +53,7 @@ const ticks: Tick[] = [
 ];
 
 function tape(s: State, size: Size): Tape {
-  const lift = size.present ? (size.track > 1700 ? 92 : 80) : size.h < 250 ? 100 : 124;
+  const lift = size.present ? (size.track > 1700 ? 86 : 80) : size.h < 250 ? 100 : 124;
   return {
     ticks,
     lift,
@@ -75,7 +75,7 @@ function words(s: State, a: Answer): { title: string; text: string[] } {
     return {
       title: "One price has an extra nought",
       text: [
-        `It was typed as ${money(10 * SALES[SLIP - 1].price)}. ${s.use === "middle" ? `The middle ${moved ? `moves by ${money(moved)}` : "doesn’t move"}. The average would say ${money(a.average!)}.` : `The average jumps to ${money(a.average!)}. The middle would move by ${money(moved)}.`}`,
+        `Typed as ${money(10 * SALES[SLIP - 1].price)}, it ${s.use === "middle" ? `${moved ? `moves the middle by ${money(moved)}` : "doesn’t move the middle"}. The average would say ${money(a.average!)}` : `takes the average to ${money(a.average!)}. The middle would move by ${money(moved)}`}.`,
         "It still needs fixing, but it doesn’t wreck the report while it waits.",
       ],
     };

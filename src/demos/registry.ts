@@ -15,6 +15,7 @@ export const DEMOS = [
   { id: "wgan", slug: "wgan-image-synthesis", name: "Wasserstein GAN", brief: "GAN" },
   { id: "rag", slug: "rag-azure-openai-assistant", name: "Azure OpenAI assistant", brief: "Assistant" },
   { id: "market", slug: "resolve-market-pricing-dashboards", name: "Market and pricing dashboards", brief: "Property" },
+  { id: "revenue", slug: "prolearn-management-dashboards", name: "Management dashboards", brief: "Revenue" },
   { id: "agents", slug: "agentic-ai-document-generation", name: "Document-generation workflow", brief: "Agents" },
 ] as const;
 
