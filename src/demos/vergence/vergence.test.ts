@@ -12,5 +12,5 @@ test("vergence: the figures in the steps and on the project page", () => {
   assert.equal(vergence.PLANTED.length, 5);
   assert.equal(journal.found.length, 13);
   assert.equal(garble.found.length, 11);
-  assert.deepEqual(both.found.map((f) => f.size), asis.found.map((f) => f.size));
+  assert.deepEqual(both.found.map((f) => [f.check, f.value]), asis.found.map((f) => [f.check, f.value]), "a mistake in both ledgers changes nothing that is found");
 });
