@@ -18,6 +18,9 @@ import * as pricing from "../src/demos/pricing/model.ts";
 import { demo as salesDemo } from "../src/demos/sales/demo.ts";
 import { lab as salesLab } from "../src/demos/sales/lab.ts";
 import * as sales from "../src/demos/sales/model.ts";
+import { demo as sqlDemo } from "../src/demos/sql/demo.ts";
+import { lab as sqlLab } from "../src/demos/sql/lab.ts";
+import { FIXES } from "../src/demos/sql/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
@@ -155,6 +158,13 @@ function agree(name, id, lab, states) {
   const states = [];
   for (let want = 0; want < pricing.WANTS.length; want++) for (let stay = 1; stay <= pricing.LONGEST; stay++) for (const today of days) states.push({ ...pricingDemo.initial, want, stay, today });
   agree("Pricing", "pricing", pricingLab, states);
+}
+
+{
+  // Every set of fixes, on the orders as they came and with June loaded twice.
+  const states = [];
+  for (let off = 0; off < 2 ** FIXES.length; off++) for (const twice of [0, 1]) states.push({ ...sqlDemo.initial, n: FIXES.length, off, twice });
+  agree("SQL insights", "sql", sqlLab, states);
 }
 
 const different = (await Promise.all(python)).flat();

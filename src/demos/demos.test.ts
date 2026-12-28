@@ -11,6 +11,8 @@ import * as ga4 from "./ga4/model.ts";
 import * as nps from "./nps/model.ts";
 import * as pricing from "./pricing/model.ts";
 import * as sales from "./sales/model.ts";
+import { facts as sqlFacts } from "./sql/demo.ts";
+import * as sql from "./sql/model.ts";
 import * as vergence from "./vergence/model.ts";
 
 const SIZES: Size[] = [
@@ -121,6 +123,28 @@ test("pricing: the figures in the steps and questions", () => {
   assert.ok(saves(UP_FRONT, 6) + saves(UP_FRONT, 12) < 0, "half leaving after six months costs more than it saves");
   assert.notEqual(best(12, 19), UP_FRONT, "an offer that has ended is not picked");
   assert.ok(pricing.OFFERS.every((o) => o.ends < 93) && !pricing.planFor(4));
+});
+
+test("sql: the figures in the steps and questions", () => {
+  const { FIXES, PRICES, SAMPLE, TWICE } = sql;
+  const after = (n: number, rows = SAMPLE.rows, fixes = FIXES) => sql.total(sql.clean(rows, fixes.slice(0, n)));
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => Math.round(sql.change(after(n)))), [34, 28, 13, -3, -5, -8]);
+  assert.deepEqual(sqlFacts, { copies: 35, cents: 4, refunds: 85, testers: 17, alike: 18, us: 436, nowhere: 356, misread: 416 });
+
+  const [raw, clean] = [after(0), after(5)];
+  assert.equal(Math.max(...raw.all), raw.all[5], "June looks like the best month in the raw rows");
+  assert.deepEqual([clean.all[4], clean.all[5], clean.us[4], clean.us[5]], [12090, 11075, 2370, 747]);
+  assert.ok(clean.all[5] - clean.us[5] > clean.all[4] - clean.us[4], "web and app grew, so the whole fall is in the US store");
+
+  // Both of the first two faults fell in June.
+  const june = (x: sql.Row) => sql.monthOf(x, true) === 6;
+  const seen = new Set<number>();
+  assert.ok(SAMPLE.rows.filter((x) => seen.size === seen.add(x.order).size).every(june), "every copy is in June");
+  assert.ok(SAMPLE.rows.filter((x) => Math.abs(x.amount) > 79).every((x) => june(x) && x.amount === 400 && x.store === "app"), "every amount in cents is a $4 add-on from the app in June");
+  assert.equal(Math.max(...PRICES), 79);
+
+  assert.deepEqual(after(1, TWICE), after(1), "loading June twice changes nothing after the first fix");
+  assert.deepEqual(after(5, SAMPLE.rows, [...FIXES].reverse()).all, clean.all, "the order of the fixes changes nothing at the end");
 });
 
 test("cloud: the figures in the questions and on the project page", () => {

@@ -31,6 +31,8 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .tape__ruler text { fill: #141412; font-weight: 800; font-stretch: 75%; }
 .tape__ruler text.t-l { font-size: 38px; }
 .tape__ruler text.t-m { font-size: 19px; font-weight: 700; }
+.tape__ruler rect.off { opacity: 0.45; }
+.tape__ruler text.off { opacity: 0.62; text-decoration: line-through; }
 .tape__ruler .brief { display: none; }
 .tape__track { position: absolute; inset: 0 var(--edge); }
 .tape__off { position: absolute; top: var(--flag); height: var(--th); background: var(--stage); opacity: 0.76; pointer-events: none; }
@@ -78,6 +80,19 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .run__plot b { position: absolute; height: 4px; margin-bottom: -2px; background: var(--ink); }
 .run__plot .need { right: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px); }
 .run span { position: absolute; top: 0; font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+
+/* A result that changes along the tape, as a line above it */
+.path-up, .path-up svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.path-up polyline { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.path-up .later { stroke: var(--low); }
+.level { position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--quiet); }
+.level span { position: absolute; left: 0; top: 3px; font-size: 15px; line-height: 20px; color: var(--quiet); }
+.spot { position: absolute; color: var(--quiet); }
+.spot i { position: absolute; width: 12px; height: 12px; margin: -6px; border: 2.5px solid var(--quiet); border-radius: 50%; background: var(--stage); }
+.spot b { position: absolute; left: 10px; bottom: 5px; padding: 0 3px; background: var(--stage); font-size: 16px; line-height: 20px; font-weight: 650; white-space: nowrap; }
+.spot.done { color: var(--ink); }
+.spot.done i { border-color: var(--ink); background: var(--ink); }
+.spot.here b { font-size: 22px; line-height: 24px; font-weight: 830; }
 
 /* What applies along each stretch of the tape */
 .along { position: absolute; inset: 4px 0 10px; }
@@ -244,6 +259,13 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .dl.alt { fill: var(--mark); }
 .ld { stroke: var(--ink); stroke-width: 1; }
 .wh { stroke: var(--quiet); stroke-width: 1.5; opacity: 0.75; }
+.months .now { fill: var(--ink); }
+.months .us { fill: var(--low); }
+.months .raw { fill: none; stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.months .raw.in { stroke: var(--sheet); stroke-width: 2; }
+.months .tl { paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
+.key .k-o { width: 14px; height: 14px; border: 1.5px dashed var(--quiet); border-radius: 0; background: none; vertical-align: -2px; }
+.key .k-m { width: 22px; height: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; vertical-align: 4px; }
 .tr { stroke: var(--mark); stroke-width: 2; }
 
 /* Present mode: only the stage, larger type */
@@ -345,6 +367,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .tape__ruler text.t-l { font-size: 27px; font-stretch: 70%; }
   .tape__ruler text.t-l.brief { font-size: 19px; }
   .tape__ruler text.t-l.wordy { font-size: 16px; transform: translateX(-4px); }
+  .tape--wordy .tape__ruler text.t-l { font-size: 16px; transform: translateX(-4px); }
   .tape__ruler text.t-l.t-end { text-anchor: end; transform: translateX(-16px); }
   .sheet { margin-inline: calc(-1 * var(--pad) + 8px); padding: 10px; }
   .sheet svg[data-chart] { height: 360px; font-size: 13px; }
@@ -386,6 +409,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .finds .says td { padding: 0 0 0 13px; }
   .who { width: 23px; height: 23px; margin-left: -11.5px; font-size: 13px; line-height: 18px; }
   .along span { padding: 0 7px; font-size: 14px; }
+  .spot b { left: 6px; font-size: 14px; }
+  .spot.here b { font-size: 18px; }
   .offers, .offers tbody { display: block; }
   .offers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .offers tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 6px 0 12px; border-bottom: 1px solid var(--rule); }

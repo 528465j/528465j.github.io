@@ -10,6 +10,14 @@ stack: ["sql-cloud-data-engineering"]
 themes: ["analytics-bi"]
 roles: ["data-analyst", "business-analyst", "analytics-engineer"]
 outcomes: ["Raw data extracted, cleaned and transformed with SQL", "Trend analysis and correlation testing", "Recommendations put in order of priority"]
+demo: sql
+real:
+  - t: "From the case study"
+    d: "The order of work: use SQL to clean the raw data first, then look for trends."
+  - t: "Made up"
+    d: "The app, its three stores, all 3,033 rows of orders, and the five faults planted in them."
+  - t: "Written for this page"
+    d: "The SQL, with one named step for each fix, and the checks beside it."
 evidence: { type: "none" }
 ---
 
