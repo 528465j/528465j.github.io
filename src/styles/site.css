@@ -80,10 +80,10 @@ html:not(.js) .needs-js { display: none !important; }
 
 /* Home: name, title, rights */
 .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 56px; padding: 26px var(--pad) 34px; }
-.hero__name { flex: 999 1 640px; }
+.hero__name { flex: 999 1 560px; }
 .hero h1 { margin-left: -0.045em; font-size: clamp(62px, 12.1vw, 176px); line-height: 0.88; letter-spacing: -0.035em; }
 .hero__title { margin-top: 22px; font-size: clamp(23px, 2.35vw, 34px); line-height: 1.16; font-weight: 780; letter-spacing: -0.01em; text-wrap: balance; }
-.hero__facts { flex: 0 1 392px; font-size: 18px; line-height: 1.45; display: grid; gap: 12px; }
+.hero__facts { flex: 1 1 392px; font-size: 18px; line-height: 1.45; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px 56px; }
 
 /* Home: projects */
 .work { padding: clamp(48px, 5.4vw, 80px) var(--pad) 0; }

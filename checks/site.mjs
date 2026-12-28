@@ -168,11 +168,12 @@ const small = (least) => {
   return out;
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [];
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [];
 let heaviest = [0, ""];
 const looks = pages.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
 const shows = DEMOS.flatMap((d) => [[1440, 900], [1280, 720]].map((size) => ["present", d, size]));
-const jobs = [...shows, ...looks, ...pages.map((path) => ["paper", path]), ...pages.map((path) => ["plain", path])];
+const runs = DEMOS.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
+const jobs = [...runs, ...shows, ...looks, ...pages.map((path) => ["paper", path]), ...pages.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -227,6 +228,31 @@ await pool(jobs, async ([kind, what, how]) => {
       }
       for (const e of errors) loud.push(`${what.id}, presenting: ${e}`);
     });
+  if (kind === "press")
+    await open(what, { viewport: { width: how, height: 900 } }, async (page, errors) => {
+      const expect = async (name, press, wanted, wait = 15000) => {
+        try {
+          await press();
+          await page.waitForFunction(wanted, null, { timeout: wait });
+        } catch {
+          dud.push(`${what} at ${how}px: ${name}`);
+        }
+      };
+      if (await page.locator("[data-run]").count())
+        await expect("the SQL didn't give the demo's answer", () => page.click("[data-run]"), () => /^All /.test(document.querySelector("[data-ran] b")?.textContent));
+      await expect("the checks didn't fail with a mistake planted", () => page.click("[data-bug]"), () => document.querySelector("[data-list] .bad"));
+      await expect("the checks didn't pass again", () => page.click("[data-bug]"), () => !document.querySelector("[data-list] .bad"));
+      if (how === 1440 && (await page.locator("[data-gate]").count())) {
+        await expect("the Python didn't stop for a person", () => page.click('[data-g="run"]'), () => !document.querySelector('[data-g="all"]').hidden, 60000);
+        await expect("the Python didn't give the demo's answer", () => page.click('[data-g="all"]'), () => /^The same \d+ differences as the demo/.test(document.querySelector('[data-g="say"] b')?.textContent), 30000);
+      }
+      const by = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (by > 1) wide.push(`${what} at ${how}px, after pressing its buttons: ${by}px too wide`);
+      await page.evaluate(axe);
+      const r = await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"], resultTypes: ["violations"] }));
+      for (const v of r.violations) barred.push(`${what} at ${how}px, after pressing its buttons: ${v.id}: ${v.nodes[0].target.join(" ")}`);
+      for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
+    });
   if (kind === "paper" && what.startsWith("/projects/"))
     await open(what, {}, async (page) => {
       const sheets = ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
@@ -246,6 +272,7 @@ report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
 report("Present mode fits one screen", `${DEMOS.length} demos at 1440 × 900 and 1280 × 720, every step, break and question`, spill);
+report("Code runs in the page", `SQL, Python and planted mistakes on ${DEMOS.length} demo pages, at 1440 and 390 px`, dud);
 report("Prints on one A4 page", `${pages.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
 report("Works without a script", every, plainOnly);
 report(`First visit under ${BUDGET} KB`, `the heaviest is ${heaviest[1]} at ${Math.round(heaviest[0])} KB`, heavy);

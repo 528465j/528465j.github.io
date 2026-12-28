@@ -75,8 +75,10 @@ export function wire(live: Mounted<State>): void {
     try {
       await work();
     } catch (e) {
+      console.warn(e);
       python = undefined;
-      tell("Python stopped.", `${(e as Error).message ?? e}`.split("\n").filter(Boolean).at(-1));
+      tell("Python couldn’t run in this browser.", "What it printed when this page was made is below.");
+      root.querySelector("details")!.open = true;
       offer(run);
     }
   };
