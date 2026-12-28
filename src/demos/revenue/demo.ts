@@ -45,7 +45,7 @@ export function read(s: State): Result {
   const list: Block[] = [
     { key: "visitors", name: "Visitors", brief: "Visitors", amount: r.visitors, note: more ? `${num(Math.abs(more))} ${more < 0 ? "fewer" : "more"}` : "no change" },
     { key: "tickets", name: "Ticket mix", brief: "Mix", amount: r.tickets, note: child ? `${child < 0 ? "fewer" : "more"} children` : "much the same" },
-    { key: "prices", name: "Prices", brief: "Prices", amount: r.prices, note: now.price[0] === was.price[0] ? "none changed" : `adults $${was.price[0]} to $${now.price[0]}` },
+    { key: "prices", name: "Prices", brief: "Prices", amount: r.prices, note: now.price[0] === was.price[0] ? "none changed" : `adults $${now.price[0] - was.price[0]} more` },
     { key: "snacks", name: "Snacks", brief: "Snacks", amount: r.snacks, note: `${cents(now.snacks / now.visitors)} each` },
   ];
   if (s.average) list.splice(1, 2, { key: "average", name: "Average price", brief: "Average", amount: r.tickets + r.prices, note: `${cents(ticket(was))} to ${cents(ticket(now))}` });

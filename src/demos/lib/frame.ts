@@ -225,8 +225,15 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   else draw();
   // A second pass once the web font is in, because flags and labels are measured.
   document.fonts?.ready.then(draw);
-  addEventListener("beforeprint", () => render({ ...PAPER, h: demo.paper ?? PAPER.h }));
-  addEventListener("afterprint", draw);
+  // Nothing glides to its place for the paper: Safari would print it on the way there.
+  addEventListener("beforeprint", () => {
+    stage.classList.add("is-paper");
+    render({ ...PAPER, h: demo.paper ?? PAPER.h });
+  });
+  addEventListener("afterprint", () => {
+    draw();
+    requestAnimationFrame(() => stage.classList.remove("is-paper"));
+  });
   let width = 0;
   new ResizeObserver(() => {
     const w = stage.clientWidth;

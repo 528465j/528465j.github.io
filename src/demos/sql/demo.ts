@@ -206,6 +206,7 @@ export const demo: Demo<State> = {
     return { say: say(s, now, was), work: work(s, now, was), tape: tape(s, size), sheet: chart(s, now, was, size), key: KEY, opts: options(s), table: table(now, was), ...words(s, now) };
   },
   pull: (_s, _handle, value) => ({ n: Math.min(ALL, Math.max(0, Math.round(value))) }),
+  paper: 200,
   steps: [
     {
       title: "What the raw rows say",

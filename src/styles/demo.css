@@ -271,6 +271,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .zone { fill: var(--stage); opacity: 0.62; }
 .dot { cursor: pointer; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-held .dot { transition-duration: 0.08s; }
+.is-paper :is(.dot, .placing, .sum i) { transition: none; }
 .dot circle { fill: var(--ink); stroke: var(--sheet); stroke-width: 2; }
 .dot.none circle { fill: var(--sheet); stroke: var(--quiet); }
 .dot.hot circle { fill: var(--mark); stroke: var(--sheet); }
@@ -458,6 +459,8 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .stage__rest { flex: 1; display: flex; flex-direction: column; }
   .present .board { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); gap: 36px; }
   .present .sheet svg[data-chart] { height: 0; min-height: 200px; flex: 1 1 0; font-size: 18.5px; }
+  /* Safari’s careful line breaks can take a line more than the screen has room for */
+  .present .side p { text-wrap: wrap; }
   .present .say { font-size: clamp(24px, 2.5vw, 48px); }
   .present .work-line { font-size: 22px; }
   .present .tape { --th: 88px; --flag: 40px; margin: 10px 0 22px; }
@@ -545,6 +548,12 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .asked__a { font-size: 18.5px; line-height: 1.38; }
   .present .asked__from { font-size: 15.5px; }
   .present .sheet svg[data-chart] { min-height: 150px; font-size: 15px; }
+}
+/* A shared meeting. It keeps a line of text spare, because browsers don't all break lines in the same place. */
+@media screen and (max-height: 760px) and (min-width: 1181px) {
+  .present .stage { padding: 4px 0 2px; }
+  .present .tape { --th: 52px; margin: 2px 0 10px; }
+  .present .side:has([data-break]) { gap: 6px 8px; }
 }
 /* A browser window on a small laptop */
 @media screen and (max-height: 700px) and (min-width: 1181px) {

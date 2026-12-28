@@ -39,6 +39,10 @@ const rule = kinds.flatMap(({ key, file, lang, label }) => {
   return code ? [{ key, lang, label, code, note: d.code?.[key] }] : [];
 });
 const results = d.outcomes.length > 0;
+/** On paper the results go under the shorter column. Counting letters is close enough to tell which that is. */
+const lines = (text: string): number => text.split("\n").reduce((n, t) => n + Math.ceil(t.length / 62), 0);
+const [mine, asked] = [lines(project.body ?? ""), (demo?.questions ?? []).reduce((n, x) => n + 1.4 + lines(x.a), 0)];
+const swap = results && Math.max(mine, asked + d.outcomes.length + 2) < Math.max(mine + d.outcomes.length + 2, asked);
 /** Same kind of work first, then whatever comes next, so no page is a dead end. */
 const others = all.filter((p) => p.id !== project.id && p.data.home);
 const at = others.findIndex((p) => p.data.order > d.order);
@@ -76,21 +80,21 @@ const short = d.title.length < 14;
     )
   }
 
-  <div class="body">
+  <div class:list={["body", "handout", { "handout--swap": swap }]}>
     {d.stages && <Stages {...d.stages} />}
-    <section>
+    <section class="own">
       <h2>My part</h2>
       <div class="prose"><Content /></div>
       {demo && !results && d.evidence.note && <p class="note aside">{d.evidence.note}</p>}
     </section>
     {
       demo && !results ? (
-        <section>
+        <section class="ask">
           <h2>Questions worth asking me</h2>
           <Asks asks={demo.questions} one />
         </section>
       ) : (
-        <section>
+        <section class="got">
           {demo && (
             <Fragment>
               <h2>Results</h2>
@@ -117,13 +121,13 @@ const short = d.title.length < 14;
     }
     {
       demo && results && (
-        <section class="wide">
+        <section class="wide ask">
           <h2>Questions worth asking me</h2>
           <Asks asks={demo.questions} />
         </section>
       )
     }
-    {!checks && d.real.length > 0 && <div class="wide"><Real items={d.real} /></div>}
+    {!checks && d.real.length > 0 && <div class="wide fact"><Real items={d.real} /></div>}
     {
       d.screens && (
         <section class="wide screen-only">

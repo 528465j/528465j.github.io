@@ -322,6 +322,8 @@ await pool(jobs, async ([kind, what, how]) => {
     });
   if (kind === "paper" && what.startsWith("/projects/"))
     await open(what, {}, async (page) => {
+      // Keeps the last 15 mm free, because Firefox and Safari take up to that much more room.
+      await page.addStyleTag({ content: "@page { margin-bottom: 23mm; }" });
       const sheets = ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
       if (sheets !== 1) paper.push(`${what} takes ${sheets} sheets`);
     });
