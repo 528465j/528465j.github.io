@@ -75,7 +75,7 @@ function beads(s: State, cut: number, size: Size): { html: string; lift: number 
     ends[lane] = px + bead / 2 + 1;
     html += `<span class="heap heap--s${x.score >= cut ? " heap--on" : ""}" data-k="b${x.id}" style="--at:${at.toFixed(2)}"><i style="--lane:${lane}"></i></span>`;
   }
-  return { html: `<div data-k="beads" style="--bead:${bead}px">${html}</div>`, lift: (bead + 1.5) * ends.length + 7 };
+  return { html: `<div data-k="beads" style="--bead:${bead}px">${html}</div>`, lift: (bead + 1.5) * ends.length + 5 };
 }
 
 function tape(s: State, cut: number, size: Size): Tape {

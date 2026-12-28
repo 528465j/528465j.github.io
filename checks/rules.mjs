@@ -4,6 +4,7 @@
 // The SQL runs in the same SQLite the page uses. The Python needs pandas: set PYTHON to choose which Python.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import initSqlJs from "sql.js";
 import { num } from "../src/demos/lib/html.ts";
@@ -34,8 +35,6 @@ import { FIXES } from "../src/demos/sql/model.ts";
 
 const SQL = await initSqlJs({ useOldExtensionFunctions: false });
 const rule = (id) => readFileSync(new URL(`../src/demos/${id}/rule.sql`, import.meta.url), "utf8");
-const only = process.argv.slice(2);
-const wanted = (id) => !only.length || only.includes(id);
 let failed = 0;
 const report = (name, cases, bad) => {
   if (bad.length) failed++;
@@ -62,41 +61,6 @@ function rows(query, params) {
   return out;
 }
 
-/** What the demo says for one range: each rated page, its group, and whether it is well clicked. */
-const expected = (from, to) => {
-  const r = rate(from, to);
-  return Object.fromEntries(r.pages.filter((p) => p.rated).map((p) => [p.name, `${p.s} ${p.group} ${p.cps >= r.cps ? "yes" : "no"}`]));
-};
-const ranges = [];
-for (let from = 0; from < DAYS; from++) for (let to = from; to < DAYS; to++) ranges.push({ from: iso(from), to: iso(to), pages: expected(from, to) });
-
-/** The Python rule on the same rows, a third of the ranges at a time. It runs while the SQL does. */
-const SHARES = 3;
-const [{ columns, rows: pageDays }] = ga4Lab.tables();
-const pagesInPython = Array.from({ length: wanted("ga4") ? SHARES : 0 }, (_, k) => inPython("ga4.py", { columns: columns.map((c) => c.split(" ")[0]), rows: pageDays, ranges: ranges.filter((_, i) => i % SHARES === k) }));
-
-/** Every number of groups, on each set of customers, with and without a common scale. */
-const grouped = [];
-if (wanted("segments")) for (const which of [0, 1, 2]) for (const scaled of [true, false]) grouped.push({ which, scaled, fits: segments.fitted(which, scaled) });
-const groupsInPython = wanted("segments") && inPython("segments.py", {
-  customers: segments.SETS.map((list) => list.map((c) => [c.age, c.income])),
-  cases: grouped.map(({ which, scaled, fits }) => ({ which, scaled, stop: segments.stopAt(fits), groups: fits.map((f) => [...f.group]), explained: fits.map((f) => f.explained) })),
-});
-/** Every cut-off on each set of images, and the cheapest one for each cost of a miss. */
-const COSTS = [1, 5, 10, 20, 50, 100];
-const cutsInPython = wanted("melanoma") && inPython(
-  "melanoma.py",
-  melanoma.SETS.map((list, i) => ({
-    name: `set ${i}`,
-    score: list.map((x) => x.score),
-    melanoma: list.map((x) => x.melanoma),
-    tallies: melanoma.every(list).map((t) => [t.found, t.missed, t.needless]),
-    cheapest: COSTS.map((miss) => [miss, melanoma.cheapest(list, miss)]),
-    auc: melanoma.auc(list),
-  })),
-);
-await Promise.all([...pagesInPython, groupsInPython, cutsInPython].map((p) => p && p.sent));
-
 /** Sends one of the Python checks what it needs, and waits for the list of cases that differ. */
 function inPython(script, given) {
   const run = spawn(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), ["-B", fileURLToPath(new URL(script, import.meta.url))]);
@@ -115,56 +79,6 @@ function inPython(script, given) {
 
 const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
 
-if (wanted("ga4")) {
-  const db = database(ga4Lab.tables());
-  const query = db.prepare(rule("ga4"));
-  const bad = ranges.filter((r) => {
-    const got = Object.fromEntries(rows(query, { ":date_from": r.from, ":date_to": r.to }).map((x) => [x.page, `${x.sessions} ${x.page_group} ${x.well_clicked}`]));
-    return !same(got, r.pages);
-  });
-  report("GA4, SQL against the demo", ranges.length, bad.map((r) => `${r.from} to ${r.to}`));
-}
-
-if (wanted("cloud")) {
-  // Every way to leave criteria out, then every weight on the tape for each criterion.
-  const seven = cloud.ONCE.length;
-  const cases = Array.from({ length: 2 ** seven }, (_, k) => cloud.ONCE.map((_, c) => (k >> c) & 1));
-  for (let c = 0; c < seven; c++) for (let w = 2; w <= 10; w++) cases.push(cloud.ONCE.map((one, i) => (i === c ? w : one)));
-  const bad = cases.filter((w) => {
-    const { totals } = cloud.score(w);
-    const db = database(cloudLab.tables({ w }));
-    const got = rows(db.prepare(rule("cloud")), {});
-    db.close();
-    const top = Math.max(...totals);
-    return got.length !== 3 || got.some((x) => {
-      const mine = totals[cloud.PLATFORMS.indexOf(x.platform)];
-      return x.points !== mine || x.behind !== top - mine || x.place !== 1 + totals.filter((t) => t > mine).length;
-    });
-  });
-  report("Cloud platforms, SQL against the demo", cases.length, bad.map((w) => `weights ${w.join(" ")}`));
-}
-
-if (wanted("nps")) {
-  const db = database(npsLab.tables());
-  const query = db.prepare(rule("nps"));
-  const bad = [];
-  let n = 0;
-  for (let month = 0; month < nps.MONTHS.length; month++)
-    for (let target = 0; target <= 100; target++)
-      for (const min of [0, nps.MINIMUM, 25]) {
-        n++;
-        const got = rows(query, { ":month": nps.MONTHS[month], ":target": target, ":minimum": min });
-        const want = nps.TEAM.map((name, who) => ({ name, t: nps.tally(month, who) })).filter((x) => x.t.n);
-        const ok = got.length === want.length && want.every(({ name, t }) => {
-          const x = got.find((r) => r.consultant === name);
-          const held = t.n < min;
-          return x.surveys === t.n && x.score === (held ? null : Math.round(nps.nps(t))) && x.advocates_needed === (held ? null : nps.needed(t, target));
-        });
-        if (!ok) bad.push(`${nps.MONTHS[month]}, target ${target}, minimum ${min}`);
-      }
-  report("NPS, SQL against the demo", n, bad);
-}
-
 /** Runs a demo's SQL in many states and asks the demo itself whether each answer matches, the same way the page does. */
 function agree(name, id, lab, states) {
   const bad = [];
@@ -179,50 +93,159 @@ function agree(name, id, lab, states) {
   report(`${name}, SQL against the demo`, states.length, bad);
 }
 
-if (wanted("sales")) {
-  const states = [];
-  for (let store = 0; store < sales.STORES.length; store++)
-    for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
-  agree("Sales", "sales", salesLab, states);
+/** What the demo says for one range: each rated page, its group, and whether it is well clicked. */
+const expected = (from, to) => {
+  const r = rate(from, to);
+  return Object.fromEntries(r.pages.filter((p) => p.rated).map((p) => [p.name, `${p.s} ${p.group} ${p.cps >= r.cps ? "yes" : "no"}`]));
+};
+
+const RULES = {
+  async ga4() {
+    const ranges = [];
+    for (let from = 0; from < DAYS; from++) for (let to = from; to < DAYS; to++) ranges.push({ from: iso(from), to: iso(to), pages: expected(from, to) });
+
+    // The Python rule on the same rows, a third of the ranges at a time. It runs while the SQL does.
+    const SHARES = 3;
+    const [{ columns, rows: pageDays }] = ga4Lab.tables();
+    const python = Array.from({ length: SHARES }, (_, k) => inPython("ga4.py", { columns: columns.map((c) => c.split(" ")[0]), rows: pageDays, ranges: ranges.filter((_, i) => i % SHARES === k) }));
+    await Promise.all(python.map((p) => p.sent));
+
+    const query = database(ga4Lab.tables()).prepare(rule("ga4"));
+    const bad = ranges.filter((r) => {
+      const got = Object.fromEntries(rows(query, { ":date_from": r.from, ":date_to": r.to }).map((x) => [x.page, `${x.sessions} ${x.page_group} ${x.well_clicked}`]));
+      return !same(got, r.pages);
+    });
+    report("GA4, SQL against the demo", ranges.length, bad.map((r) => `${r.from} to ${r.to}`));
+    report("GA4, Python against the demo", ranges.length, (await Promise.all(python)).flat());
+  },
+
+  cloud() {
+    // Every way to leave criteria out, then every weight on the tape for each criterion.
+    const seven = cloud.ONCE.length;
+    const cases = Array.from({ length: 2 ** seven }, (_, k) => cloud.ONCE.map((_, c) => (k >> c) & 1));
+    for (let c = 0; c < seven; c++) for (let w = 2; w <= 10; w++) cases.push(cloud.ONCE.map((one, i) => (i === c ? w : one)));
+    const bad = cases.filter((w) => {
+      const { totals } = cloud.score(w);
+      const db = database(cloudLab.tables({ w }));
+      const got = rows(db.prepare(rule("cloud")), {});
+      db.close();
+      const top = Math.max(...totals);
+      return got.length !== 3 || got.some((x) => {
+        const mine = totals[cloud.PLATFORMS.indexOf(x.platform)];
+        return x.points !== mine || x.behind !== top - mine || x.place !== 1 + totals.filter((t) => t > mine).length;
+      });
+    });
+    report("Cloud platforms, SQL against the demo", cases.length, bad.map((w) => `weights ${w.join(" ")}`));
+  },
+
+  nps() {
+    const query = database(npsLab.tables()).prepare(rule("nps"));
+    const bad = [];
+    let n = 0;
+    for (let month = 0; month < nps.MONTHS.length; month++)
+      for (let target = 0; target <= 100; target++)
+        for (const min of [0, nps.MINIMUM, 25]) {
+          n++;
+          const got = rows(query, { ":month": nps.MONTHS[month], ":target": target, ":minimum": min });
+          const want = nps.TEAM.map((name, who) => ({ name, t: nps.tally(month, who) })).filter((x) => x.t.n);
+          const ok = got.length === want.length && want.every(({ name, t }) => {
+            const x = got.find((r) => r.consultant === name);
+            const held = t.n < min;
+            return x.surveys === t.n && x.score === (held ? null : Math.round(nps.nps(t))) && x.advocates_needed === (held ? null : nps.needed(t, target));
+          });
+          if (!ok) bad.push(`${nps.MONTHS[month]}, target ${target}, minimum ${min}`);
+        }
+    report("NPS, SQL against the demo", n, bad);
+  },
+
+  sales() {
+    const states = [];
+    for (let store = 0; store < sales.STORES.length; store++)
+      for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
+    agree("Sales", "sales", salesLab, states);
+  },
+
+  pricing() {
+    // Every need and stay, on the day before, the day of and the day after each offer ends.
+    const days = [...new Set([14, 93, ...pricing.OFFERS.flatMap((o) => [o.ends - 1, o.ends, o.ends + 1])])];
+    const states = [];
+    for (let want = 0; want < pricing.WANTS.length; want++) for (let stay = 1; stay <= pricing.LONGEST; stay++) for (const today of days) states.push({ ...pricingDemo.initial, want, stay, today });
+    agree("Pricing", "pricing", pricingLab, states);
+  },
+
+  sql() {
+    // Every set of fixes, on the orders as they came and with June loaded twice.
+    const states = [];
+    for (let off = 0; off < 2 ** FIXES.length; off++) for (const twice of [0, 1]) states.push({ ...sqlDemo.initial, n: FIXES.length, off, twice });
+    agree("SQL insights", "sql", sqlLab, states);
+  },
+
+  async segments() {
+    // One to ten groups, on each set of customers, with and without a common scale.
+    const cases = [0, 1, 2].flatMap((which) => [true, false].map((scaled) => ({ which, scaled, fits: segments.fitted(which, scaled) })));
+    const python = inPython("segments.py", {
+      customers: segments.SETS.map((list) => list.map((c) => [c.age, c.income])),
+      cases: cases.map(({ which, scaled, fits }) => ({ which, scaled, stop: segments.stopAt(fits), groups: fits.map((f) => [...f.group]), explained: fits.map((f) => f.explained) })),
+    });
+    await python.sent;
+    const states = [];
+    for (const { which, scaled } of cases) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw: scaled ? 0 : 1, k });
+    agree("Segmentation", "segments", segmentsLab, states);
+    report("Segmentation, Python against the demo", states.length, await python);
+  },
+
+  health() {
+    // Every question and place, in both surveys, with the blanks counted and left out.
+    const questions = healthDemo.view(healthDemo.initial, { w: 820, h: 430, text: 14.5, track: 1396, present: false }).tape.ticks.length;
+    const states = [];
+    for (let q = 0; q < questions; q++) for (const pick of REGIONS.keys()) for (const before of [0, 1]) for (const drop of [0, 1]) states.push({ ...healthDemo.initial, q, pick, before, drop });
+    agree("Mental health", "health", healthLab, states);
+  },
+
+  async melanoma() {
+    // Every cut-off for each cost of a miss, on each set of images.
+    const costs = [1, 5, 10, 20, 50, 100];
+    const python = inPython(
+      "melanoma.py",
+      melanoma.SETS.map((list, i) => ({
+        name: `set ${i}`,
+        score: list.map((x) => x.score),
+        melanoma: list.map((x) => x.melanoma),
+        tallies: melanoma.every(list).map((t) => [t.found, t.missed, t.needless]),
+        cheapest: costs.map((miss) => [miss, melanoma.cheapest(list, miss)]),
+        auc: melanoma.auc(list),
+      })),
+    );
+    await python.sent;
+    const states = [];
+    for (const which of melanoma.SETS.keys()) for (const miss of costs) for (let cut = 1; cut <= 100; cut++) states.push({ ...melanomaDemo.initial, which, miss, at: miss, cut });
+    agree("Melanoma", "melanoma", melanomaLab, states);
+    report("Melanoma, Python against the demo", melanoma.SETS.length * (100 + costs.length + 1), await python);
+  },
+};
+
+const asked = process.argv.slice(2);
+const names = asked.length ? asked : Object.keys(RULES);
+if (names.length === 1) {
+  const check = RULES[names[0]];
+  if (check) await check();
+  else report(`There is no demo called ${names[0]}`, 0, ["check the name"]);
+  process.exit(failed ? 1 : 0);
 }
 
-if (wanted("pricing")) {
-  // Every need and stay, on the day before, the day of and the day after each offer ends.
-  const days = [...new Set([14, 93, ...pricing.OFFERS.flatMap((o) => [o.ends - 1, o.ends, o.ends + 1])])];
-  const states = [];
-  for (let want = 0; want < pricing.WANTS.length; want++) for (let stay = 1; stay <= pricing.LONGEST; stay++) for (const today of days) states.push({ ...pricingDemo.initial, want, stay, today });
-  agree("Pricing", "pricing", pricingLab, states);
-}
-
-if (wanted("sql")) {
-  // Every set of fixes, on the orders as they came and with June loaded twice.
-  const states = [];
-  for (let off = 0; off < 2 ** FIXES.length; off++) for (const twice of [0, 1]) states.push({ ...sqlDemo.initial, n: FIXES.length, off, twice });
-  agree("SQL insights", "sql", sqlLab, states);
-}
-
-if (wanted("segments")) {
-  // One to ten groups, on each set of customers, with and without a common scale.
-  const states = [];
-  for (const which of [0, 1, 2]) for (const raw of [0, 1]) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw, k });
-  agree("Segmentation", "segments", segmentsLab, states);
-}
-
-if (wanted("health")) {
-  // Every question and place, in both surveys, with the blanks counted and left out.
-  const states = [];
-  for (let q = 0; q < healthDemo.view(healthDemo.initial, { w: 820, h: 430, text: 14.5, track: 1396, present: false }).tape.ticks.length; q++) for (const pick of REGIONS.keys()) for (const before of [0, 1]) for (const drop of [0, 1]) states.push({ ...healthDemo.initial, q, pick, before, drop });
-  agree("Mental health", "health", healthLab, states);
-}
-
-if (wanted("melanoma")) {
-  // Every cut-off for each cost of a miss, on each set of images.
-  const states = [];
-  for (const which of melanoma.SETS.keys()) for (const miss of COSTS) for (let cut = 1; cut <= 100; cut++) states.push({ ...melanomaDemo.initial, which, miss, at: miss, cut });
-  agree("Melanoma", "melanoma", melanomaLab, states);
-}
-
-if (wanted("ga4")) report("GA4, Python against the demo", ranges.length, (await Promise.all(pagesInPython)).flat());
-if (groupsInPython) report("Segmentation, Python against the demo", grouped.length * segments.MOST, await groupsInPython);
-if (cutsInPython) report("Melanoma, Python against the demo", melanoma.SETS.length * (100 + COSTS.length + 1), await cutsInPython);
+// Each demo in a process of its own, as many at a time as there are processors.
+const waiting = [...names];
+const alone = (name) =>
+  new Promise((done) => {
+    const run = spawn(process.execPath, [fileURLToPath(import.meta.url), name], { stdio: ["ignore", "inherit", "inherit"] });
+    run.on("close", (code) => {
+      if (code) failed++;
+      done();
+    });
+  });
+await Promise.all(
+  Array.from({ length: availableParallelism() }, async () => {
+    while (waiting.length) await alone(waiting.shift());
+  }),
+);
 process.exit(failed ? 1 : 0);
