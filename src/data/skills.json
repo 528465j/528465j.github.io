@@ -3,28 +3,88 @@
     {
       "id": "microsoft-bi-fabric",
       "label": "Microsoft BI and Fabric",
-      "items": ["Power BI", "Microsoft Fabric", "DAX and semantic models", "KPI and dashboard design for non-technical users", "Power BI REST API (working knowledge)", "Tableau", "Advanced Excel and VBA"]
+      "items": [
+        {"t": "Power BI", "href": "/projects/telstra-nps-reporting-pipeline/"},
+        {"t": "Microsoft Fabric", "href": "/projects/telstra-nps-reporting-pipeline/"},
+        {"t": "DAX and semantic models", "href": "/projects/telstra-sales-performance-pipeline/"},
+        {"t": "Power Query", "href": "/experience/destination-nsw/"},
+        {"t": "SharePoint embedded reporting", "href": "/experience/telstra-consultant/"},
+        {"t": "KPI and dashboard design for non-technical users", "href": "/experience/telstra-consultant/"},
+        {"t": "Tableau", "href": "/experience/prolearn/"},
+        {"t": "Advanced Excel and VBA"}
+      ]
+    },
+    {
+      "id": "sql-cloud-data-engineering",
+      "label": "SQL, cloud warehousing and data engineering",
+      "items": [
+        {"t": "SQL", "href": "/experience/destination-nsw/"},
+        {"t": "Snowflake", "href": "/experience/destination-nsw/"},
+        {"t": "GA4 Data API", "href": "/projects/ga4-power-bi-pipeline/"},
+        {"t": "BigQuery", "href": "/projects/ga4-power-bi-pipeline/"},
+        {"t": "Data modelling"},
+        {"t": "Data warehousing"},
+        {"t": "ETL and ELT"},
+        {"t": "Azure Synapse", "href": "/projects/cloud-platform-evaluation/"},
+        {"t": "Amazon Redshift (evaluated)", "href": "/projects/cloud-platform-evaluation/"},
+        {"t": "Salesforce data integration", "href": "/projects/telstra-sales-performance-pipeline/"},
+        {"t": "Git"},
+        {"t": "Pydantic", "href": "/projects/vergence/"},
+        {"t": "pytest", "href": "/projects/vergence/"}
+      ]
+    },
+    {
+      "id": "python-ml-dl",
+      "label": "Python, ML and deep learning",
+      "items": [
+        {"t": "Python", "href": "/projects/ga4-power-bi-pipeline/"},
+        {"t": "PyTorch", "href": "/projects/melanoma-detection-deep-learning/"},
+        {"t": "K-means clustering", "href": "/projects/customer-segmentation-retail/"},
+        {"t": "OpenCV", "href": "/projects/sparse-random-projection/"},
+        {"t": "Model evaluation (AUC-ROC, F1, FID)", "href": "/projects/melanoma-detection-deep-learning/"},
+        {"t": "Grad-CAM interpretability", "href": "/projects/melanoma-detection-deep-learning/"},
+        {"t": "NCI Gadi HPC", "href": "/experience/aihi/"},
+        {"t": "Bash and Linux", "href": "/experience/aihi/"}
+      ]
     },
     {
       "id": "azure-genai-llm",
       "label": "Azure and GenAI / LLM",
-      "items": ["Azure OpenAI", "OpenAI APIs", "RAG pipeline design", "Document chunking and embeddings", "Vector search and retrieval tuning", "Prompt engineering", "LangGraph multi-agent orchestration", "Google Workspace APIs", "Usage analytics and feedback logging"]
-    },
-    {
-      "id": "python-ml-dl",
-      "label": "Python, ML and Deep Learning",
-      "items": ["Python", "PyTorch", "TensorFlow", "scikit-learn (clustering, K-means)", "OpenCV", "Model evaluation (AUC-ROC, F1, FID)", "Grad-CAM interpretability", "NCI Gadi HPC", "Bash and Linux"]
-    },
-    {
-      "id": "sql-cloud-data-engineering",
-      "label": "SQL, Cloud Warehousing and Data Engineering",
-      "items": ["SQL", "Data modelling", "Data warehousing", "Snowflake (including Snowpark)", "Azure Synapse", "Amazon Redshift (evaluated)", "ETL and ELT", "Salesforce data integration", "Git", "Pydantic", "pytest"]
+      "items": [
+        {"t": "Azure OpenAI", "href": "/projects/rag-azure-openai-assistant/"},
+        {"t": "OpenAI APIs", "href": "/projects/agentic-ai-document-generation/"},
+        {"t": "RAG pipeline design", "href": "/projects/rag-azure-openai-assistant/"},
+        {"t": "Document chunking and embeddings", "href": "/projects/rag-azure-openai-assistant/"},
+        {"t": "Vector search and retrieval tuning", "href": "/projects/rag-azure-openai-assistant/"},
+        {"t": "Prompt engineering", "href": "/projects/rag-azure-openai-assistant/"},
+        {"t": "LangGraph multi-agent orchestration", "href": "/projects/agentic-ai-document-generation/"},
+        {"t": "Google Workspace APIs", "href": "/projects/agentic-ai-document-generation/"},
+        {"t": "Usage analytics and feedback logging", "href": "/projects/rag-azure-openai-assistant/"}
+      ]
     },
     {
       "id": "business-analysis",
-      "label": "Business Analysis and Delivery",
+      "label": "Business analysis and delivery",
       "no_stack_page": true,
-      "items": ["BABOK-aligned techniques (working knowledge)", "Requirements elicitation", "Workshop facilitation", "Current and future-state process mapping", "Functional and non-functional requirements", "UAT support", "Agile, Scrum and hybrid delivery"]
+      "items": [
+        {"t": "Requirements elicitation", "href": "/projects/telstra-nps-reporting-pipeline/"},
+        {"t": "Metric and KPI definition", "href": "/projects/ga4-power-bi-pipeline/"},
+        {"t": "Options and impact analysis", "href": "/projects/cloud-platform-evaluation/"},
+        {"t": "Workshop facilitation"},
+        {"t": "Current and future-state process mapping"},
+        {"t": "UAT support"},
+        {"t": "Agile, Scrum and hybrid delivery"}
+      ]
+    },
+    {
+      "id": "survey-tourism",
+      "label": "Survey and tourism data",
+      "no_stack_page": true,
+      "items": [
+        {"t": "SuperCROSS", "href": "/experience/destination-nsw/"},
+        {"t": "International Visitor Survey (IVS)", "href": "/experience/destination-nsw/"},
+        {"t": "Domestic Tourism Statistics (DoTS)", "href": "/experience/destination-nsw/"}
+      ]
     }
   ]
 }

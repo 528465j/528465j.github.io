@@ -1,16 +1,19 @@
 ---
-title: "Interactive Dashboards for Senior Management"
-valueLine: "Interactive dashboards in SQL, Python and Tableau supporting senior-management decisions across revenue and operations."
+title: "Management dashboards"
+kind: dashboards
+order: 11
+line: "Revenue and operations dashboards for senior management."
+result: "Interactive dashboards that supported senior management decisions across revenue and operations."
+where: "ProLearn Solutions"
+employer: prolearn
+tools: ["SQL", "Python", "Tableau"]
+stack: ["sql-cloud-data-engineering"]
 themes: ["analytics-bi"]
-tools: ["sql-cloud-data-engineering"]
-extraTools: ["Tableau"]
 roles: ["data-analyst", "business-analyst"]
-employer: "prolearn"
-metrics: ["Clear data narratives for senior management", "Revenue and operations decision support"]
-evidence: { type: "confidential", note: "Applied in role at ProLearn Solutions; presented through explanation." }
-order: 19
+outcomes: ["Supported senior management decisions across revenue and operations", "Weekly KPI reporting, 97.5% delivered on time"]
+evidence: { type: "confidential", note: "Delivered in my role at ProLearn Solutions." }
 ---
 
-Delivered interactive dashboards using SQL, Python and Tableau, supporting senior-management decisions across revenue and operations. The focus was on clear data narratives, so leaders could see not just what changed but why it mattered.
+I delivered interactive dashboards in SQL, Python and Tableau that supported senior management decisions across revenue and operations.
 
-Each dashboard paired the underlying query and preparation work with a plain summary aimed at the people making the call, rather than the people writing the code.
+I also ran the weekly KPI reporting, with a 97.5% on-time delivery rate, and streamlined the data preparation to reduce errors across recurring reporting cycles.

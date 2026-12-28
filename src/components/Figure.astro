@@ -1,0 +1,25 @@
+---
+// Line figures drawn with Hairline. The colours come from the page, so they follow the theme.
+interface Props {
+  name: string;
+  alt: string;
+}
+const { name, alt } = Astro.props;
+const files = import.meta.glob<string>("../figures/*.svg", { query: "?raw", import: "default", eager: true });
+const svg = files[`../figures/${name}.svg`].replace("<svg ", `<svg class="fig" role="img" aria-label="${alt}" `).trim();
+---
+
+<Fragment set:html={svg} />
+
+<style is:global>
+  .fig path, .fig ellipse { fill: var(--plate, var(--stage)); stroke: var(--mid); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .fig .sil { stroke: var(--ink); }
+  .fig .lo { stroke: var(--low); }
+  .fig .hi { stroke: var(--mark); }
+  .fig .nf { fill: none; }
+  .fig .fo { stroke: none; }
+  .fig .dash { stroke-dasharray: 1 3; }
+  .fig .dot { stroke: none; fill: var(--mark); }
+  .fig .dot.m { fill: var(--ink); }
+  .on-tape { --plate: var(--tape); --mid: #4a3d00; --low: #8d7300; --ink: #141412; --mark: #cf1020; }
+</style>

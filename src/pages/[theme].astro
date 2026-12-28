@@ -1,0 +1,13 @@
+---
+import { getCollection } from "astro:content";
+import WorkPage from "../components/WorkPage.astro";
+import { THEMES } from "../config/site";
+
+export async function getStaticPaths() {
+  const all = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+  return THEMES.map((t) => ({ params: { theme: t.id }, props: { theme: t, projects: all.filter((p) => p.data.themes.includes(t.id)) } }));
+}
+const { theme, projects } = Astro.props;
+---
+
+<WorkPage label={theme.label} line={theme.line} projects={projects} />

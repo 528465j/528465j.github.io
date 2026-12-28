@@ -1,0 +1,86 @@
+---
+// A working demo. The build draws the first result into the page, so it reads without any script.
+import "../styles/demo.css";
+import type { Demo } from "../demos/lib/types.ts";
+import type { DemoId } from "../demos/registry.ts";
+import { sideHtml } from "../demos/lib/side.ts";
+import { tapeHtml } from "../demos/lib/tape.ts";
+import { ga4 } from "../demos/ga4/demo.ts";
+
+interface Props {
+  id: DemoId;
+  /** Only the sentence and the tape, for the home page. */
+  mini?: boolean;
+  start?: Record<string, unknown>;
+  name?: string;
+}
+const { id, mini = false, start = {}, name } = Astro.props;
+const demos: Record<string, Demo> = { ga4 };
+const demo = demos[id];
+const state = { ...demo.initial, ...start };
+const view = demo.view(state, { w: 820, h: 430, present: false });
+---
+
+<section class="stage" data-demo={id} data-start={JSON.stringify(start)} data-mini={mini ? "" : undefined} aria-label={mini ? "A rule you can try" : "Working demo"}>
+  {
+    !mini && (
+      <div class="bar in">
+        <span class="bar__name">{name}</span>
+        <div class="bar__asks">
+          <span>Likely questions</span>
+          {demo.questions.map((q, i) => (
+            <button type="button" class="btn" data-ask={i + 1} aria-label={q.q} title={q.q}>
+              {i + 1}
+            </button>
+          ))}
+        </div>
+        <div class="btns">
+          <a class="btn" data-onward hidden />
+          <button type="button" class="btn" data-leave>Leave</button>
+        </div>
+      </div>
+    )
+  }
+  <div class="in">
+    <p class="say" data-r="say" set:html={view.say} />
+    <div class="work-line" id="work-line" data-r="work" aria-live="polite" set:html={view.work} />
+  </div>
+  <div data-r="tape" set:html={tapeHtml(view.tape)} />
+  {
+    mini ? (
+      <slot />
+    ) : (
+      <div class="in stage__rest">
+        <div class="board">
+          <figure class="sheet">
+            <div data-r="sheet" style="display:contents" set:html={view.sheet} />
+            <div class="tip" data-r="tip" hidden />
+            <figcaption class="key" data-r="key" set:html={view.key ?? ""} />
+          </figure>
+          <div class="side" data-r="side" aria-live="polite" set:html={sideHtml(demo, state, view)} />
+        </div>
+        <div class="opts" data-r="opts" set:html={view.opts ?? ""} />
+        <p class="data">
+          <b>Made-up data.</b> <span>{demo.data}</span>
+        </p>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  import { mount } from "../demos/lib/frame.ts";
+  import { stand } from "../demos/lib/present.ts";
+  import type { Demo } from "../demos/lib/types.ts";
+
+  const load: Record<string, () => Promise<Demo>> = {
+    ga4: () => import("../demos/ga4/demo.ts").then((m) => m.ga4),
+  };
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {
+    load[stage.dataset.demo!]().then((demo) => {
+      const live = mount(stage, demo, JSON.parse(stage.dataset.start || "{}"));
+      if (stage.dataset.mini === undefined) stand(stage, live);
+      stage.dataset.ready = "";
+    });
+  }
+</script>

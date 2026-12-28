@@ -1,22 +1,27 @@
 ---
-title: "One-Page Pricing and Promo Lookup"
-valueLine: "A one-page Power BI lookup tool in Microsoft Fabric with DAX pricing and promo-savings calculations."
+title: "Pricing and promo lookup"
+kind: decisions
+order: 6
+line: "Find the right price and promo saving on one page, mid-conversation."
+result: "One page where a consultant finds the right price and promo saving while the customer is still talking."
+headline: "Helped consultants exceed KPIs by about 16%"
+where: "Telstra"
+employer: telstra-consultant
+tools: ["Microsoft Fabric", "Power BI", "DAX"]
+stack: ["microsoft-bi-fabric"]
 themes: ["analytics-bi"]
-tools: ["microsoft-bi-fabric"]
-roles: ["data-analyst", "business-analyst"]
-employer: "telstra-consultant"
-metrics: ["Faster frontline deal conversations", "Helped consultants exceed KPIs by about 16%"]
-evidence: { type: "confidential", note: "Delivered in role at Telstra; presented through explanation." }
-gallery:
-  - label: "Pricing and promo lookup"
-    images:
-      - "/screenshots/pricing-promo/pricing-1.png"
-galleryCaption: "Pricing and promo lookup in Power BI"
-galleryDisclaimer: "Screenshots are masked due to NDA"
-cardPreview: true
-order: 14
+roles: ["business-analyst", "data-analyst"]
+outcomes: ["Helped consultants exceed KPIs by about 16%", "Sped up frontline deal conversations"]
+evidence: { type: "confidential", note: "Delivered at Telstra. The screen below is masked." }
+screens:
+  title: "The real tool, masked"
+  note: "Screenshots are masked due to NDA."
+  images:
+    - { src: "/screenshots/pricing-promo/pricing-1.png", alt: "Promo lookup: a table of active offers with the price before and after the promo, the saving, the end date and the days remaining, all masked" }
 ---
 
-Created a one-page Power BI lookup tool in Microsoft Fabric, with DAX calculations for pricing and promo savings, so consultants could find the right answer mid-conversation rather than digging through systems.
+I built a one-page Power BI lookup tool in Microsoft Fabric. DAX works out the price before and after a promo, and the saving, so consultants could answer during the conversation instead of searching through systems.
 
-It accelerated frontline deal conversations and helped consultants exceed KPIs by about 16%. The build also leaned on clean metric definitions agreed with store leaders and area managers, with governance-minded guardrails so non-technical users could trust the numbers.
+I agreed clean metric definitions with store leaders and area managers first, and added guardrails so non-technical users could trust the numbers.
+
+Later, as a Senior Consultant, I coached the team to use it in live customer conversations.

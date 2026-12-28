@@ -1,0 +1,61 @@
+import { esc } from "./html.ts";
+
+/** A mark on the tape. `at` runs from 0 (left end) to 1 (right end). */
+export interface Tick {
+  at: number;
+  size: "s" | "m" | "l";
+  label?: string;
+  /** Left out on narrow screens. */
+  thin?: boolean;
+}
+
+/** A red line the visitor pulls. Behind it sits a native slider, so the keyboard works too. */
+export interface Handle {
+  key: string;
+  at: number;
+  flag: string;
+  name: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+}
+
+export interface Tape {
+  ticks: Tick[];
+  handles: Handle[];
+  /** Two handles select a stretch: dim what lies outside it, and let the stretch be dragged. */
+  stretch?: boolean;
+  /** Anything that sits above the tape, already drawn. */
+  pins?: string;
+}
+
+const p = (x: number): string => +(100 * x).toFixed(3) + "%";
+
+export function tapeHtml(t: Tape): string {
+  let ruler = "";
+  for (const k of t.ticks) {
+    const cls = `t-${k.size}${k.thin ? " thin" : ""}`;
+    ruler += `<rect class="${cls}" x="${p(k.at)}"/>`;
+    // A long mark carries its label at the foot of the tape, a middle one just below its own end.
+    if (k.label) ruler += `<text class="${cls}" x="${p(k.at)}" ${k.size === "l" ? 'y="100%" dx="9" dy="-12"' : 'y="34%" dx="6"'}>${esc(k.label)}</text>`;
+  }
+  const [a, b] = t.handles;
+  let on = "";
+  if (t.stretch && b) {
+    on += `<div class="tape__off" data-k="off-a" style="left:calc(-1 * var(--edge));right:calc(100% - ${p(a.at)})"></div>`;
+    on += `<div class="tape__off" data-k="off-b" style="left:${p(b.at)};right:calc(-1 * var(--edge))"></div>`;
+    on += `<div class="tape__grab" data-k="grab" data-grab style="left:${p(a.at)};width:${p(b.at - a.at)}"></div>`;
+  }
+  t.handles.forEach((h, i) => {
+    on +=
+      `<input type="range" data-k="in-${h.key}" data-pull="${h.key}" min="${h.min}" max="${h.max}" step="${h.step ?? 1}" value="${h.value}" aria-label="${esc(h.name)}" aria-valuetext="${esc(h.flag)}">` +
+      `<div class="tape__end" data-k="end-${h.key}" data-end="${i}" style="left:${p(h.at)}"><span class="tape__flag" style="--at:${h.at.toFixed(4)}">${esc(h.flag)}</span></div>`;
+  });
+  return (
+    `<div class="tape${t.stretch ? " tape--two" : ""}${t.pins ? " tape--pins" : ""}">` +
+    (t.pins ? `<div class="tape__pins">${t.pins}</div>` : "") +
+    `<div class="tape__strip"><svg class="tape__ruler" aria-hidden="true" focusable="false">${ruler}</svg></div>` +
+    `<div class="tape__track">${on}</div></div>`
+  );
+}

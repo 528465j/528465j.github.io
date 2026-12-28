@@ -1,8 +1,7 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import ContactBlock from "../../components/ContactBlock.astro";
-import Breadcrumb from "../../components/Breadcrumb.astro";
-import ExperienceDetail from "../../components/ExperienceDetail.astro";
+import ProjectList from "../../components/ProjectList.astro";
 import profile from "../../data/profile.json";
 
 export async function getStaticPaths() {
@@ -10,32 +9,41 @@ export async function getStaticPaths() {
 }
 
 const { job } = Astro.props;
+const projects = (await getCollection("projects", (p) => p.data.employer === job.slug)).sort((a, b) => a.data.order - b.data.order);
+const see = "see" in job ? (job.see as { slug: string; label: string }) : null;
 ---
 
-<Base
-  title={`${job.title}, ${job.employer} | Jatin Jassi`}
-  description={`Achievements and projects from ${job.title} at ${job.employer}.`}
->
-  <section class="page-hero">
-    <div class="container">
-      <Breadcrumb
-        crumbs={[
-          { label: "Home", href: "/" },
-          { label: "Experience", href: "/#experience" },
-          { label: job.title },
-        ]}
-      />
-      <span class="eyebrow">Achievements</span>
+<Base title={`${job.title}, ${job.employer} | Jatin Jassi`} description={`${job.title} at ${job.employer}, ${job.dates}. ${job.line}`}>
+  <section class="head">
+    <div class="head__name">
       <h1>{job.title}</h1>
-      <p class="page-hero__lead"><b>{job.employer}</b> · {job.location} · {job.dates}</p>
+      <p class="head__facts">{job.employer} | {job.location} | {job.dates}</p>
+    </div>
+    <div class="head__say">
+      <p>{job.line}</p>
+      {job.context && <p>{job.context}</p>}
     </div>
   </section>
-
-  <section class="section">
-    <div class="container">
-      <ExperienceDetail job={job} />
-    </div>
-  </section>
-
-  <ContactBlock />
+  <div class="body role">
+    <section class="wide">
+      <h2>What I did</h2>
+      <ul class="ticks">
+        {job.summary?.map((s) => <li>{s}</li>)}
+      </ul>
+      {see && <p class="see"><a class="btn" href={`/experience/${see.slug}/`}>{see.label}</a></p>}
+    </section>
+    {
+      projects.length > 0 && (
+        <section class="wide">
+          <h2>{projects.length === 1 ? "The project" : "The projects"}</h2>
+          <ProjectList projects={projects} level={3} />
+        </section>
+      )
+    }
+  </div>
 </Base>
+
+<style>
+  .role { border-top: 1px solid var(--rule); padding-top: 40px; margin-top: 14px; }
+  .see { margin-top: 24px; }
+</style>

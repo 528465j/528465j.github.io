@@ -9,14 +9,12 @@
     {
       "qualification": "Master of Business Analytics",
       "institution": "Macquarie University, Sydney",
-      "date": "Dec 2024",
-      "logo": "/logos/macquarie.png"
+      "date": "Dec 2024"
     },
     {
       "qualification": "Bachelor of Arts, Economics",
       "institution": "University of Delhi, New Delhi",
-      "date": "May 2019",
-      "logo": "/logos/delhi.png"
+      "date": "May 2019"
     }
   ],
   "certifications": [
@@ -24,29 +22,25 @@
       "name": "Google Data Analytics Professional Certificate",
       "issuer": "Google",
       "date": "Jan 2022",
-      "id": "XDE4XZ8FRN6G",
-      "logo": "/logos/google.png"
+      "id": "XDE4XZ8FRN6G"
     },
     {
       "name": "Data Analytics Job Simulation",
       "issuer": "Deloitte",
       "date": "Mar 2025",
-      "id": "AdLA2stQyaL42xv8u",
-      "logo": "/logos/deloitte.png"
+      "id": "AdLA2stQyaL42xv8u"
     },
     {
       "name": "Advanced Excel",
       "issuer": "Nucleus Computers Ltd",
       "date": "Jan 2020",
-      "id": "TECH/012182",
-      "logo": "/logos/excel.png"
+      "id": "TECH/012182"
     },
     {
       "name": "Introduction to Psychology",
       "issuer": "Yale University",
       "date": "Mar 2020",
-      "id": "RUWGZDN8A46R",
-      "logo": "/logos/yale.png"
+      "id": "RUWGZDN8A46R"
     }
   ],
   "experience": [
@@ -54,8 +48,9 @@
       "slug": "destination-nsw",
       "title": "Analyst, Data and Operations",
       "employer": "Destination NSW",
-      "location": "Sydney, Australia",
-      "dates": "Aug 2026 - Present",
+      "location": "Sydney, NSW",
+      "dates": "Aug 2026 to present",
+      "line": "Tourism economics, visitation and market insight for the agency and senior stakeholders.",
       "context": "Data and Operations team (Industry Support & Partnerships): tourism economics, visitation and market insight for the agency and senior stakeholders in the NSW Department of Creative Industries, Tourism, Hospitality and Sport (DCITHS), on a visitor economy of 130.6 million visitors and $62.9 billion spend (year ending June 2026).",
       "summary": [
         "Extract International Visitor Survey (IVS) and Domestic Tourism Statistics (DoTS) data in SuperCROSS and shape it with SQL (Snowflake), Power Query, Excel and Power BI into reporting-ready datasets, updated with each quarterly Tourism Research Australia (TRA) release.",
@@ -69,23 +64,82 @@
       "slug": "telstra-senior-consultant",
       "title": "Senior Consultant",
       "employer": "Telstra",
-      "location": "Sydney, Australia",
-      "dates": "Apr 2026 - Aug 2026",
+      "location": "Sydney, NSW",
+      "dates": "Apr 2026 to Aug 2026",
+      "line": "Owned the Microsoft Fabric and Power BI reporting suite I built as a Consultant.",
       "summary": [
         "Owned the Microsoft Fabric and Power BI reporting suite I built as a Consultant, distributed to store leaders and area managers through embedded SharePoint pages and built into huddles, weekly performance reviews and the performance-management cadence.",
         "Took on a higher-responsibility remit covering NPS, sales performance and frontline coaching, accountable for acting on store-level data in daily operating decisions and team direction.",
         "Coached consultants to use the DAX-driven pricing and PACE dashboards in live customer conversations, supporting consistent KPI delivery across the team."
       ],
-      "redirect": { "slug": "telstra-consultant", "label": "Consultant" }
+      "see": {
+        "slug": "telstra-consultant",
+        "label": "See how it was built, in my Consultant role"
+      }
     },
-    { "slug": "telstra-consultant", "title": "Consultant", "employer": "Telstra", "location": "Sydney, Australia", "dates": "Oct 2024 - Apr 2026" },
-    { "slug": "aihi", "title": "Data Analysis and Research Assistant", "employer": "Australian Institute of Health Innovation", "location": "Sydney, Australia", "dates": "Feb 2024 - Jul 2024" },
-    { "slug": "resolve", "title": "Data Analyst", "employer": "RESOLVE", "location": "New Delhi, India", "dates": "Feb 2021 - Mar 2022" },
-    { "slug": "prolearn", "title": "Associate Data Analyst", "employer": "ProLearn Solutions LLP", "location": "Noida, India", "dates": "Apr 2019 - Feb 2021" }
+    {
+      "slug": "telstra-consultant",
+      "title": "Consultant",
+      "employer": "Telstra",
+      "location": "Sydney, NSW",
+      "dates": "Oct 2024 to Apr 2026",
+      "line": "NPS, sales and pricing reporting that managers used every day, from requirements to adoption.",
+      "summary": [
+        "Ran requirements elicitation with store leaders and area managers for NPS reporting, then carried it through to an automated Microsoft Fabric pipeline with a Power BI semantic model and DAX KPI logic. Managers refresh it from three inputs, with safety guards, target projections, trend-direction cues and a volatility indicator.",
+        "Delivered a Salesforce-to-Excel-to-Power BI sales-performance pipeline across 8 stores and 8 core products, with DAX cohort benchmarking, run rate against required run rate, PACE scoring and a daily refresh. It lifted the store rating from 2 to 3 stars in August 2025, ending a four-month low-performance streak and earning management recognition.",
+        "Created a one-page Power BI lookup tool in Microsoft Fabric with DAX pricing and promo-savings calculations. It sped up frontline deal conversations and helped consultants exceed KPIs by about 16%.",
+        "Partnered with store leaders and area managers to convert operational questions into clean metric definitions and dashboards they adopted, with governance guardrails suited to non-technical users.",
+        "Embedded Power BI reports in SharePoint pages for one-click, no-login access, and connected SharePoint lists and document libraries into the Fabric pipeline as an extra source alongside Salesforce and Excel."
+      ]
+    },
+    {
+      "slug": "aihi",
+      "title": "Data Analysis and Research Assistant",
+      "employer": "Australian Institute of Health Innovation",
+      "location": "Sydney, NSW",
+      "dates": "Feb 2024 to Jul 2024",
+      "line": "Deep-learning models for medical images, run on NCI’s Gadi supercomputer.",
+      "summary": [
+        "Improved medical image classification accuracy by 11% in PyTorch and Python through disciplined experimentation, metric tracking and model tuning against clinical-grade evaluation expectations.",
+        "Applied Sparse Random Projection to 10,000+ high-dimensional medical images, cutting feature-extraction time by 35% against PCA while keeping diagnostically relevant signal.",
+        "Reduced model training time by 40% on NCI’s Gadi supercomputer through parallel processing and better GPU/CPU quota allocation.",
+        "Wrote Bash scripts for job scheduling and log analysis on Linux clusters to keep HPC runs reproducible.",
+        "Built and evaluated deep learning pipelines, including a Wasserstein GAN with gradient penalty scored on FID and a dermoscopic melanoma classifier with domain-specific data transformations, StepLR scheduling, AUC-ROC and F1 reporting and Grad-CAM explanations."
+      ]
+    },
+    {
+      "slug": "resolve",
+      "title": "Data Analyst",
+      "employer": "RESOLVE",
+      "location": "New Delhi, India",
+      "dates": "Feb 2021 to Mar 2022",
+      "line": "Automated dashboards for market and pricing analysis, and protocols that cut operational inefficiencies by 7%.",
+      "context": "Property and business technology consultancy.",
+      "summary": [
+        "Developed automated dashboards for live property-market and pricing analysis, cutting turnaround and supporting a 100% success rate in property audits.",
+        "Wrote plain-English data summaries and recommendations for senior stakeholders, helping speed up decisions.",
+        "Introduced data-handling protocols that cut operational inefficiencies by 7% and made data easier for cross-functional teams to use."
+      ]
+    },
+    {
+      "slug": "prolearn",
+      "title": "Associate Data Analyst",
+      "employer": "ProLearn Solutions LLP",
+      "location": "Noida, India",
+      "dates": "Apr 2019 to Feb 2021",
+      "line": "Dashboards for senior management, and weekly KPI reporting that was 97.5% on time.",
+      "summary": [
+        "Delivered interactive dashboards in SQL, Python and Tableau that supported senior management decisions across revenue and operations.",
+        "Ran weekly KPI reporting with a 97.5% on-time delivery rate.",
+        "Streamlined data preparation to reduce errors across recurring reporting cycles."
+      ]
+    }
   ],
   "foundation": {
     "title": "Postgraduate analytics foundation",
     "context": "Master of Business Analytics, Macquarie University",
     "body": "Across the Master of Business Analytics, completed a series of applied analytics projects spanning predictive modelling (including sales forecasting), customer segmentation and statistical analysis applied to business problems such as customer retention, market-trend identification and process optimisation. Each piece paired the technical method with a plain-English summary written for non-technical decision-makers."
-  }
+  },
+  "now": "Analyst, Data and Operations at Destination NSW",
+  "short": "5+ years’ experience across NSW Government tourism, telecommunications, health research and consulting."
 }

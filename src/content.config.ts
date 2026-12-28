@@ -1,0 +1,42 @@
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+const projects = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  schema: z.object({
+    title: z.string(),
+    /** The kind of work. Groups the home page. */
+    kind: z.enum(["metrics", "pipelines", "decisions", "dashboards", "models"]),
+    order: z.number(),
+    /** One line in lists: the rule the project turns on, or what it does. */
+    line: z.string(),
+    /** The first thing a reader sees on the project page. */
+    result: z.string(),
+    /** The strongest figure, shown in bold in lists. */
+    headline: z.string().optional(),
+    /** Who it was for, or what kind of work it is. */
+    where: z.string().optional(),
+    /** Ties the project to a role page. */
+    employer: z.enum(["destination-nsw", "telstra-senior-consultant", "telstra-consultant", "aihi", "resolve", "prolearn"]).optional(),
+    tools: z.array(z.string()).default([]),
+    stack: z.array(z.enum(["microsoft-bi-fabric", "azure-genai-llm", "python-ml-dl", "sql-cloud-data-engineering"])).default([]),
+    themes: z.array(z.enum(["analytics-bi", "technical-ai-ml"])),
+    roles: z.array(z.enum(["business-analyst", "analytics-engineer", "data-analyst", "data-scientist", "data-engineer"])),
+    outcomes: z.array(z.string()).default([]),
+    /** The working demo on this page, if it has one. */
+    demo: z.enum(["ga4", "nps", "vergence", "cloud"]).optional(),
+    /** What is real on a demo page, and what is made up. */
+    real: z.array(z.object({ t: z.string(), d: z.string() })).default([]),
+    evidence: z.object({
+      type: z.enum(["repo", "link", "none", "confidential"]),
+      url: z.string().optional(),
+      note: z.string().optional(),
+    }),
+    screens: z.object({ title: z.string(), note: z.string().optional(), images: z.array(z.object({ src: z.string(), alt: z.string() })) }).optional(),
+    /** Left off the home page, but still on the work pages. */
+    home: z.boolean().default(true),
+  }),
+});
+
+export const collections = { projects };

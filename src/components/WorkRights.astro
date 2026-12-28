@@ -1,0 +1,7 @@
+---
+// The site's own wording, with "Full-time" in bold (Jatin's standing decisions).
+import profile from "../data/profile.json";
+const rest = profile.work_rights.replace(/^Full-time/, "");
+---
+
+<strong>Full-time</strong>{rest}

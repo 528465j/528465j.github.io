@@ -1,0 +1,70 @@
+import type { Tape } from "./tape.ts";
+
+/** Every demo's state carries these. The rest is up to the demo. */
+export interface BaseState {
+  /** 0 is free exploration. 1 to 5 are the guided steps. */
+  step: number;
+  /** The number in the sentence whose working is open. */
+  chip: string;
+  /** The panel question on show. 0 is none. */
+  ask: number;
+}
+
+export interface Size {
+  w: number;
+  h: number;
+  present: boolean;
+}
+
+/** Everything one state looks like. Plain strings, so the build can draw the page before any script runs. */
+export interface View {
+  say: string;
+  work: string;
+  tape: Tape;
+  sheet: string;
+  key?: string;
+  /** Heading and paragraphs beside the sheet when no guided step is open. */
+  title: string;
+  text: string[];
+  opts?: string;
+}
+
+export interface Step<S> {
+  title: string;
+  set: Partial<S>;
+  /** Written from the live result, so the words can never disagree with the chart. */
+  text: (state: S) => string;
+}
+
+export interface Break<S> {
+  id: string;
+  label: string;
+  set: Partial<S>;
+}
+
+export interface Question<S> {
+  q: string;
+  a: string;
+  /** Optional: put the demo in the state that shows the answer. */
+  set?: Partial<S>;
+}
+
+export interface CodeBlock {
+  lang: "sql" | "python" | "dax";
+  label: string;
+  code: string;
+}
+
+export interface Demo<S extends BaseState = any> {
+  /** Short name used in interview links: /present/?show=ga4,cloud */
+  id: string;
+  initial: S;
+  /** What the sample data is, in a few words. */
+  data: string;
+  view: (state: S, size: Size) => View;
+  /** The tape moved. Returns the change it makes. */
+  pull: (state: S, handle: string, value: number) => Partial<S>;
+  steps: Step<S>[];
+  breaks: Break<S>[];
+  questions: Question<S>[];
+}

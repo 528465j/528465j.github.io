@@ -1,14 +1,20 @@
 ---
-title: "SQL-Driven Business Insights"
-valueLine: "SQL analysis for ProApp Pvt Ltd to support operational and strategic decisions."
+title: "SQL-driven business insights"
+kind: dashboards
+order: 8
+line: "Clean the raw data first, then look for patterns in engagement, revenue and bottlenecks."
+result: "Raw data cleaned with SQL, tested for trends and correlations, and turned into prioritised recommendations."
+where: "Case study"
+tools: ["SQL"]
+stack: ["sql-cloud-data-engineering"]
 themes: ["analytics-bi"]
-tools: ["sql-cloud-data-engineering"]
-roles: ["data-analyst", "business-analyst"]
-metrics: ["Cleaned and reconciled raw operational data with SQL", "Findings delivered as prioritised recommendations to leadership"]
-evidence: { type: "link", url: "https://drive.google.com/file/d/17mCo15RDWmyaaAUwxaMd2hmq_6VPWT9P/view?usp=sharing", note: "Applied analytics." }
-order: 16
+roles: ["data-analyst", "business-analyst", "analytics-engineer"]
+outcomes: ["Raw data extracted, cleaned and transformed with SQL", "Trend analysis and correlation testing", "Recommendations put in order of priority"]
+evidence: { type: "none" }
 ---
 
-Delivered business insights for ProApp Pvt Ltd through SQL analysis. Used SQL to extract, clean and transform raw datasets, resolving inconsistencies so the downstream analysis was reliable, then applied trend analysis and correlation testing to find patterns in user engagement, revenue and operational bottlenecks.
+I used SQL to extract, clean and transform raw datasets, and resolved the inconsistencies first so that the later analysis was reliable.
 
-Brought the findings together in a report with visualisations and prioritised recommendations, and presented them to leadership with a focus on resource allocation and customer retention.
+Trend analysis and correlation testing then looked for patterns in user engagement, revenue and operational bottlenecks.
+
+The findings came together in a report with visualisations and prioritised recommendations on resource allocation and customer retention.

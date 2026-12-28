@@ -1,31 +1,41 @@
 ---
-title: "Vergence: Automated Data Quality and Reconciliation Pipeline"
-valueLine: "A controls-first pipeline that measures where two independent sources disagree, with one language-model step held behind a human approval gate."
+title: "Vergence"
+kind: pipelines
+order: 4
+line: "Hold a new source until a person approves how its columns map. Then report every difference between two ledgers."
+result: "Finds where two ledgers disagree, sizes every difference, and never quietly resolves one."
+headline: "9 differences traced to 5 planted errors"
+where: "Public code, synthetic data"
+tools: ["Python", "Pydantic", "pytest"]
+stack: ["sql-cloud-data-engineering", "azure-genai-llm", "python-ml-dl"]
 themes: ["technical-ai-ml"]
-tools: ["sql-cloud-data-engineering", "azure-genai-llm"]
-extraTools: ["Pydantic", "pytest"]
-roles: ["data-engineer", "ai-ml-specialist", "data-scientist", "data-analyst"]
-metrics: ["7 controls registered, 7 run", "9 exceptions traced to 5 planted defects", "19 columns resolved from the registry on the second run, zero model calls", "Byte-identical exception register across three mapping paths, run identifier aside", "16 tests, all passing"]
-evidence: { type: "repo", url: "https://github.com/528465j/vergence", note: "Public repository, MIT licence. Every figure is captured output held in docs/, produced against synthetic data; no real data has passed through the system." }
-gallery:
-  - label: "Pipeline architecture"
-    images:
-      - "/diagrams/vergence/vergence-01.png"
-      - "/diagrams/vergence/vergence-02.png"
-      - "/diagrams/vergence/vergence-03.png"
-      - "/diagrams/vergence/vergence-04.png"
-      - "/diagrams/vergence/vergence-05.png"
-      - "/diagrams/vergence/vergence-06.png"
-      - "/diagrams/vergence/vergence-07.png"
-      - "/diagrams/vergence/vergence-08.png"
-      - "/diagrams/vergence/vergence-09.png"
-galleryCaption: "Pipeline architecture and control flow"
-featured: true
-order: 0
+roles: ["data-engineer", "analytics-engineer", "data-scientist", "data-analyst"]
+outcomes: ["9 differences traced to 5 planted errors", "19 columns matched from the registry on the second run, with no model calls", "The same register from three mapping paths, run identifier aside", "16 tests, all passing"]
+demo: vergence
+real:
+  - t: "Real"
+    d: "The code. Every figure here is output from the public repository, run unchanged. You can run it again in this page."
+  - t: "Synthetic"
+    d: "Both ledgers, and the five errors planted in them. No real data has ever passed through it."
+  - t: "Not built"
+    d: "Reading figures from PDFs and drafting explanations are designed but not built. There is no database and no interface, and the model step is a stand-in that returns fixed proposals."
+evidence: { type: "repo", url: "https://github.com/528465j/vergence", note: "Public repository, MIT licence." }
+screens:
+  title: "How it fits together"
+  images:
+    - { src: "/diagrams/vergence/vergence-01.png", alt: "Two financial records enter Vergence, which outputs a grid marking where they disagree" }
+    - { src: "/diagrams/vergence/vergence-02.png", alt: "Two lines that do not meet, with the gap between them labelled as the measured distance" }
+    - { src: "/diagrams/vergence/vergence-03.png", alt: "The same field arrives as Nominal Code, GL_Acct and Account_No, and one script per provider does not scale" }
+    - { src: "/diagrams/vergence/vergence-04.png", alt: "Two files pass through one pipeline, which writes a run summary and a register of disagreements" }
+    - { src: "/diagrams/vergence/vergence-05.png", alt: "Stages 0 to 7. Stage 1 is highlighted, and stages 5 and 6 are marked as deliberately unbuilt" }
+    - { src: "/diagrams/vergence/vergence-06.png", alt: "Only stage 1 may call a language model. Every other stage is rules and arithmetic" }
+    - { src: "/diagrams/vergence/vergence-07.png", alt: "Mapping tries an exact match, then synonyms, then a model proposal, and stops for a person’s approval" }
+    - { src: "/diagrams/vergence/vergence-08.png", alt: "Four rules: exact decimals for money, nothing deleted, failing rows set aside intact, checks run on data as delivered" }
+    - { src: "/diagrams/vergence/vergence-09.png", alt: "Scope: a prototype on synthetic data, stages 5 and 6 unbuilt, not production ready" }
 ---
 
-Designed, built and published Vergence, a controls-first pipeline that prepares financial ledger data for analysis by measuring where two independent sources disagree. A General Ledger and a Trial Balance arrive from providers whose formats and column names differ; the pipeline resolves them to a canonical schema, validates, deduplicates, reconciles the two against each other and emits an exception register. The name is the design brief. Vergence is how far two lines are from meeting, so a difference between sources is a quantity to be sized and evidenced rather than a fault to be quietly closed.
+I designed, built and published this on my own. A general ledger and a trial balance arrive from providers whose files name their columns differently. The pipeline works out which column means what, checks every row, then measures where the two disagree.
 
-One hard line separates what a model may decide from what it may not. Schema resolution is the only stage permitted to call a language model, and it reaches that tier only for the columns two deterministic tiers could not settle: an exact match against a registry of approved mappings, then synonym and fuzzy matching, then a proposal. Proposals are constrained to the canonical field enumeration by their type rather than by a prompt, so a field that does not exist cannot be constructed at all, and anything below the confidence gate waits for a person. The resolver defaults to no model attached, in which case the pipeline still reaches a correct result and simply routes more columns to review.
+A language model may be used in one place only: proposing what a column means, once an exact match and a synonym match have both failed. It can only choose from a fixed list of fields, and a person approves the proposal. With no model attached, the pipeline still reaches a result: a person maps those columns instead.
 
-Seven controls then run over the population exactly as delivered. Money is held as Decimal rather than floating point, so binary rounding cannot manufacture a break that looks genuine. Validation quarantines a failing row with its rule and raw values intact instead of coercing it, and nothing is deleted: removing a duplicate would silently change what two other controls report. On the published run the seven controls raised nine exceptions against five deliberately planted defects, and the same two files pushed through three different mapping paths produced a register that is byte-identical once the run identifier is normalised. Mapping decides how columns are read, not what the controls find. It is a scoped prototype against synthetic data, with two designed stages left unbuilt, and the repository states those limits in its "Scope and limitations" section.
+Seven controls are registered. One of them, the rollforward, reports that it was skipped, because there is no earlier period to compare with.

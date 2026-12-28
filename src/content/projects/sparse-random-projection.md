@@ -1,15 +1,22 @@
 ---
-title: "Sparse Random Projection for Medical Image Analysis"
-valueLine: "A feature-extraction pipeline that compresses high-dimensional medical imaging while keeping diagnostic signal."
+title: "Sparse random projection"
+kind: models
+order: 14
+line: "Shrink medical images to fewer dimensions and keep the detail that matters for a diagnosis."
+result: "Compresses high-dimensional medical images by 65% and cuts feature-extraction time by 35% against PCA, with the diagnostic detail kept."
+headline: "65% dimensionality reduction"
+where: "Australian Institute of Health Innovation"
+employer: aihi
+tools: ["Python", "OpenCV"]
+stack: ["python-ml-dl"]
 themes: ["technical-ai-ml"]
-tools: ["python-ml-dl"]
-roles: ["data-scientist", "ai-ml-specialist"]
-employer: "aihi"
-metrics: ["65% dimensionality reduction", "Feature-extraction time cut by 35% against PCA", "10,000+ images standardised", "Scales to 3D with under 10% code change"]
-evidence: { type: "none", note: "The work behind these figures was done within the internal systems of the Australian Institute of Health Innovation. Presented through explanation." }
-order: 5
+roles: ["data-scientist", "data-engineer"]
+outcomes: ["65% dimensionality reduction", "Feature-extraction time cut by 35% against PCA", "10,000+ images standardised", "Scales to 3D with under 10% code change"]
+evidence: { type: "none", note: "The work behind these figures was done within the internal systems of the Australian Institute of Health Innovation." }
 ---
 
-Built a feature-extraction pipeline using Sparse Random Projection to compress three-dimensional medical imaging into interpretable two-dimensional slices, reducing dimensionality by 65% while keeping diagnostically important features. Engineered OpenCV preprocessing, including automated cropping and noise reduction, to standardise quality across more than 10,000 heterogeneous images.
+I built a feature-extraction pipeline that uses sparse random projection to compress three-dimensional medical images into two-dimensional slices a clinician can read. It reduced dimensionality by 65% while keeping the diagnostically important features.
 
-Combined global features (pixel-intensity histograms), local features (texture gradients) and pattern-based features (pixel-difference matrices) to improve interpretability for clinician review. The pipeline scales to full 3D volumetric analysis with under 10% code change, and its sparse matrix operations cut feature-extraction time by 35% against PCA.
+OpenCV preprocessing, with automated cropping and noise reduction, standardised more than 10,000 images of mixed quality.
+
+The features combine pixel-intensity histograms, texture gradients and pixel-difference matrices. Sparse matrix operations cut feature-extraction time by 35% against PCA, and the pipeline moves to full 3D analysis with under 10% code change.

@@ -1,15 +1,18 @@
 ---
-title: "Automated Market and Pricing Dashboards"
-valueLine: "Automated dashboards for live market and pricing analysis, supporting reliable property audits."
+title: "Market and pricing dashboards"
+kind: dashboards
+order: 10
+line: "Automated market and pricing analysis for property audits."
+result: "Automated dashboards for live property-market and pricing analysis, which cut turnaround."
+headline: "Supported a 100% success rate in property audits"
+where: "RESOLVE"
+employer: resolve
 themes: ["analytics-bi"]
-tools: ["microsoft-bi-fabric"]
 roles: ["data-analyst", "business-analyst"]
-employer: "resolve"
-metrics: ["Reduced analysis turnaround time", "Supported a 100% success rate in property audits"]
-evidence: { type: "confidential", note: "Applied in role at RESOLVE; presented through explanation." }
-order: 18
+outcomes: ["Supported a 100% success rate in property audits", "Cut the turnaround on market and pricing analysis"]
+evidence: { type: "confidential", note: "Delivered in my role at RESOLVE." }
 ---
 
-Developed automated dashboards for live market and pricing analysis, cutting turnaround time and giving the team a repeatable view rather than a one-off spreadsheet each cycle.
+I developed automated dashboards for live property-market and pricing analysis at RESOLVE, a property and business technology consultancy. They cut turnaround and supported a 100% success rate in property audits.
 
-The reliable, repeatable analytics supported a 100% success rate in property audits, where consistency and traceability mattered as much as the headline numbers.
+Alongside them I wrote plain-English data summaries and recommendations for senior stakeholders, which helped speed up decisions.

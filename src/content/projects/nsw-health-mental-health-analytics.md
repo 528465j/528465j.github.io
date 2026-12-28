@@ -1,15 +1,20 @@
 ---
-title: "Mental Health Disparity Analytics"
-valueLine: "A Power BI dashboard for NSW Health on mental-health inequities in Aboriginal and Torres Strait Islander communities."
+title: "Mental health disparity analytics"
+kind: dashboards
+order: 7
+line: "See which regions have the widest gaps in service."
+result: "Put social determinants beside mental-health indicators in one view, and showed the regions with the largest service gaps."
+where: "NSW Health"
+tools: ["Power BI"]
+stack: ["microsoft-bi-fabric"]
 themes: ["analytics-bi"]
-tools: ["microsoft-bi-fabric"]
 roles: ["data-analyst", "business-analyst"]
-metrics: ["Unified fragmented government, survey and public-health datasets", "Surfaced regions with the highest service gaps"]
-evidence: { type: "link", url: "https://drive.google.com/file/d/1GSrHGZ8SVjH4nPCBkyrnEAlYR4kkX_yQ/view?usp=sharing", note: "Separate sharing link, no repository." }
-featured: true
-order: 12
+outcomes: ["One view from health records, community surveys and public-health reports", "Showed the regions with the largest service gaps", "Informed resource-allocation strategies"]
+evidence: { type: "link", url: "https://drive.google.com/file/d/1GSrHGZ8SVjH4nPCBkyrnEAlYR4kkX_yQ/view?usp=sharing", note: "Opens in Google Drive." }
 ---
 
-Built a Power BI dashboard for NSW Health (with Dr Hassan Assareh) addressing mental-health inequities in Aboriginal and Torres Strait Islander communities, bringing social determinants and mental-health indicators together into a view policymakers could use. Aggregated and harmonised fragmented data from government health records, community surveys and public-health reports into a single picture, which surfaced the regions with the largest service gaps.
+I built a Power BI dashboard for NSW Health (Dr Hassan Assareh) on mental-health inequities in Aboriginal and Torres Strait Islander communities. It links social determinants to mental-health indicators, for policymakers.
 
-Designed the dashboard so non-technical stakeholders could explore trends on their own, translated the data into prioritised findings that fed NSW Health resource-allocation decisions, and worked with healthcare providers and policymakers to keep the outputs aligned to community needs.
+The data came in pieces: government health records, community surveys and public-health reports. I harmonised them into one view, which surfaced the regions with the largest service gaps.
+
+The dashboard lets non-technical stakeholders explore trends on their own. I refined it with healthcare providers and policymakers to inform resource-allocation strategies.

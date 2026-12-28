@@ -1,26 +1,29 @@
 ---
-title: "Cloud Data Platform Evaluation"
-valueLine: "A comparative evaluation of Snowflake, Azure Synapse and Amazon Redshift on a multi-year sales dataset."
+title: "Cloud data platform evaluation"
+kind: decisions
+order: 5
+line: "Change how much each criterion counts and see whether the recommendation holds."
+result: "Recommends Snowflake on seven criteria, and shows what would have to be true to choose something else."
+headline: "Snowflake rated best on 5 of 7 criteria"
+where: "Case study"
+tools: ["Snowflake", "Azure Synapse", "Amazon Redshift", "Power BI"]
+stack: ["sql-cloud-data-engineering"]
 themes: ["analytics-bi", "technical-ai-ml"]
-tools: ["sql-cloud-data-engineering"]
-roles: ["data-engineer", "data-scientist", "business-analyst", "data-analyst"]
-metrics: ["8-dimension scoring matrix", "4 years of sales data", "98% faster integration on Snowflake vs Redshift", "40% lower query latency on Synapse serverless", "3x faster model training via Snowpark"]
-evidence: { type: "link", url: "https://drive.google.com/file/d/1QJpQT0IysxDjlVBvz0Uw1huy4T1wxCP-/view?usp=sharing", note: "Separate sharing link, no repository." }
-featured: true
-order: 15
-lenses:
-  business:
-    lead: "Compared Snowflake, Azure Synapse and Amazon Redshift across eight business dimensions to guide a platform decision."
-    highlights:
-      - "Scored the three platforms across cloud flexibility, scalability, integration efficiency, visualisation compatibility, security, compliance, setup complexity and query performance."
-      - "Validated against a four-year sales dataset with end-to-end demos covering ingestion, analytics workload benchmarking and cost-performance."
-      - "Delivered a scoring matrix that pointed to Azure Synapse for hybrid-cloud environments and Snowflake for pure scalability, so stakeholders could match platform choice to priorities."
-  technical:
-    lead: "Benchmarked Snowflake, Azure Synapse and Amazon Redshift for AI and ML workloads and large-scale analytics."
-    highlights:
-      - "Tested cross-platform ingestion (CSV, JSON, APIs), finding integration on Snowflake's zero-management architecture about 98% faster than Redshift."
-      - "Processed the four-year sales dataset on Azure Synapse serverless pools and measured a 40% query-latency reduction against traditional warehousing."
-      - "Assessed ML readiness with Python and TensorFlow pipelines, with Snowflake Snowpark giving roughly 3x faster model training on structured data."
+roles: ["business-analyst", "data-engineer", "analytics-engineer", "data-analyst"]
+outcomes: ["Snowflake rated best on 5 of 7 criteria", "The same four CSV files loaded into all three platforms", "Three matching dashboards built on each one"]
+demo: cloud
+real:
+  - t: "From the report"
+    d: "The seven criteria, the 21 ratings of best, adequate and worst, and the recommendation: Snowflake, with Amazon Redshift if data volumes grow sharply and Azure Synapse for a single-ecosystem approach."
+  - t: "Added for this page"
+    d: "The points (2, 1 and 0) and the weights. The report compares ratings. It doesn’t add them up."
+  - t: "Not measured"
+    d: "Query times and costs. The report rates each platform from its documentation and from building the same dashboards on it."
+evidence: { type: "none" }
 ---
 
-This evaluation exists in two framings for two audiences. Use the toggle to switch between the business decision-support view and the technical and ML-readiness view. Both share the same study: a comparison of Snowflake, Azure Synapse and Amazon Redshift run against a four-year sales dataset, covering ingestion, query performance, cost and visualisation integration. The recommendation favoured Snowflake for real-time and scalability cases and Azure Synapse for hybrid-cloud and enterprise needs.
+I compared Snowflake, Azure Synapse and Amazon Redshift for a bike manufacturer choosing its first data management platform, with four years of sales data in four CSV files.
+
+I loaded the files into each platform and built the same three dashboards: customers, sales and promotions. Snowflake drew them natively. Synapse needed storage, a dedicated SQL pool and a validated pipeline first, then Power BI. Redshift needed a cluster and an Amazon S3 bucket, then Power BI.
+
+Then I rated each platform best, adequate or worst on seven criteria, and recommended Snowflake. If data volumes grow sharply, Amazon Redshift becomes the one to consider. For a single-ecosystem approach, with the technical skill to run it, Azure Synapse could suit.

@@ -1,0 +1,34 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  big?: boolean;
+  /** Heading level of each title, so the page outline stays in order. */
+  level?: 3 | 4;
+}
+const { projects, big = false, level = 4 } = Astro.props;
+const Title = `h${level}` as "h3" | "h4";
+---
+
+<ul class:list={["plist", { "plist--big": big }]}>
+  {
+    projects.map(({ id, data }) => (
+      <li>
+        <Title>
+          <a href={`/projects/${id}/`}>{data.title}</a>
+          {data.demo && <span class="live">Live demo</span>}
+        </Title>
+        <p class="plist__line">{data.line}</p>
+        <p class="plist__where">
+          {[data.where, data.tools.join(", ")].filter(Boolean).join(" | ")}
+          {data.headline && (
+            <Fragment>
+              {(data.where || data.tools.length > 0) && " | "}
+              <b>{data.headline}</b>
+            </Fragment>
+          )}
+        </p>
+      </li>
+    ))
+  }
+</ul>
