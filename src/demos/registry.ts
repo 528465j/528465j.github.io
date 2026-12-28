@@ -13,6 +13,7 @@ export const DEMOS = [
   { id: "melanoma", slug: "melanoma-detection-deep-learning", name: "Melanoma detection", brief: "Melanoma" },
   { id: "srp", slug: "sparse-random-projection", name: "Sparse random projection", brief: "Projection" },
   { id: "wgan", slug: "wgan-image-synthesis", name: "Wasserstein GAN", brief: "GAN" },
+  { id: "rag", slug: "rag-azure-openai-assistant", name: "Azure OpenAI assistant", brief: "Assistant" },
 ] as const;
 
 export type DemoId = (typeof DEMOS)[number]["id"];

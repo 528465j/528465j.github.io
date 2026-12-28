@@ -23,6 +23,8 @@ import { lab as npsLab } from "../src/demos/nps/lab.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
 import { lab as pricingLab } from "../src/demos/pricing/lab.ts";
 import * as pricing from "../src/demos/pricing/model.ts";
+import { lab as ragLab } from "../src/demos/rag/lab.ts";
+import * as rag from "../src/demos/rag/model.ts";
 import { demo as salesDemo } from "../src/demos/sales/demo.ts";
 import { lab as salesLab } from "../src/demos/sales/lab.ts";
 import * as sales from "../src/demos/sales/model.ts";
@@ -278,6 +280,33 @@ const RULES = {
     await python.sent;
     agree("Wasserstein GAN", "wgan", wganLab, states.flatMap((s) => limits.flatMap((limit) => Array.from({ length: wgan.CHECKS }, (_, i) => ({ ...s, limit, asked: limit, at: i * wgan.EVERY })))));
     report("Wasserstein GAN, Python against the demo", runs.length * (wgan.CHECKS + limits.length), await python);
+  },
+
+  async rag() {
+    // Every length and share, both ways to match and to ask, with and without last year's pages.
+    const read = [1, 2, 3, 5];
+    const ways = [];
+    for (const share of [0, 10, 20]) for (const length of rag.LENGTHS) for (const by of ["meaning", "words"]) for (const other of [0, 1]) for (const old of [0, 1]) ways.push({ length, share, by, other, old });
+    const python = inPython(
+      "rag.py",
+      ways.map((w) => ({
+        name: JSON.stringify(w),
+        ...w,
+        documents: [[0, rag.SIZE - 1], ...(w.old ? [[rag.SIZE, rag.WORDS.length - 1]] : [])],
+        terms: rag.TERMS,
+        passages: rag.passages(w),
+        questions: rag.QUESTIONS.slice(0, rag.TESTS).map((q, i) => ({
+          id: i + 1,
+          answer: q.answer,
+          scores: w.by === "meaning" ? rag.scoresFor(w, i) : null,
+          terms: rag.terms(w.other ? q.other : q.ask),
+          read: read.map((k) => [k, rag.outcome({ ...w, k }, i).read, rag.outcome({ ...w, k }, i).found]),
+        })),
+      })),
+    );
+    await python.sent;
+    agree("Assistant", "rag", ragLab, ways.flatMap((w) => read.map((k) => ({ ...w, k }))));
+    report("Assistant, Python against the demo", ways.length * rag.TESTS * read.length, await python);
   },
 };
 
