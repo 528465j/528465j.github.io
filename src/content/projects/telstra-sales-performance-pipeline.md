@@ -15,7 +15,7 @@ outcomes: ["Store rating lifted from 2 stars to 3 in August 2025", "Ended a four
 demo: sales
 real:
   - t: "Real"
-    d: "The report: its three pages, eight charts, names, layout and colours, and the route through Microsoft Fabric. On screen, pull the red line to see it, masked due to NDA."
+    d: "The report: its three pages, eight charts, names, layout and colours, and the route through Microsoft Fabric. On screen, the dashboard also shows its real pages, masked due to NDA."
   - t: "Made up"
     d: "The garden centres, their products, and every order, target, cohort, point and star cut-off."
   - t: "Worked out from the pictures"

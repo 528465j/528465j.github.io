@@ -15,7 +15,7 @@ import { reads } from "./semantic.ts";
 import { FABRIC, HUDDLE, arrived, saleOf } from "./sent.ts";
 import { called } from "./steps.ts";
 import { valueOf } from "./values.ts";
-import { DAY, STORE, TRIO, climbs, points, reading, tallies, times } from "./why.ts";
+import { DAY, STORE, TRIO, points, reading, sold, tallies, times } from "./why.ts";
 
 await trial("sales");
 
@@ -35,8 +35,9 @@ test("sales: the made-up stores tell the story the page tells", () => {
   assert.ok(reading(RAISED).pace < 0.7 && reading(PLANTERS).pace > 0.9 && reading(PLANTERS).pace < 1 && reading(COMPOST).pace > 1);
   // Everyone is behind on Raised beds. Stores like Corner reach their target for Planters.
   assert.ok(Math.abs(reading(RAISED).cohort - reading(RAISED).reach) < 0.02 && reading(PLANTERS).cohort >= 1);
-  // Planters have sold more every month since January, and Raised beds have stood still
-  assert.deepEqual([climbs(PLANTERS), climbs(RAISED)], [JUNE - 1, 0]);
+  // Planters have sold more every month since January, and Raised beds still sell one of two numbers
+  assert.ok(sold(PLANTERS).length === JUNE && sold(PLANTERS).every((n, i, all) => !i || n > all[i - 1]));
+  assert.equal(Math.max(...sold(RAISED)) - Math.min(...sold(RAISED)), 1);
   // Only Planters bring another star
   assert.deepEqual([undefined, RAISED, PLANTERS].map((p) => starsOf(points(p))), [3, 3, 4]);
   assert.equal(POINTS[PLANTERS], 2 * POINTS[RAISED]);

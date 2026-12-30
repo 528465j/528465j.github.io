@@ -352,6 +352,8 @@
   .same--three td b { font-size: 1.36em; }
   .same--three td small { margin-top: 0.3em; }
   .race { display: block; width: 100%; max-width: 13.5em; height: 2.5em; margin: 0.45em 0 0.15em; overflow: visible; }
+  /* As wide as the line above, in letters 0.88 times the size */
+  .same--three td .ends { display: flex; justify-content: space-between; max-width: 15.34em; margin-top: 0; }
   .race path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
   .race__target { stroke: var(--mark); stroke-width: 3; stroke-dasharray: 0.1 6; }
   .race__sold { stroke: var(--ink); stroke-width: 3.5; }

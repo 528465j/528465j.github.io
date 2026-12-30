@@ -2,7 +2,7 @@
 import { patch } from "../lib/html.ts";
 import { smooth } from "../lib/drawing.ts";
 import { starsName } from "./beside.ts";
-import { DAYS, JUNE, POINTS, PRODUCTS, STORES } from "./data.ts";
+import { DAYS, JUNE, MONTHS, POINTS, PRODUCTS, STORES } from "./data.ts";
 import type { State } from "./demo.ts";
 import { course, monthsOf, pointsOf, read, readAll, span, starsOf, type Reading } from "./model.ts";
 import { starRow } from "./report.ts";
@@ -20,23 +20,24 @@ export const reading = (p: number): Reading => read(STORE, p, QUARTER);
 export const times = (p: number): number => reading(p).need! / reading(p).rate;
 /** The store’s points and stars, once this product reaches its target too. The one that gets there alone is counted either way. */
 export const points = (p?: number): number => pointsOf(readAll(STORE, QUARTER)) + [...new Set([COMPOST, ...(p === undefined ? [] : [p])])].reduce<number>((n, x) => n + POINTS[x], 0);
-const asFast = (p: number): string => (times(p) <= 1 ? "<b>Fast enough</b>" : `<b>${times(p) < 5 ? times(p).toFixed(1) : Math.round(times(p))} times</b> its rate`);
+/** A few words that a narrow screen may not split. */
+const held = (words: string): string => words.replace(/ /g, "\u00a0");
+const asFast = (p: number): string => (times(p) <= 1 ? "<b>Fast enough</b>" : `<b>${times(p) < 5 ? times(p).toFixed(1) : Math.round(times(p))} times</b> ${held("its rate")}`);
 
+/** The months that are over. June would look like a fall, because it still has days to run. */
+const over = (p: number) => course(STORE, p, HALF).slice(0, JUNE);
+export const sold = (p: number): number[] => over(p).map((m) => m.sold);
 /** Sold against target, month by month, on one scale for each product. */
 function months(p: number): string {
-  const line = course(STORE, p, HALF);
+  const line = over(p);
   // Every product runs from 40% to 105% of its highest target, so the three can be compared
   const top = Math.max(...line.map((m) => m.target));
   const [w, h] = [200, 56];
   const at = (v: number, i: number): [number, number] => [(i / (line.length - 1)) * w, h * (1 - (v / top - 0.4) / 0.65)];
-  return `<svg class="race" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="race__target" d="${smooth(line.map((m, i) => at(m.target, i)))}"/><path class="race__sold" d="${smooth(line.map((m, i) => at(m.sold, i)))}"/></svg>`;
-}
-/** Months in a row in which more was sold than in the month before, up to the last month that is over. */
-export function climbs(p: number): number {
-  const sold = course(STORE, p, HALF).slice(0, JUNE).map((m) => m.sold);
-  let n = 0;
-  while (n < sold.length - 1 && sold[sold.length - 1 - n] > sold[sold.length - 2 - n]) n++;
-  return n;
+  return (
+    `<svg class="race" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="race__target" d="${smooth(line.map((m, i) => at(m.target, i)))}"/><path class="race__sold" d="${smooth(line.map((m, i) => at(m.sold, i)))}"/></svg>` +
+    `<small class="ends"><span>Jan</span> <span>${MONTHS[JUNE - 1].slice(0, 3)}</span></small>`
+  );
 }
 
 interface Clue {
@@ -47,11 +48,11 @@ interface Clue {
   show: (p: number) => string;
 }
 export const CLUES: Clue[] = [
-  { n: 6, name: "Run rate", ask: "How much faster must it sell?", show: (p) => `${asFast(p)}<i class="bar" style="--p:${Math.min(100, 100 / times(p)).toFixed(0)}%"></i><small>${reading(p).rate.toFixed(1)} a day, needs ${reading(p).need!.toFixed(1)}</small>` },
-  { n: 5, name: "PACE", ask: "Where does that rate end up?", show: (p) => `<b>${percent(reading(p).pace, 0)}</b> by ${DAYS[JUNE]} June` },
-  { n: 3, name: "Cohort", ask: "Is it us, or everyone?", show: (p) => `<b>${percent(reading(p).cohort, 0)}</b> in the cohort` },
-  { n: 7, name: "Trend", ask: "Is it getting better?", show: (p) => `<b>${climbs(p) > 1 ? `Up ${climbs(p)} months` : "Flat"}</b>${months(p)}` },
-  { n: 4, name: "Points", ask: "What is it worth?", show: (p) => `<b>${POINTS[p]}</b> points${p === COMPOST ? " anyway" : `: ${starsName(starsOf(points(p)))}`}` },
+  { n: 6, name: "Run rate", ask: "How much faster must it sell?", show: (p) => `${asFast(p)}<i class="bar" style="--p:${Math.min(100, 100 / times(p)).toFixed(0)}%"></i><small>${reading(p).rate.toFixed(1)} a day, ${held(`needs ${reading(p).need!.toFixed(1)}`)}</small>` },
+  { n: 5, name: "PACE", ask: "Where does that rate end up?", show: (p) => `<b>${percent(reading(p).pace, 0)}</b> ${held(`by ${DAYS[JUNE]} June`)}` },
+  { n: 3, name: "Cohort", ask: "Is it us, or everyone?", show: (p) => `<b>${percent(reading(p).cohort, 0)}</b> ${held("in the cohort")}` },
+  { n: 7, name: "Trend", ask: "Is it getting better?", show: (p) => `<b>${sold(p)[0]} to ${sold(p).at(-1)}</b> ${held("a month")}${months(p)}` },
+  { n: 4, name: "Points", ask: "What is it worth?", show: (p) => `<b>${POINTS[p]}</b> points${p === COMPOST ? " anyway" : `: ${held(starsName(starsOf(points(p))))}`}` },
 ];
 /** Every clue, and what to push. */
 export const ALL = CLUES.length + 1;
@@ -81,7 +82,7 @@ export function whySide(s: State): string {
     `${raised.name} would have to sell ${Math.round(times(RAISED))} times as fast as they have all quarter. ${planters.name} need about twice their rate. ${compost.name} already sell fast enough.`,
     `Carry today’s rate to the end of June, and ${compost.name} pass their target on their own. ${planters.name} stop at ${percent(planters.pace, 0)} of theirs, and ${raised.name} at ${percent(raised.pace, 0)}.`,
     `${raised.name} are behind in every store like this one, so it isn’t ${STORES[STORE]}. ${planters.name} reach their target in the same stores, so it can be done.`,
-    `${planters.name} have sold more every month since January. ${raised.name} haven’t moved.`,
+    `${planters.name} have sold more every month since January. ${raised.name} still sell ${Math.min(...sold(RAISED))} or ${Math.max(...sold(RAISED))} a month.`,
     `${planters.name} are worth ${POINTS[PLANTERS]} points, twice as many as the others. They alone take ${STORES[STORE]} from ${starsOf(points())} stars to ${starsOf(points(PLANTERS))}.`,
     `They take a real push, but stores like this one have managed it, and they bring the next star. The percentage alone would have sent all ${QUARTER.left} days into ${raised.name}.`,
   ];
