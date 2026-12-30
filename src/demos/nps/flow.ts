@@ -4,7 +4,7 @@ import { count, esc, num, patch } from "../lib/html.ts";
 import { daxHtml, daxNote, sqlHtml } from "../lib/microsoft.ts";
 import type { Tape } from "../lib/tape.ts";
 import { personWords, whole } from "./beside.ts";
-import { PAGES, chartOf, unsure } from "./charts.ts";
+import { PAGES, chartOf } from "./charts.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, staffId } from "./data.ts";
 import type { State } from "./demo.ts";
 import { MEASURES, down, written as typed } from "./measures.ts";
@@ -88,9 +88,9 @@ function threeInputs(s: State): string {
   const near = Math.min(TEAM.length - 5, Math.max(0, s.to - 2));
   const people = team.rows.slice(near, near + 5).map((r) => ({ cells: r as string[], lit: r[0] === id }));
   return (
-    `<div class="files"><div>${grid(`Survey export ${unsure()}`, "", ["SurveyID", "SurveyDate", "ConsultantID", "Score"], tail, `The last ${tail.length} of ${num(survey.rows.length)} rows`)}</div>` +
-    `<div>${grid(`Team list ${unsure()}`, "", ["ConsultantID", "ConsultantName"], people, `${people.length} of ${team.rows.length} people`)}</div>` +
-    `<div>${grid(`Star targets ${unsure()}`, "", ["Stars", "ScoreNeeded"], stars.rows.map((r) => ({ cells: r as number[] })), "Made-up cut-offs")}</div></div>`
+    `<div class="files"><div>${grid("Survey export", "", ["SurveyID", "SurveyDate", "ConsultantID", "Score"], tail, `The last ${tail.length} of ${num(survey.rows.length)} rows`)}</div>` +
+    `<div>${grid("Team list", "", ["ConsultantID", "ConsultantName"], people, `${people.length} of ${team.rows.length} people`)}</div>` +
+    `<div>${grid("Star targets", "", ["Stars", "ScoreNeeded"], stars.rows.map((r) => ({ cells: r as number[] })), "Made-up cut-offs")}</div></div>`
   );
 }
 
@@ -180,9 +180,9 @@ function words(s: State): [string, string] {
     return ["The survey is held back", s.fault === "range" ? `Answers run from 0 to 10, so ${x.score} can’t be right. The report doesn’t change, and the row waits under “Held back” with its reason.` : `Nobody on the team list is ${sentStaff(s)}. The report doesn’t change, and the row waits under “Held back” with its reason.`];
   switch (s.stop) {
     case INPUTS:
-      return ["A survey comes in", `A customer gives ${s.fault === "stranger" ? sentStaff(s) : who} ${article(x.score)} ${x.score} out of 10. It arrives as one more row. Two more inputs give it meaning: who is on the team, and what each star rating takes.`];
+      return ["A survey comes in", `A customer gives ${s.fault === "stranger" ? sentStaff(s) : who} ${article(x.score)} ${x.score} out of 10. It arrives as one more row. In this copy, two more inputs give it meaning: who is on the team, and what each star rating takes.`];
     case FABRIC:
-      return ["Each survey counts once", s.fault === "twice" ? `The same survey arrived twice. Only the newest copy goes on, so ${who} isn’t counted twice.` : `The SQL keeps the newest copy of each survey, checks the answer and the person, and labels it. ${x.score === 10 ? "A 10" : `${article(x.score) === "an" ? "An" : "A"} ${x.score}`} is ${article2(kind)} ${kind}.`];
+      return ["Each survey counts once", s.fault === "twice" ? `The same survey arrived twice. Only the newest copy goes on, so ${who} isn’t counted twice.` : `This copy’s SQL keeps the newest row of each survey, checks the answer and the person, and labels it. ${x.score === 10 ? "A 10" : `${article(x.score) === "an" ? "An" : "A"} ${x.score}`} is ${article2(kind)} ${kind}.`];
     case MODEL:
       return ["The measures count the labels", `Nobody types a score. All nine charts call these measures, so one survey changes every chart it belongs to.`];
     case REPORT:
@@ -202,10 +202,10 @@ export function flowSide(s: State): string {
   const on = held(s) && s.stop === FABRIC;
   const onward = on ? `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ fault: "", tab: "clean", ran: "" })}">Fix it</button>` : s.stop < PEOPLE ? `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ stop: s.stop + 1, tab: "clean", ran: "" })}">Send it on</button>` : `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ stop: INPUTS, fault: "", tab: "clean", ran: "" })}">Send another</button>`;
   return (
-    `<h3 data-k="h">${title}${s.stop === FABRIC && !s.fault ? ` ${unsure()}` : ""}</h3><p data-k="p">${text}</p>` +
+    `<h3 data-k="h">${title}</h3><p data-k="p">${text}</p>` +
     `<div class="send needs-js" data-k="send"><label>Person <select data-bind="to">${TEAM.map((t, w) => `<option value="${w}"${w === s.to ? " selected" : ""}>${t}</option>`).join("")}</select></label>` +
     `<label>Answer <select data-bind="answer"${s.fault === "range" ? " disabled" : ""}>${answers.map((n) => `<option value="${n}"${n === s.answer ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>` +
     `<div class="btns needs-js" data-k="b">${onward}</div>` +
-    `<div class="breaks needs-js" data-k="br"><h4>Try to break it ${unsure()}</h4><div class="btns">${fault("twice", "Send it twice")}${fault("range", "Answer 11")}${fault("stranger", "Someone not on the list")}</div></div>`
+    `<div class="breaks needs-js" data-k="br"><h4>Try to break this copy</h4><div class="btns">${fault("twice", "Send it twice")}${fault("range", "Answer 11")}${fault("stranger", "Someone not on the list")}</div></div>`
   );
 }

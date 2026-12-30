@@ -16,7 +16,7 @@ real:
   - t: "Real"
     d: "The report: its three pages, nine charts, names, layout and colours. On screen, the dashboard also shows its real pages, masked due to NDA."
   - t: "Made up"
-    d: "The 18 people, all 1,782 surveys, and the star cut-offs of 40, 55 and 70."
+    d: "The 18 people, all 1,782 surveys, the star cut-offs of 40, 55 and 70, and what the three inputs hold."
   - t: "Worked out from the pictures"
     d: "The semantic model and the DAX. They give what the charts show, but the original may be written another way."
   - t: "Written for this page"

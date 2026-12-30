@@ -3,7 +3,7 @@ import { editor, play, sheet } from "../lib/editor.ts";
 import { count, esc, num, patch } from "../lib/html.ts";
 import { daxHtml, daxNote, sqlHtml } from "../lib/microsoft.ts";
 import { pick, productWords, several, some, starsName } from "./beside.ts";
-import { PAGES, chartOf, unsure } from "./charts.ts";
+import { PAGES, chartOf } from "./charts.ts";
 import { DAYS, JUNE, MONTHS, POINTS, PRODUCTS, SOLD, STORES, TARGETS, soft, storeId } from "./data.ts";
 import type { State } from "./demo.ts";
 import { MEASURES, down, written as typed } from "./measures.ts";
@@ -92,9 +92,9 @@ function threeSources(s: State): string {
   const top = Math.max(0, Math.min(asked.length - 8, MONTHS.length * s.to - 1));
   return (
     `<div class="wins">` +
-    sourceWindow("salesforce", "Salesforce", `Orders ${unsure()}`, ["Order", "Store", "Product", "Units", "Status"], orders, `The newest 8 of ${num(all.length + own.length)} rows in June`) +
-    sourceWindow("excel", "Excel", `Targets ${unsure()}`, ["Month", "Store", "Product", "Target"], asked.slice(top, top + 8), `8 of ${num(MONTHS.length * STORES.length * PRODUCTS.length)} rows`) +
-    sourceWindow("sharepoint", "SharePoint", `Lists ${unsure()}`, ["Core product", "Points"], PRODUCTS.map((name, p) => ({ cells: [name, POINTS[p]], lit: core && p === s.to })), "Another list names the 8 stores") +
+    sourceWindow("salesforce", "Salesforce", "Orders", ["Order", "Store", "Product", "Units", "Status"], orders, `The newest 8 of ${num(all.length + own.length)} rows in June`) +
+    sourceWindow("excel", "Excel", "Targets", ["Month", "Store", "Product", "Target"], asked.slice(top, top + 8), `8 of ${num(MONTHS.length * STORES.length * PRODUCTS.length)} rows`) +
+    sourceWindow("sharepoint", "SharePoint", "Lists", ["Core product", "Points"], PRODUCTS.map((name, p) => ({ cells: [name, POINTS[p]], lit: core && p === s.to })), "Another list names the 8 stores") +
     `</div>`
   );
 }
@@ -184,12 +184,12 @@ function words(s: State): [string, string] {
         "A sale comes in",
         s.fault === "other"
           ? `${store} sells ${goods(s)}. Salesforce holds the order, but Excel has no target for it.`
-          : `${store} sells ${goods(s)}. Salesforce holds the order, Excel holds the target, and SharePoint says what reaching it is worth.`,
+          : `${store} sells ${goods(s)}. In this copy, Salesforce holds the order, Excel holds the target, and SharePoint says what reaching it is worth.`,
       ];
     case FABRIC:
       if (s.fault === "cancelled") return ["The order is left out", "It was cancelled, so nothing was sold. The report doesn’t change, and the order waits under “Left out” with its reason."];
       if (s.fault === "other") return ["The order is left out", `${OTHER} aren’t a core product, so no target counts them. The report doesn’t change, and the order waits under “Left out” with its reason.`];
-      return ["Each sale counts once", s.fault === "twice" ? `The order came in twice. Only the newest copy counts, so it is still ${goods(s)}.` : `The SQL keeps the newest copy of each order, leaves out what shouldn’t count, and adds up each day. ${store} has ${some(thatDay(s), s.to)} for ${s.day} June.`];
+      return ["Each sale counts once", s.fault === "twice" ? `The order came in twice. Only the newest copy counts, so it is still ${goods(s)}.` : `This copy’s SQL keeps the newest row of each order, leaves out what shouldn’t count, and adds up each day. ${store} has ${some(thatDay(s), s.to)} for ${s.day} June.`];
     case MODEL:
       return ["The measures do the sums", "Nobody types a percentage. All eight charts call these measures, so one sale moves every chart it belongs to."];
     case REPORT: {
@@ -215,9 +215,9 @@ export function flowSide(s: State): string {
   const go = (label: string, set: Partial<State>): string => `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ tab: "daily", ran: "", ...set })}">${label}</button>`;
   const onward = held(s) && s.stop === FABRIC ? go("Fix it", { fault: "" }) : s.stop < HUDDLE ? go("Send it on", { stop: s.stop + 1 }) : go("Make another sale", { stop: SOURCES, fault: "" });
   return (
-    `<h3 data-k="h">${title}${s.stop === FABRIC && !s.fault ? ` ${unsure()}` : ""}</h3><p data-k="p">${text}</p>` +
+    `<h3 data-k="h">${title}</h3><p data-k="p">${text}</p>` +
     `<div class="send send--sales needs-js" data-k="send">${pick("to", "Product", PRODUCTS.map((name, i) => [i, name]), s.to)}${pick("units", "Units", [1, 2, 3, 4, 5].map((n) => [n, count(n, "unit")]), s.units)}</div>` +
     `<div class="btns needs-js" data-k="b">${onward}</div>` +
-    `<div class="breaks needs-js" data-k="br"><h4>Try to break it ${unsure()}</h4><div class="btns">${fault("twice", "Load it twice")}${fault("cancelled", "Cancel it")}${fault("other", "Sell something else")}</div></div>`
+    `<div class="breaks needs-js" data-k="br"><h4>Try to break this copy</h4><div class="btns">${fault("twice", "Load it twice")}${fault("cancelled", "Cancel it")}${fault("other", "Sell something else")}</div></div>`
   );
 }

@@ -1,7 +1,7 @@
 // The semantic model, drawn from its own definitions: what filters what, and what each chart reads.
 import { esc, num, patch } from "../lib/html.ts";
 import { daxHtml } from "../lib/microsoft.ts";
-import { CHARTS, chartOf, unsure } from "./charts.ts";
+import { CHARTS, chartOf } from "./charts.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf, staffId, type Survey } from "./data.ts";
 import { whole } from "./beside.ts";
 import type { State } from "./demo.ts";
@@ -210,11 +210,13 @@ export function modelSide(s: State): string {
   const name = measureOf(s);
   const m = MEASURES[name];
   const to = feeds(name);
+  // The report shows only the result of these, so how they are worked out is said of this copy alone
+  const note = !m.guess ? m.note : m.note ? `In this copy: ${m.note[0].toLowerCase()}${m.note.slice(1)}` : "The code is this copy’s own.";
   const now = `${spanName(monthsFor(s))}, ${s.who < 0 ? "everyone" : TEAM[s.who]}`;
   return (
-    `<h3 data-k="h">${name}${m.guess ? ` ${unsure()}` : ""}</h3>` +
+    `<h3 data-k="h">${name}</h3>` +
     `<p data-k="to" class="feeds">${to.length ? `In ${to.length === 1 ? "chart" : "charts"} ${to.map(at).join(" ")}` : "In the box at the top of every page"}</p>` +
-    (m.note ? `<p data-k="note">${m.note}</p>` : "") +
+    (note ? `<p data-k="note">${note}</p>` : "") +
     `<pre class="ms ms--dax" data-k="dax" tabindex="0" aria-label="${esc(name)} in DAX"><code>${code(name)}</code></pre>` +
     `<p data-k="sum" class="worked"><small>${now}</small>${worked(name, s)}</p>` +
     `<a class="btn btn--small" data-k="go-code" data-go="flow" href="#flow" data-set="${patch({ stop: MODEL, fault: "" })}">All its code</a>`

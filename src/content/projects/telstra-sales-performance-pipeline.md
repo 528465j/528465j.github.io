@@ -22,7 +22,7 @@ real:
     links:
       - { t: "telstra.com.au", url: "https://www.telstra.com.au/" }
   - t: "Made up"
-    d: "The stores, and every order, target, cohort, point and star cut-off."
+    d: "The stores, every order, target, cohort, point and star cut-off, and what each source holds."
   - t: "Worked out from the pictures"
     d: "The semantic model and the DAX. They give what the charts show, but the original may be written another way."
   - t: "Written for this page"

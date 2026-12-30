@@ -1,6 +1,6 @@
 // The words beside the working copy: what the open page answers, one person followed through it, and how a chart works.
 import { count, esc, num, patch } from "../lib/html.ts";
-import { PAGES, chartOf, unsure } from "./charts.ts";
+import { PAGES, chartOf } from "./charts.ts";
 import { MONTHS, TEAM } from "./data.ts";
 import type { State } from "./demo.ts";
 import { course, path, read, score, spanName, tally, type Reading } from "./model.ts";
@@ -68,7 +68,7 @@ export function dashboardSide(s: State): string {
       ? ""
       : `<label class="pick needs-js" data-k="pick">Follow one person <select data-bind="who">${options}</select></label>` +
         `<p data-k="who" class="follow needs-js">${s.who < 0 ? "Or press any bar, slice, line or block." : personWords(s)}</p>`) +
-    `<div class="behind" data-k="behind"><p class="behind__ask"><span class="tag">${c.n}</span> ${esc(c.ask)}</p><p>${esc(c.how)}${c.guess ? ` ${esc(c.guess)} ${unsure()}` : ""}</p>` +
+    `<div class="behind" data-k="behind"><p class="behind__ask"><span class="tag">${c.n}</span> ${esc(c.ask)}</p><p>${esc(c.how)}${c.here ? ` ${esc(c.here)}` : ""}</p>` +
     `<div class="btns"><a class="btn btn--small" data-k="go-model" data-go="model" href="#model">Its tables</a><a class="btn btn--small" data-k="go-flow" data-go="flow" href="#flow" data-set="${patch({ stop: MODEL, fault: "" })}">Its code</a></div></div>`
   );
 }
