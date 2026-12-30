@@ -3,7 +3,7 @@ import { count, esc, num, patch } from "../lib/html.ts";
 import { daxHtml, sqlHtml } from "../lib/microsoft.ts";
 import type { Tape } from "../lib/tape.ts";
 import { personWords, whole } from "./beside.ts";
-import { PAGES, chartOf } from "./charts.ts";
+import { PAGES, chartOf, unsure } from "./charts.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, staffId } from "./data.ts";
 import type { State } from "./demo.ts";
 import { editor } from "./editor.ts";
@@ -23,8 +23,6 @@ export const STOPS = [
   { name: "SharePoint page", brief: "Page" },
   { name: "Huddles and reviews", brief: "Huddle" },
 ];
-/** Not yet confirmed. The page can’t go live while any of these are on it. */
-export const unsure = (): string => `<span class="unsure">To confirm</span>`;
 
 const JUNE = 5;
 const last = (s: State): number => (held(s) ? FABRIC : PEOPLE);
@@ -213,7 +211,7 @@ export function flowSide(s: State): string {
   const on = held(s) && s.stop === FABRIC;
   const onward = on ? `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ fault: "", tab: "clean", ran: "" })}">Fix it</button>` : s.stop < PEOPLE ? `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ stop: s.stop + 1, tab: "clean", ran: "" })}">Send it on</button>` : `<button type="button" class="btn btn--main" data-k="on" data-set="${patch({ stop: INPUTS, fault: "", tab: "clean", ran: "" })}">Send another</button>`;
   return (
-    `<h3 data-k="h">${title}</h3><p data-k="p">${text}</p>` +
+    `<h3 data-k="h">${title}${s.stop === FABRIC && !s.fault ? ` ${unsure()}` : ""}</h3><p data-k="p">${text}</p>` +
     `<div class="send needs-js" data-k="send"><label>Person <select data-bind="to">${TEAM.map((t, w) => `<option value="${w}"${w === s.to ? " selected" : ""}>${t}</option>`).join("")}</select></label>` +
     `<label>Answer <select data-bind="answer"${s.fault === "range" ? " disabled" : ""}>${answers.map((n) => `<option value="${n}"${n === s.answer ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>` +
     `<div class="btns needs-js" data-k="b">${onward}</div>` +

@@ -7,6 +7,7 @@ import { flow, flowSide, flowTape, forms, pullTo } from "./flow.ts";
 import { model, modelSide } from "./semantic.ts";
 import type { Fault } from "./sent.ts";
 import { questions, steps } from "./steps.ts";
+import { table } from "./table.ts";
 import { nine, why, whySide } from "./why.ts";
 
 export type PartId = "dashboard" | "model" | "flow" | "why";
@@ -71,11 +72,11 @@ function dashboard(s: State): string {
 export const demo: Demo<State> = {
   id: "nps",
   initial,
-  data: "18 made-up people, 1,782 made-up surveys and made-up star cut-offs. Nothing here comes from Telstra.",
+  data: "18 made-up people, 1,782 made-up surveys and made-up star cut-offs. None of the figures are Telstra’s.",
   parts: [
-    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up people and surveys. Press a yellow number to see how that chart works." },
+    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up people and surveys.", how: "Press a yellow number to see how that chart works." },
     { id: "model", name: "Semantic model", title: "The semantic model", lede: "One set of tables and measures behind all nine charts, rebuilt from the masked pictures." },
-    { id: "flow", name: "Data flow", title: "The data flow", lede: "One customer’s answer, from the file it arrives in to the huddle that acts on it. Pull the red line, or send it on." },
+    { id: "flow", name: "Data flow", title: "The data flow", lede: "One customer’s answer, from the file it arrives in to the huddle that acts on it.", how: "Pull the red line, or send it on." },
     { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "A score says where someone is. It doesn’t say why, which way they are going, or what to do about it." },
   ],
   view(s) {
@@ -86,6 +87,7 @@ export const demo: Demo<State> = {
       parts: {
         dashboard: dashboard(s),
         "dashboard-side": beside("dashboard", dashboardSide(s)),
+        "dashboard-under": table(s),
         model: model(s),
         "model-side": beside("model", modelSide(s)),
         "flow-tape": "",

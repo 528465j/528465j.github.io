@@ -2,7 +2,7 @@
 title: "NPS reporting pipeline"
 kind: metrics
 order: 2
-line: "Work out how many more advocates it takes to reach the next star rating."
+line: "Use a working copy of the report, see the model behind it, and follow one survey all the way through."
 result: "Automated NPS reporting that managers refresh from three inputs, ready to act on."
 where: "Telstra"
 employer: telstra-consultant
@@ -10,18 +10,18 @@ tools: ["Microsoft Fabric", "Power BI", "DAX"]
 stack: ["microsoft-bi-fabric"]
 themes: ["analytics-bi"]
 roles: ["data-analyst", "business-analyst", "analytics-engineer"]
-outcomes: ["Decision-ready reporting from three inputs", "Safety guards, target projections and trend-direction cues", "A volatility indicator that shows how steady a score is"]
+outcomes: ["Managers refresh it themselves, from three inputs", "Safety guards, target projections, trend-direction cues and a volatility indicator", "Opens from SharePoint in one click, with no log-in", "Part of huddles, weekly performance reviews and the performance-management cadence"]
 demo: nps
-code:
-  dax: "DAX for a Power BI model. A browser can’t run it, so only the SQL runs on this page."
 real:
   - t: "Real"
-    d: "What the report did: scores by consultant, the advocates required for 3, 4 and 5 stars, trend-direction cues, a volatility indicator and safety guards."
+    d: "The report: its three pages, nine charts, names, layout and colours. On screen, pull the red line to see it, masked due to NDA."
   - t: "Made up"
-    d: "The team, every survey, the star cut-offs of 40, 55 and 70, and the minimum of 10 surveys."
+    d: "The 18 people, all 1,782 surveys, and the star cut-offs of 40, 55 and 70."
+  - t: "Worked out from the pictures"
+    d: "The semantic model and the DAX. They give what the charts show, but the original may be written another way."
   - t: "Written for this page"
-    d: "The SQL and the DAX. They follow the standard NPS definition, not Telstra’s code."
-evidence: { type: "confidential", note: "Delivered at Telstra. The screens below are masked, and the demo runs on made-up surveys." }
+    d: "The SQL, which runs in your browser, and the sketch of a SharePoint page. DAX needs Power BI, so it is shown and not run."
+evidence: { type: "confidential", note: "Delivered at Telstra. The real pages are masked, and the working copy runs on made-up surveys." }
 screens:
   title: "The real report, masked"
   note: "Screenshots are masked due to NDA."
@@ -35,4 +35,4 @@ I ran requirements elicitation with store leaders and area managers, then carrie
 
 Managers refresh the reporting from three inputs. Safety guards, target projections, trend-direction cues and a volatility indicator tell them how far to trust a movement before they act on it.
 
-I worked with the same leaders to turn operational questions into clean metric definitions, with governance guardrails suited to non-technical users.
+I worked with the same leaders to turn operational questions into clean metric definitions, with governance guardrails suited to non-technical users. Like the rest of the reporting suite, it opens from a SharePoint page and is part of their huddles and reviews.

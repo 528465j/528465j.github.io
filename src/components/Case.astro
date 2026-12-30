@@ -46,7 +46,10 @@ const drawn = view.parts ?? {};
       <section class="act" id={p.id} aria-labelledby={`${p.id}-title`}>
         <header class="act__head in">
           <h2 id={`${p.id}-title`}>{p.title}</h2>
-          <p>{p.lede}</p>
+          <p>
+            {p.lede}
+            {p.how && <span class="screen-only">{p.how}</span>}
+          </p>
         </header>
         {drawn[`${p.id}-tape`] !== undefined && view.tape && <div data-r="tape" set:html={tapeHtml(view.tape)} />}
         {drawn[`${p.id}-over`] !== undefined && <div class="act__over in" data-r={`${p.id}-over`} set:html={drawn[`${p.id}-over`]} />}

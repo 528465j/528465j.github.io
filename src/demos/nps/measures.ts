@@ -65,6 +65,8 @@ export const JOINS = [
 export interface Measure {
   /** The name can be read on the masked report. */
   seen?: boolean;
+  /** The report shows the result, but not enough of it to be sure of the sum. */
+  guess?: boolean;
   /** Columns the DAX names, and measures it calls. */
   columns: string[];
   uses: string[];
@@ -117,7 +119,7 @@ RETURN
         'Star targets'[Score needed] <= Reached
     )`,
   },
-  "Store Average Score": { seen: true, columns: ["Consultants[Consultant Name]"], uses: ["Score"], dax: `CALCULATE (
+  "Store Average Score": { seen: true, guess: true, columns: ["Consultants[Consultant Name]"], uses: ["Score"], dax: `CALCULATE (
     [Score],
     REMOVEFILTERS ( Consultants )
 )` },
@@ -140,6 +142,7 @@ RETURN
   Volatility: {
     note: "The standard deviation of the monthly scores, once there are three.",
     seen: true,
+    guess: true,
     columns: ["Calendar[Month]"],
     uses: ["Score"],
     dax: `VAR Monthly =

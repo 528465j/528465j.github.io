@@ -128,7 +128,14 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     if (!t || !stage.contains(t)) return;
     if (t.dataset.ask) return ask(+t.dataset.ask);
     if (t.dataset.set) return change(JSON.parse(t.dataset.set), false);
-    if (t.dataset.step) return t.dataset.step === "free" ? change({ step: 0 } as Partial<S>) : toStep(+t.dataset.step);
+    if (t.dataset.step) {
+      if (t.dataset.step === "free") change({ step: 0 } as Partial<S>);
+      else toStep(+t.dataset.step);
+      // The button that was pressed can be gone. The keyboard goes to the one in its place.
+      const near = (state.part && stage.querySelector(`#${state.part} .act__side`)) || stage;
+      if (document.activeElement === document.body) near.querySelector<HTMLElement>('[data-k="b-next"], [data-k="b-walk"], button')?.focus({ preventScroll: true });
+      return;
+    }
     if (t.dataset.break) {
       const b = demo.breaks.find((x) => x.id === t.dataset.break)!;
       state = { ...first, chip: state.chip, ...b.set, step: 0, ask: 0 };

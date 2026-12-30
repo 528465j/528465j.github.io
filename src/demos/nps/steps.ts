@@ -6,7 +6,7 @@ import { SURVEYS, TEAM } from "./data.ts";
 import type { State } from "./demo.ts";
 import { NAMES } from "./measures.ts";
 import { course, monthsOf, read, tally } from "./model.ts";
-import { FABRIC, INPUTS, MODEL, PEOPLE, REPORT, sentStaff, sentSurvey } from "./sent.ts";
+import { FABRIC, INPUTS, MODEL, PEOPLE, sentStaff, sentSurvey } from "./sent.ts";
 import { CLUES, PAIR } from "./why.ts";
 
 const [D, K] = PAIR;
@@ -65,5 +65,3 @@ export const questions: Question<State>[] = [
     set: { part: "dashboard", page: 1, tq: 0, tm: -1, who: L, chart: 4, cut: 100, stop: INPUTS, fault: "" },
   },
 ];
-/** Used by the tests: a step that shows the report must have the survey in it. */
-export const HAS_REPORT = REPORT;

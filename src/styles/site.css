@@ -183,6 +183,8 @@ html:not(.js) .needs-js { display: none !important; }
 .real { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px 40px; }
 .real--one { grid-template-columns: minmax(0, 1fr); }
 .pile > * + * { margin-top: 48px; }
+.pile--across { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px var(--gap); }
+.pile--across > * + * { margin-top: 0; }
 .real dt { font-size: 18.5px; font-weight: 780; }
 .real dd { margin-top: 3px; max-width: 62ch; }
 .real .from { display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 16px; }

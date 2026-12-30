@@ -47,6 +47,8 @@ export interface Part {
   name: string;
   title: string;
   lede: string;
+  /** What to press. It is no use on paper, so it is left off there. */
+  how?: string;
 }
 
 export interface Step<S> {

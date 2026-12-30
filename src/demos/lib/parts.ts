@@ -33,6 +33,12 @@ export function wireParts(stage: HTMLElement, live: Mounted): void {
     scrollTo(0, 0);
   });
 
+  // Every part follows the same selection, so several change at once. Only the one in use is read out.
+  stage.addEventListener("focusin", (e) => {
+    const here = (e.target as Element).closest(".act");
+    for (const a of acts) a.querySelector(".act__side")!.setAttribute("aria-live", a === here ? "polite" : "off");
+  });
+
   const tip = stage.querySelector<HTMLElement>('[data-r="tip"]')!;
   stage.addEventListener("pointermove", (e) => {
     const on = e.pointerType === "touch" ? null : (e.target as Element).closest<HTMLElement>("[data-tip]");

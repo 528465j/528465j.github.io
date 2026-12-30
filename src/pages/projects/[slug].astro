@@ -118,7 +118,7 @@ const short = d.title.length < 14;
     {rule.length > 0 && <Code blocks={rule} />}
     {
       checks && (
-        <div class="pile">
+        <div class:list={["pile", { "pile--across": !rule.length }]}>
           <Checks set={checks} />
           <Real items={d.real} one />
         </div>
@@ -134,7 +134,7 @@ const short = d.title.length < 14;
     }
     {!checks && d.real.length > 0 && <div class="wide fact"><Real items={d.real} /></div>}
     {
-      d.screens && (
+      d.screens && !real.length && (
         <section class="wide screen-only">
           <h2>{d.screens.title}</h2>
           <ul class="shots" tabindex="0" aria-label={d.screens.title}>

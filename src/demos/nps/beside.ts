@@ -1,11 +1,11 @@
 // The words beside the working copy: what the open page answers, one person followed through it, and how a chart works.
-import { count, esc, num } from "../lib/html.ts";
-import { PAGES, chartOf } from "./charts.ts";
+import { count, esc, num, patch } from "../lib/html.ts";
+import { PAGES, chartOf, unsure } from "./charts.ts";
 import { MONTHS, TEAM } from "./data.ts";
 import type { State } from "./demo.ts";
 import { course, path, read, score, spanName, tally, type Reading } from "./model.ts";
 import { monthsOn, way } from "./report.ts";
-import { arrived, nameOf } from "./sent.ts";
+import { INPUTS, MODEL, arrived, nameOf } from "./sent.ts";
 
 export const list = (names: string[]): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 export const whole = (n: number): string => String(Math.round(n) || 0).replace("-", "−");
@@ -56,12 +56,15 @@ export function personWords(s: State): string {
 
 export function dashboardSide(s: State): string {
   const c = chartOf(s.chart);
+  const sent = arrived(s);
   const options = `<option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>` + TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("");
   return (
     `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store">${storeWords(s)}</p>` +
-    `<label class="pick" data-k="pick">Follow one person <select data-bind="who">${options}</select></label>` +
-    `<p data-k="who" class="follow">${s.who < 0 ? "Or press any bar, slice, line or block." : personWords(s)}</p>` +
-    `<div class="behind" data-k="behind"><p class="behind__ask"><span class="tag">${c.n}</span> ${esc(c.ask)}</p><p>${esc(c.how)}</p>` +
-    `<div class="btns"><a class="btn btn--small" data-k="go-model" data-go="model" href="#model">Its tables</a><a class="btn btn--small" data-k="go-flow" data-go="flow" href="#flow">Its code</a></div></div>`
+    (sent ? `<p data-k="sent" class="note">This includes the ${sent.score} you sent ${nameOf(sent.who)}. <button type="button" class="undo" data-set="${patch({ stop: INPUTS })}">Take it out</button></p>` : "") +
+    `<div class="btns needs-js" data-k="walk"><button type="button" class="btn btn--main" data-k="b-walk" data-step="1">Walk through it</button></div>` +
+    `<label class="pick needs-js" data-k="pick">Follow one person <select data-bind="who">${options}</select></label>` +
+    `<p data-k="who" class="follow needs-js">${s.who < 0 ? "Or press any bar, slice, line or block." : personWords(s)}</p>` +
+    `<div class="behind" data-k="behind"><p class="behind__ask"><span class="tag">${c.n}</span> ${esc(c.ask)}</p><p>${esc(c.how)}${c.guess ? ` ${esc(c.guess)} ${unsure()}` : ""}</p>` +
+    `<div class="btns"><a class="btn btn--small" data-k="go-model" data-go="model" href="#model">Its tables</a><a class="btn btn--small" data-k="go-flow" data-go="flow" href="#flow" data-set="${patch({ stop: MODEL, fault: "" })}">Its code</a></div></div>`
   );
 }

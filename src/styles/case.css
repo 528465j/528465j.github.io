@@ -4,6 +4,11 @@
 .rep { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; background: #ffffff; color: #252423; color-scheme: light; font: 400 12px/1.2 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; }
 .rep__page { --u: calc(100cqw / 1920); --least: 11px; position: absolute; inset: 0; overflow: hidden; background: #ffffff; }
 .js .rep__page[data-off] { display: none; }
+/* Without a script to change pages, all three follow one another */
+@media screen and (min-width: 901px) {
+  html:not(.js) .rep:not(.rep--still) { display: grid; gap: 16px; aspect-ratio: auto; background: none; box-shadow: none; }
+  html:not(.js) .rep:not(.rep--still) .rep__page { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+}
 .rep__page > *, .rep__navs > * { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
 .rep__page > .rep__navs { position: static; }
 
@@ -174,6 +179,14 @@
 @media (prefers-reduced-motion: no-preference) {
   html:has(.case) { scroll-behavior: smooth; }
 }
+
+.undo { min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.undo:hover { color: var(--ink); }
+#dashboard .act__under { margin-top: 14px; }
+.act .more table { min-width: 560px; max-width: 940px; font-size: 16px; }
+.act .more :is(th, td) { padding: 7px 14px 7px 0; text-align: right; vertical-align: middle; font-size: inherit; }
+.act .more :is(th:first-child, caption) { text-align: left; }
+.act .more .lit :is(th, td) { font-weight: 780; }
 
 /* The words that go with one chart */
 .behind { display: grid; gap: 10px; width: 100%; padding-top: 14px; border-top: 3px solid var(--ink); }
@@ -402,15 +415,17 @@
 .nine .tag { flex: none; align-self: flex-start; min-width: 30px; min-height: 30px; font-size: 15px; }
 
 /* ---------- Smaller screens ---------- */
-@media (max-width: 1399px) {
+@media screen and (max-width: 1399px) {
   .model { font-size: 13.75px; }
 }
-@media (max-width: 1269px) {
+@media screen and (max-width: 1269px) {
   .act__board, #model .act__board { grid-template-columns: minmax(0, 1fr); }
   .act__side > * { max-width: 68ch; }
+  /* On a guided walk the words come first, so Next is always in sight */
+  .act__side:has(.go) { order: -1; }
   .model { font-size: 15px; }
 }
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   /* The report stacks its charts, the way Power BI lays a page out for a phone. A tablet has room for two side by side. */
   .rep { aspect-ratio: auto; }
   .rep__page { --u: 0.5px; position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; padding: 10px; }
@@ -476,14 +491,14 @@
   .ed__file, .ed__run { min-height: 44px; }
   .nine__pages { grid-template-columns: minmax(0, 1fr); gap: 34px; }
 }
-@media (min-width: 701px) and (max-width: 900px) {
+@media screen and (min-width: 701px) and (max-width: 900px) {
   .rep__page > :is(.rep__panel--2, .rep__panel--3, .rep__panel--4, .rep__panel--5) { grid-column: 1; }
   .rep__page > .rep__panel--3 { grid-column: 2; }
   .rep__page > .rep__panel--6 { grid-column: 2; grid-row: span 2; }
 }
-@media (max-width: 700px) {
+@media screen and (max-width: 700px) {
   .parts { height: 58px; }
-  .parts a { padding: 0 4px 9px 7px; font-size: 14.5px; }
+  .parts a { padding: 0 3px 9px 7px; font-size: clamp(12.5px, 3.7vw, 14.5px); font-stretch: 94%; }
   .behind .tag, .feeds .tag { min-width: 28px; min-height: 28px; }
   .col b { font-size: 9.5px; letter-spacing: -0.06em; }
 
@@ -515,7 +530,7 @@
   .cue { flex-direction: column; gap: 4px; }
   .same .same__score td b { font-size: 2.3em; }
 }
-@media (max-width: 380px) {
+@media screen and (max-width: 380px) {
   .tbl--surveys table { font-size: 11.75px; }
   .files { font-size: 13px; }
   .file :is(th, td) { padding-inline: 0.5em 0.25em; }
@@ -586,4 +601,21 @@
   .present .act__board { margin-top: 10px; }
   .present .case .tape { --flag: 27px; margin-top: 3px; }
   .present .case .tape__flag { font-size: 15px; line-height: 18px; }
+}
+
+/* ---------- On paper: the open page of the report, across the sheet ---------- */
+@media print {
+  html {
+    .case { padding: 0; background: none; }
+    .case :is(.bar, .parts, .act__side, .act__under, .act__over, .twin__pull, .twin__line, .twin__swap, .twin__all, .twin__real, .rep .tag) { display: none !important; }
+    .act { display: none; padding: 0; }
+    #dashboard { display: block; }
+    .act__head { align-items: baseline; gap: 0 6mm; }
+    .act__head h2 { flex: none; font-size: 12.5pt; }
+    .act__head p { flex: 1 1 0; max-width: none; font-size: 9pt; }
+    .act__board, #model .act__board { display: block; margin-top: 1.6mm; }
+    .twin { margin: 0; }
+    .rep { zoom: 0.76; box-shadow: none; border: 1px solid #8a8886; }
+    .rep__page[data-off] { display: none; }
+  }
 }

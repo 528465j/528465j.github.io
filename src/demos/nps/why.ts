@@ -93,7 +93,7 @@ export function answers(s: State): string[] {
   const young = courses.filter((c) => c.swing === null);
   const need = (i: number): string => {
     const short = team.filter((r) => r.need[i]).sort((a, b) => b.need[i]! - a.need[i]! || a.who - b.who);
-    return short.length ? `${count(short.reduce((n, r) => n + r.need[i]!, 0), "advocate")} across ${count(short.length, "person", "people")}, with the most for ${short[0].name}` : `Nothing: everyone is at ${STARS[i][0]} stars`;
+    return short.length ? `${count(short.reduce((n, r) => n + r.need[i]!, 0), "advocate")} across ${count(short.length, "person", "people")}. ${short[0].name} needs the most` : `Nothing: everyone is at ${STARS[i][0]} stars`;
   };
   return [
     `${low.length ? `${names(low)} ${low.length === 1 ? "is" : "are"} under 3 stars` : "Nobody is under 3 stars"}. ${top.length ? `${names(top)} ${top.length === 1 ? "is" : "are"} at 5` : "Nobody is at 5"}`,
