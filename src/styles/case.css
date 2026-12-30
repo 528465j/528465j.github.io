@@ -391,7 +391,7 @@
   .ed__grid :is(th, td) { padding: 4px 6px; border: 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; font-size: inherit; }
   .ed__grid :is(th, td) + :is(th, td) { border-left: 1px solid var(--line); }
   .ed__grid :is(th, .no) { background: light-dark(#fafafa, #292929); }
-  .ed__grid th { font-weight: 600; }
+  .ed__grid th { font-weight: 400; }
   .ed__grid .no { width: 1%; text-align: center; }
   .ed__grid .n { text-align: right; }
   .ed__grid :is(.mine td:not(.no), .moved td:last-child) { background: var(--mark); color: var(--on-mark); font-weight: 600; }
