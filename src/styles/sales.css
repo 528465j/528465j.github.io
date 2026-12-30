@@ -371,7 +371,7 @@
   .all64 .here th a { background: var(--ink); color: var(--ground); }
   .all64 td span:not(.stars) { display: block; padding: 0.5em 0; }
   .all64 :is(td, i).met { background: var(--ink); color: var(--ground); }
-  .all64 :is(td, i).close { background: color-mix(in srgb, var(--ink) 24%, var(--sheet)); color: var(--ink); }
+  .all64 :is(td, i).close { background: var(--rule); color: var(--ink); }
   .all64 :is(td, i).short { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 2px var(--low); }
   .all64 th.sum:last-child { width: 11.5%; }
   .all64 td.sum { font-weight: 780; font-size: 1.06em; }
