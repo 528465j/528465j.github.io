@@ -1,4 +1,5 @@
 // The whole flow, seen by one survey. The visitor pulls it along the tape, from the inputs to the people who act on it.
+import { editor, play, sheet } from "../lib/editor.ts";
 import { count, esc, num, patch } from "../lib/html.ts";
 import { daxHtml, sqlHtml } from "../lib/microsoft.ts";
 import type { Tape } from "../lib/tape.ts";
@@ -6,7 +7,6 @@ import { personWords, whole } from "./beside.ts";
 import { PAGES, chartOf, unsure } from "./charts.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, staffId } from "./data.ts";
 import type { State } from "./demo.ts";
-import { editor, play, sheet } from "./editor.ts";
 import { MEASURES, down, written as typed } from "./measures.ts";
 import { kindOf, read } from "./model.ts";
 import { QUERIES, inputs, type Query } from "./query.ts";
@@ -115,7 +115,7 @@ function sqlWindow(s: State): string {
     heading: "Results",
     columns,
     rows,
-    counted: true,
+    counted: 1,
     empty: "Nothing is held back.",
     status: esc(s.ran) || '<span class="needs-js">Press Run: the SQL works here, in your browser.</span>',
     size: `Columns: ${columns.length} Rows: ${num(tab === "clean" ? total : out.length)}`,

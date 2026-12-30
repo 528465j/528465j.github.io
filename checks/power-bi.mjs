@@ -9,7 +9,10 @@ import { MONTHS, STARS, SURVEYS, TEAM, TODAY as REFRESHED, YEAR, staffId } from 
 import { MEASURES } from "../src/demos/nps/measures.ts";
 import { valueOf } from "../src/demos/nps/values.ts";
 import * as pricing from "../src/demos/pricing/model.ts";
-import * as sales from "../src/demos/sales/model.ts";
+import * as sales from "../src/demos/sales/data.ts";
+import { MEASURES as SALES_MEASURES } from "../src/demos/sales/measures.ts";
+import { span } from "../src/demos/sales/model.ts";
+import { valueOf as salesValue } from "../src/demos/sales/values.ts";
 
 const [TEXT, WHOLE, NUMBER, YES_NO] = ["STRING", "INTEGER", "DOUBLE", "BOOLEAN"];
 const indent = (text, by) => text.replace(/^(?=.)/gm, by);
@@ -40,9 +43,12 @@ function measures(id) {
 const SPANS = [...MONTHS.map((_, m) => [m, m]), [0, 2], [3, 5], [0, 5]];
 const ASKED = Object.keys(MEASURES).filter((name) => name !== "Last Refresh");
 const HALF = [...MONTHS.keys()];
+const NAMED = `SWITCH ( MONTH ( [Date] ), ${MONTHS.map((m, i) => `${i + 1}, "${m}"`).join(", ")} )`;
 const PAIRS = sales.STORES.flatMap((store, s) => sales.PRODUCTS.map((product, p) => ({ store, product, s, p })));
-/** The days the sales can stop at. The first is the one the script starts with. */
-const LAST_DAYS = [14, 5, 31];
+/** The Sales page is asked about a month that is over, the one still running, its quarter and the whole half. */
+const PERIODS = [[2, 2], [sales.JUNE, sales.JUNE], [3, 5], [0, 5]];
+/** The days June’s sales can stop at. The first is the one the script starts with. */
+const LAST_DAYS = [24, 3, 30];
 const TODAY = 14;
 const STAYS = [1, 3, 6, 10, 12, 18, 24];
 const OVER = { name: "An offer that ended yesterday", feeOff: 500, percentOff: 0, dollarsOff: 0, monthsOn: 0, prepaid: 0, covers: 0, ends: TODAY - 1 };
@@ -50,9 +56,19 @@ const OFFERS = [...pricing.OFFERS, OVER];
 const QUESTIONS = [["How many need help", "Most"], ["What share need help", "Most"], ["Who care reaches", "Least"], ["Who missed out", "Most"]];
 const PLACES = health.PLACES.map((p) => p.name);
 
+/** One row for each month, store and product, with two digits for each day. A row for every sale would be ten times as long. */
 const typedSales = typed(
-  { Store: TEXT, Product: TEXT, Day: WHOLE, Units: WHOLE },
-  PAIRS.flatMap(({ store, product, s, p }) => Array.from({ length: sales.DAYS }, (_, i) => [store, product, i + 1, sales.units(s, p, i + 1)])),
+  { "On month": WHOLE, "At ID": TEXT, Item: TEXT, "Each day": TEXT },
+  sales.MONTHS.flatMap((_, m) =>
+    PAIRS.map(({ product, s, p }) => {
+      const sold = sales.SOLD[s][p][m];
+      return [m + 1, sales.storeId(s), product, sold.slice(1).map((n, i) => String(n - sold[i]).padStart(2, "0")).join("")];
+    }),
+  ),
+);
+const typedTargets = typed(
+  { "On month": WHOLE, "At ID": TEXT, Item: TEXT, "To sell": WHOLE },
+  sales.MONTHS.flatMap((_, m) => PAIRS.map(({ product, s, p }) => [m + 1, sales.storeId(s), product, sales.TARGETS[s][p][m]])),
 );
 const typedOffers = typed(
   { Offer: TEXT, "Fee off": NUMBER, "Percent off": NUMBER, "Dollars off": NUMBER, "Months on": WHOLE, Prepaid: WHOLE, Covers: WHOLE, "Days left": WHOLE },
@@ -71,11 +87,13 @@ const PAGES = [
     // A measure can’t share a name with a column in its own table, and Surveys has a Score.
     home: "NPS measures",
     tables: {
+      // The Sales page has the same six months and calls the names of them Months, so one calendar does for both.
       Calendar: {
-        columns: ["Date", "Month", "Month no", "Qtr"],
+        columns: ["Date", "Month", "Months", "Month no", "Qtr"],
         dax: `ADDCOLUMNS (
     CALENDAR ( DATE ( ${YEAR}, 1, 1 ), DATE ( ${YEAR}, 6, 30 ) ),
-    "Month", SWITCH ( MONTH ( [Date] ), ${MONTHS.map((m, i) => `${i + 1}, "${m}"`).join(", ")} ),
+    "Month", ${NAMED},
+    "Months", ${NAMED},
     "Month no", MONTH ( [Date] ),
     "Qtr", "Q" & ROUNDUP ( MONTH ( [Date] ) / 3, 0 )
 )`,
@@ -115,30 +133,47 @@ RETURN
     home: "Sales",
     tables: {
       Sales: {
-        columns: ["Store", "Product", "Date", "Units"],
-        dax: `-- The last day with sales: ${LAST_DAYS.slice(0, -1).join(", ")} or ${LAST_DAYS.at(-1)}
+        columns: ["Date", "Store ID", "Core Product", "Units"],
+        dax: `-- The last day of June with sales: ${LAST_DAYS.slice(0, -1).join(", ")} or ${LAST_DAYS.at(-1)}
 VAR LastDay = ${LAST_DAYS[0]}
 VAR Typed =
 ${indent(typedSales.dax, "    ")}
+VAR Daily =
+    GENERATE (
+        Typed,
+        ADDCOLUMNS (
+            SELECTCOLUMNS ( GENERATESERIES ( 1, INT ( LEN ( [Each day] ) / 2 ) ), "On day", [Value] ),
+            "Sold", VALUE ( MID ( [Each day], 2 * [On day] - 1, 2 ) )
+        )
+    )
 RETURN
     SELECTCOLUMNS (
-        FILTER ( Typed, [Day] <= LastDay ),
-        "Store", [Store], "Product", [Product], "Date", DATE ( 2026, 10, [Day] ), "Units", [Units]
+        FILTER ( Daily, [Sold] > 0 && ( [On month] < ${sales.JUNE + 1} || [On day] <= LastDay ) ),
+        "Date", DATE ( ${sales.YEAR}, [On month], [On day] ), "Store ID", [At ID], "Core Product", [Item], "Units", [Sold]
     )`,
       },
-      Target: typed({ Store: TEXT, Product: TEXT, Units: WHOLE }, PAIRS.map(({ store, product, s, p }) => [store, product, sales.TARGETS[s][p]])),
-      Store: list("Store", sales.STORES),
-      Product: list("Product", sales.PRODUCTS),
-      Date: { columns: ["Date"], dax: `SELECTCOLUMNS ( GENERATESERIES ( 1, ${sales.DAYS} ), "Date", DATE ( 2026, 10, [Value] ) )` },
+      Targets: {
+        columns: ["Month start", "Store ID", "Core Product", "Units"],
+        dax: `VAR Typed =
+${indent(typedTargets.dax, "    ")}
+RETURN
+    SELECTCOLUMNS ( Typed, "Month start", DATE ( ${sales.YEAR}, [On month], 1 ), "Store ID", [At ID], "Core Product", [Item], "Units", [To sell] )`,
+      },
+      Stores: typed({ "Store ID": TEXT, Store: TEXT, Cohort: TEXT }, sales.STORES.map((name, s) => [sales.storeId(s), name, sales.COHORTS[sales.cohortOf(s)]])),
+      Products: typed({ "Core Product": TEXT, Points: WHOLE }, sales.PRODUCTS.map((name, p) => [name, sales.POINTS[p]])),
+      "Star ratings": typed({ Stars: WHOLE, "Points needed": WHOLE }, sales.STARS),
     },
-    links: [["Sales.Store", "Store.Store"], ["Sales.Product", "Product.Product"], ["Sales.Date", "Date.Date"], ["Target.Store", "Store.Store"], ["Target.Product", "Product.Product"]],
-    keys: { "After day": [WHOLE], "At store": [TEXT, "Store[Store]"], "For product": [TEXT, "'Product'[Product]"] },
-    ask: { Sold: [WHOLE, 1, 2], "Run rate": [NUMBER, 1, 2], "Required run rate": [NUMBER, 1, 2], "On pace for": [NUMBER, 1, 2], "Stores behind": [WHOLE, 2] },
+    own: Object.fromEntries(Object.entries(SALES_MEASURES).map(([name, m]) => [name, m.dax])),
+    links: ["Sales.Date", "Targets.'Month start'"].map((many) => [many, "Calendar.Date"]).concat(["Sales", "Targets"].flatMap((t) => [[`${t}.'Store ID'`, "Stores.'Store ID'"], [`${t}.'Core Product'`, "Products.'Core Product'"]])),
+    keys: { "After day": [WHOLE], "First month": [WHOLE], "Last month": [WHOLE], "At store": [TEXT], "For product": [TEXT] },
+    filters: ["'Calendar'[Month no] >= Key2 && 'Calendar'[Month no] <= Key3", "Stores[Store] = Key4", 'Products[Core Product] = Key5 || Key5 = "All eight"'],
+    ask: Object.fromEntries(Object.keys(SALES_MEASURES).map((name) => [name, [NUMBER, 0, 1, 2]])),
     answers: LAST_DAYS.flatMap((day) =>
-      PAIRS.map(({ store, product, s, p }) => {
-        const { sold, rate, need, share } = sales.pace(s, p, day);
-        const behind = sales.STORES.filter((_, other) => sales.pace(other, p, day).behind).length;
-        return [day, store, product, sold, rate, need, ...(day < 7 ? [null, null] : [share / 100, behind || null])];
+      PERIODS.flatMap(([from, to]) => {
+        const time = span(HALF.slice(from, to + 1), day);
+        return sales.STORES.flatMap((store, s) =>
+          [...sales.PRODUCTS.keys(), undefined].map((p) => [day, from + 1, to + 1, store, p === undefined ? "All eight" : sales.PRODUCTS[p], ...Object.keys(SALES_MEASURES).map((name) => salesValue(name, s, p, time))]),
+        );
       }),
     ),
     only: "[After day] = DAY ( MAX ( Sales[Date] ) )",

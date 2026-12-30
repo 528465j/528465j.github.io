@@ -680,7 +680,7 @@
 @media print {
   html {
     .case { padding: 0; background: none; }
-    .case :is(.bar, .parts, .act__side, .act__under, .act__over, .twin__pull, .twin__line, .twin__swap, .twin__all, .twin__real, .rep .tag) { display: none !important; }
+    .case :is(.bar, .parts, .tape, .act__side, .act__under, .act__over, .twin__pull, .twin__line, .twin__swap, .twin__all, .twin__real, .rep .tag) { display: none !important; }
     .act { display: none; padding: 0; }
     #dashboard { display: block; }
     .act__head { align-items: baseline; gap: 0 6mm; }

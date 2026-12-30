@@ -1,4 +1,5 @@
 // The working copy of the report. Every place, size and colour comes from the masked screenshots, on a page 1,920 units wide.
+import { at, smooth, spread } from "../lib/drawing.ts";
 import { esc, num, patch } from "../lib/html.ts";
 import { chartOf, PAGES } from "./charts.ts";
 import { MONTHS, STARS, TEAM, TODAY, quarterOf } from "./data.ts";
@@ -6,8 +7,6 @@ import type { State } from "./demo.ts";
 import { course, monthsOf, path, periodName, read, spanName, tally, type Course, type Reading } from "./model.ts";
 import { arrived } from "./sent.ts";
 
-/** Where something sits on the page: left, top, width and height. */
-const at = (x: number, y: number, w: number, h: number): string => `--x:${x};--y:${y};--w:${w};--h:${h}`;
 const whole = (n: number): string => String(Math.round(n) || 0).replace("-", "−");
 
 /** The months the slicers on a page leave in. */
@@ -51,13 +50,6 @@ function scores(s: State, team: Reading[]): string {
   return panel(1, s, at(14, 200, 1158, 455), `<div class="cols">${bars}</div><div class="rep__key rep__key--foot">${key}</div>`, label);
 }
 
-/** Labels down each side of the ring, pushed apart until none of them touch. */
-function spread(wanted: number[], gap: number, top: number, bottom: number): number[] {
-  const y = [...wanted];
-  for (let i = 0; i < y.length; i++) y[i] = Math.max(y[i], i ? y[i - 1] + gap : top);
-  for (let i = y.length - 1; i >= 0; i--) y[i] = Math.min(y[i], i < y.length - 1 ? y[i + 1] - gap : bottom);
-  return y;
-}
 function volume(s: State, team: Reading[]): string {
   const list = team.filter((r) => r.n).sort((a, b) => b.n - a.n || a.who - b.who);
   const all = list.reduce((n, r) => n + r.n, 0);
@@ -106,26 +98,6 @@ function counts(s: State, team: Reading[]): string {
 
 // ---------- Trend ----------
 
-/** A smooth line that never bulges past its points, the way Power BI draws one. */
-function smooth(points: [number, number][]): string {
-  const n = points.length;
-  if (n < 2) return n ? `M${points[0].map((v) => v.toFixed(1)).join(" ")}h0` : "";
-  const slope = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]));
-  const lean = points.map((_, i) => {
-    if (i === 0) return slope[0];
-    if (i === n - 1) return slope[n - 2];
-    const [a, b] = [slope[i - 1], slope[i]];
-    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-  });
-  let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
-  for (let i = 1; i < n; i++) {
-    const [x0, y0] = points[i - 1];
-    const [x1, y1] = points[i];
-    const third = (x1 - x0) / 3;
-    d += `C${(x0 + third).toFixed(1)} ${(y0 + lean[i - 1] * third).toFixed(1)} ${(x1 - third).toFixed(1)} ${(y1 - lean[i] * third).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  return d;
-}
 export const way = (by: number): "up" | "down" | "level" => (Math.abs(by) < 1e-9 ? "level" : by > 0 ? "up" : "down");
 
 /** One person’s months as a small line. The report runs it from −100 to 100. */

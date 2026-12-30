@@ -209,7 +209,7 @@ const strays = (presenting) => {
     const at = el.getBoundingClientRect();
     if (!at.width || !at.height) continue;
     if (presenting === true && (at.bottom > innerHeight + 1 || at.right > innerWidth + 1)) out.push(`${say(el)} is off the screen`);
-    const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell");
+    const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell, .map__at, .map__box, .win, .all64 :is(td, th a), .real");
     const by = box?.getBoundingClientRect();
     if (by && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
   }
@@ -226,7 +226,7 @@ const strays = (presenting) => {
         const r = a.getBoundingClientRect();
         view.left = Math.max(view.left, r.left), view.right = Math.min(view.right, r.right), view.top = Math.max(view.top, r.top), view.bottom = Math.min(view.bottom, r.bottom);
       }
-      const card = el.closest(".tbl, .ed, .rep__panel, .rep__slicer, .rep__sample, .rep__fresh, .rep__nav button, .btn, .block, .cell")?.getBoundingClientRect();
+      const card = el.closest(".tbl, .ed, .rep__panel, .rep__slicer, .rep__sample, .rep__fresh, .rep__nav button, .btn, .block, .cell, .map__at, .map__box, .win, .same :is(td, th), .all64 :is(td, th), .real")?.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(text.currentNode);
       for (const r of range.getClientRects()) {
@@ -466,7 +466,7 @@ await pool(jobs, async ([kind, what, how]) => {
   if (kind === "plain")
     await open(what, { javaScriptEnabled: false }, async (page) => {
       const missing = await page.locator("h1:visible").count();
-      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .forms button)").allTextContents();
+      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .forms button, .map button)").allTextContents();
       if (missing !== 1 || dead.length) plainOnly.push(`${what} shows ${dead.length} buttons that need a script: ${dead.slice(0, 4).join(", ")}`);
     });
 }).finally(() => browser.close());

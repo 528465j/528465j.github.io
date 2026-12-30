@@ -1,5 +1,5 @@
 // A code window laid out like Microsoft’s own: tabs and Run on top, numbered lines, a results grid, and a status line below.
-import { esc } from "../lib/html.ts";
+import { esc, num } from "./html.ts";
 
 export interface Editor {
   lang: "sql" | "dax";
@@ -14,8 +14,8 @@ export interface Editor {
   columns: string[];
   /** `mine` marks the visitor’s own row, and `moved` only its last cell. */
   rows: { cells: (string | number)[]; mine?: boolean; moved?: boolean }[];
-  /** Number the rows, as Fabric’s grid does. */
-  counted?: boolean;
+  /** Number the rows, as Fabric’s grid does, starting from this one. The grid can be scrolled down to the row that matters. */
+  counted?: number;
   /** Columns that line up on the right. */
   right?: number[];
   empty: string;
@@ -36,7 +36,7 @@ export function editor(e: Editor): string {
   const right = (i: number): string => (e.right?.includes(i) ? ' class="n"' : "");
   const head = (e.counted ? '<th scope="col" class="no"><span class="sr">Row</span></th>' : "") + e.columns.map((c, i) => `<th scope="col"${right(i)}>${esc(c)}</th>`).join("");
   const body = e.rows
-    .map((r, n) => `<tr data-k="${n}"${r.mine ? ' class="mine"' : r.moved ? ' class="moved"' : ""}>${e.counted ? `<td class="no">${n + 1}</td>` : ""}${r.cells.map((c, i) => `<td${right(i)}>${esc(c)}</td>`).join("")}</tr>`)
+    .map((r, n) => `<tr data-k="${n}"${r.mine ? ' class="mine"' : r.moved ? ' class="moved"' : ""}>${e.counted ? `<td class="no">${num(e.counted + n)}</td>` : ""}${r.cells.map((c, i) => `<td${right(i)}>${esc(c)}</td>`).join("")}</tr>`)
     .join("");
   return (
     `<section class="ed ed--${e.lang}" data-k="ed-${e.lang}" aria-label="${esc(e.name)}"><div class="ed__bar">${e.tools}</div>` +

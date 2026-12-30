@@ -20,17 +20,19 @@ import { lab as melanomaLab } from "../src/demos/melanoma/lab.ts";
 import * as melanoma from "../src/demos/melanoma/model.ts";
 import { SURVEYS, TEAM } from "../src/demos/nps/data.ts";
 import { demo as npsDemo } from "../src/demos/nps/demo.ts";
-import { QUERIES, inputs } from "../src/demos/nps/query.ts";
-import { expected as npsRows, same as agrees } from "../src/demos/nps/run.ts";
+import * as npsSql from "../src/demos/nps/query.ts";
+import * as npsRun from "../src/demos/nps/run.ts";
 import { sentId } from "../src/demos/nps/sent.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
 import { lab as pricingLab } from "../src/demos/pricing/lab.ts";
 import * as pricing from "../src/demos/pricing/model.ts";
 import { lab as ragLab } from "../src/demos/rag/lab.ts";
 import * as rag from "../src/demos/rag/model.ts";
+import { DAYS as MONTH_DAYS, JUNE, PRODUCTS, STORES } from "../src/demos/sales/data.ts";
 import { demo as salesDemo } from "../src/demos/sales/demo.ts";
-import { lab as salesLab } from "../src/demos/sales/lab.ts";
-import * as sales from "../src/demos/sales/model.ts";
+import { nextId, upTo } from "../src/demos/sales/orders.ts";
+import * as salesSql from "../src/demos/sales/query.ts";
+import * as salesRun from "../src/demos/sales/run.ts";
 import { demo as segmentsDemo } from "../src/demos/segments/demo.ts";
 import { lab as segmentsLab } from "../src/demos/segments/lab.ts";
 import * as segments from "../src/demos/segments/model.ts";
@@ -114,6 +116,20 @@ function agree(name, id, lab, states) {
   report(`${name}, SQL against the demo`, states.length, bad);
 }
 
+/** The two Telstra pages show queries on Fabric tables, so theirs sit in a schema called dbo. The first table can have its rows changed. */
+function warehouse([first, ...others]) {
+  const db = new SQL.Database();
+  db.run("attach ':memory:' as dbo");
+  const fill = (t, some) => {
+    const put = db.prepare(`insert into ${t.name} values (${t.columns.map(() => "?").join(",")})`);
+    for (const r of some) put.run(r);
+    put.free();
+  };
+  for (const t of [first, ...others]) db.run(`create table ${t.name} (${t.columns.join(", ")})`);
+  for (const t of others) fill(t, t.rows);
+  return { db, empty: () => db.run(`delete from ${first.name}`), drop: (id) => db.run(`delete from ${first.name} where ${first.columns[0].split(" ")[0]} = ?`, [id]), add: (some) => fill(first, some) };
+}
+
 /** What the demo says for one range: each rated page, its group, and whether it is well clicked. */
 const expected = (from, to) => {
   const r = rate(from, to);
@@ -161,18 +177,10 @@ const RULES = {
 
   nps() {
     // Every person and answer, with each fault, sent through both queries. Only the visitor's own rows change between runs.
-    const db = new SQL.Database();
-    db.run("attach ':memory:' as dbo");
-    const [survey, ...others] = inputs(npsDemo.initial);
-    const fill = (t, some) => {
-      const put = db.prepare(`insert into ${t.name} values (${t.columns.map(() => "?").join(",")})`);
-      for (const r of some) put.run(r);
-      put.free();
-    };
-    for (const t of [survey, ...others]) db.run(`create table ${t.name} (${t.columns.join(", ")})`);
-    for (const t of others) fill(t, t.rows);
-    fill(survey, survey.rows.slice(0, SURVEYS.length));
-    const queries = Object.entries(QUERIES).map(([tab, q]) => [tab, db.prepare(q.sql)]);
+    const all = npsSql.inputs(npsDemo.initial);
+    const { db, drop, add } = warehouse(all);
+    add(all[0].rows.slice(0, SURVEYS.length));
+    const queries = Object.entries(npsSql.QUERIES).map(([tab, q]) => [tab, db.prepare(q.sql)]);
     const bad = [];
     let n = 0;
     for (let to = 0; to < TEAM.length; to++)
@@ -181,21 +189,42 @@ const RULES = {
           // An answer of 11 replaces the one picked, and a stranger replaces the person.
           if ((fault === "range" && answer) || (fault === "stranger" && to)) continue;
           const s = { ...npsDemo.initial, to, answer, fault };
-          db.run(`delete from ${survey.name} where SurveyID = ?`, [sentId]);
-          fill(survey, inputs(s)[0].rows.slice(SURVEYS.length));
+          drop(sentId);
+          add(npsSql.inputs(s)[0].rows.slice(SURVEYS.length));
           for (const [tab, query] of queries) {
             n++;
-            if (!agrees(rows(query, {}), npsRows(tab, s))) bad.push(`${QUERIES[tab].name}, ${TEAM[to]} given ${answer}, ${fault || "nothing wrong"}`);
+            if (!npsRun.same(rows(query, {}), npsRun.expected(tab, s))) bad.push(`${npsSql.QUERIES[tab].name}, ${TEAM[to]} given ${answer}, ${fault || "nothing wrong"}`);
           }
         }
     report("NPS, SQL against the report", n, bad);
   },
 
   sales() {
-    const states = [];
-    for (let store = 0; store < sales.STORES.length; store++)
-      for (let day = 1; day <= sales.DAYS; day++) for (const change of [{}, { back: 1 }, { unset: 1 }, { wait: 1 }]) states.push({ ...salesDemo.initial, store, day, ...change });
-    agree("Sales", "sales", salesLab, states);
+    // Every store and product on the day the page opens at, then every day of June, with each fault, through all three queries.
+    const { db, empty, drop, add } = warehouse(salesSql.inputs(salesDemo.initial));
+    const queries = Object.entries(salesSql.QUERIES).map(([tab, q]) => [tab, db.prepare(q.sql)]);
+    const bad = [];
+    let n = 0;
+    for (let day = 1; day <= MONTH_DAYS[JUNE]; day++) {
+      const known = upTo(day).length;
+      empty();
+      add(salesSql.inputs({ ...salesDemo.initial, day })[0].rows.slice(0, known));
+      const whole = day === salesDemo.initial.day;
+      for (const store of whole ? STORES.keys() : [day % STORES.length])
+        for (const to of whole ? PRODUCTS.keys() : [day % PRODUCTS.length])
+          for (const fault of ["", "twice", "cancelled", "other"]) {
+            // Something that isn’t a core product replaces the one picked.
+            if (whole && fault === "other" && to) continue;
+            const s = { ...salesDemo.initial, day, store, to, units: 1 + ((day + store + to) % 5), fault };
+            drop(nextId(day));
+            add(salesSql.inputs(s)[0].rows.slice(known));
+            for (const [tab, query] of queries) {
+              n++;
+              if (!salesRun.same(rows(query, {}), salesRun.expected(tab, s))) bad.push(`${salesSql.QUERIES[tab].name} on ${day} June, ${PRODUCTS[to]} in ${STORES[store]}, ${fault || "nothing wrong"}`);
+            }
+          }
+    }
+    report("Sales, SQL against the report", n, bad);
   },
 
   pricing() {
