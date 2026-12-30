@@ -79,7 +79,13 @@ test("nps: the code fits its window, and colouring it changes no character", () 
     assert.equal(text(sqlHtml(q.sql)), q.sql);
   }
   assert.match(sqlHtml("SELECT ROW_NUMBER() AS n -- one\nWHERE x >= 9 AND y = 'a'"), /class="k">SELECT<.*class="f">ROW_NUMBER<.*class="c">-- one<[\s\S]*class="o">&gt;=<.*class="n">9<.*class="o">AND<.*class="s">'a'</);
-  assert.match(daxHtml('Best 3 =\nVAR Net = [Score]\nRETURN\n    DIVIDE ( Net, 2 )'), /^Best 3 =\n<span class="k">VAR<\/span> <span class="v">Net<\/span> = <span class="m">\[Score\]<\/span>[\s\S]*class="f">DIVIDE<.*class="v">Net<.*class="n">2</);
+  const parts = (html: string): string[] => [...html.matchAll(/<span class="(\w+)">([^<]+)</g)].filter(([, cls]) => cls !== "dent").map(([, cls, word]) => `${cls} ${word}`);
+  assert.deepEqual(parts(daxHtml("Best 3 =\nVAR Net = [Score (%)]\nRETURN\n    DIVIDE ( Net, MAX ( Surveys[Score] ) )")), [
+    "k VAR", "v Net", "b1 [", "m Score ", "b2 (", "m %", "b2 )", "b1 ]",
+    "k RETURN", "f DIVIDE", "b1 (", "v Net", "f MAX", "b2 (", "t Surveys", "b3 [", "t Score", "b3 ]", "b2 )", "b1 )",
+  ]);
+  // Microsoft leaves only signs and commas black, so a word without a colour is one that the rules don’t know
+  for (const name of NAMES) assert.match(text(daxHtml(written(name)).replace(/<span class="\w+">[^<]*<\/span>/g, "")).replace(name, ""), /^[-\s=+*,<>]*$/, name);
 });
 
 test("nps: the results beside the DAX agree with the charts", () => {

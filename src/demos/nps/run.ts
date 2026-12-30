@@ -1,5 +1,5 @@
 // Runs the SQL on the page, in the visitor’s browser, and compares its rows with the report’s.
-import { count, num } from "../lib/html.ts";
+import { num } from "../lib/html.ts";
 import type { Mounted } from "../lib/frame.ts";
 import { answer, type Answer } from "../lib/lab.ts";
 import { SURVEYS, staffId } from "./data.ts";
@@ -28,10 +28,9 @@ export function wire(live: Mounted<State>): void {
     const s = live.get();
     try {
       const { rows, ms } = await answer(QUERIES[tab].sql, inputs(s));
-      const all = count(rows.length, "row");
-      const read = num(inputs(s)[0].rows.length);
-      const agree = same(rows, expected(tab, s)) ? (rows.length ? `${all}, and ${rows.length === 1 ? "it matches" : "every one matches"} the report’s own.` : "No rows, as the report expects.") : `${all}, and they don’t match the report’s own.`;
-      live.change({ ran: `Read ${read} rows in ${Math.max(1, Math.round(ms))} ms, in your browser. ${agree}` }, false);
+      const time = `(${Math.max(1, Math.round(ms))} ms) in SQLite, in your browser`;
+      const agree = !rows.length ? "No rows, as the report expects." : rows.length === 1 ? "The one row matches the report’s own." : `All ${num(rows.length)} rows match the report’s own.`;
+      live.change({ ran: same(rows, expected(tab, s)) ? `✓ Succeeded ${time}. ${agree}` : `Ran ${time}, but the rows don’t match the report’s own.` }, false);
     } catch (error) {
       live.change({ ran: `SQLite stopped: ${(error as Error).message}` }, false);
     }

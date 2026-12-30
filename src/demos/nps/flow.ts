@@ -6,7 +6,7 @@ import { personWords, whole } from "./beside.ts";
 import { PAGES, chartOf, unsure } from "./charts.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, staffId } from "./data.ts";
 import type { State } from "./demo.ts";
-import { editor } from "./editor.ts";
+import { editor, play, sheet } from "./editor.ts";
 import { MEASURES, down, written as typed } from "./measures.ts";
 import { kindOf, read } from "./model.ts";
 import { QUERIES, inputs, type Query } from "./query.ts";
@@ -98,7 +98,7 @@ function sqlWindow(s: State): string {
   const tab: Query = QUERIES[s.tab as Query] ? (s.tab as Query) : "clean";
   const x = sentSurvey(s);
   const tabs = (Object.keys(QUERIES) as Query[])
-    .map((k) => `<button type="button" class="ed__file" data-k="q-${k}" aria-pressed="${k === tab}" data-set="${patch({ tab: k, ran: "" })}">${QUERIES[k].name}.sql</button>`)
+    .map((k) => `<button type="button" class="ed__file" data-k="q-${k}" aria-pressed="${k === tab}" data-set="${patch({ tab: k, ran: "" })}">${sheet}${QUERIES[k].name}</button>`)
     .join("");
   const total = SURVEYS.length + (held(s) ? 0 : 1);
   const day = (iso: string): string => iso;
@@ -106,16 +106,19 @@ function sqlWindow(s: State): string {
   const reason = s.fault === "twice" ? "An older copy" : s.fault === "stranger" ? "Not on the team list" : "Not an answer from 0 to 10";
   const out = s.fault ? [{ cells: [x.id, sentStaff(s), x.score, reason], mine: true }] : [];
   const rows = tab === "clean" ? kept : out;
+  const columns = tab === "clean" ? ["SurveyID", "SurveyDate", "ConsultantID", "Score", "Category"] : ["SurveyID", "ConsultantID", "Score", "Reason"];
   return editor({
     lang: "sql",
-    name: `${QUERIES[tab].name}.sql`,
-    tools: `<div class="ed__files" role="group" aria-label="Queries">${tabs}</div><button type="button" class="ed__run needs-js" data-k="run" data-query="${tab}">Run</button>`,
+    name: `${QUERIES[tab].name}, SQL`,
+    tools: `<div class="ed__files" role="group" aria-label="Queries">${tabs}</div><button type="button" class="ed__run needs-js" data-k="run" data-query="${tab}">${play}Run</button>`,
     code: sqlHtml(QUERIES[tab].sql),
-    columns: tab === "clean" ? ["SurveyID", "SurveyDate", "ConsultantID", "Score", "Category"] : ["SurveyID", "ConsultantID", "Score", "Reason"],
+    heading: "Results",
+    columns,
     rows,
-    numbers: [tab === "clean" ? 3 : 2],
+    counted: true,
     empty: "Nothing is held back.",
-    status: s.ran || `Rows: ${num(tab === "clean" ? total : out.length)}`,
+    status: esc(s.ran) || '<span class="needs-js">Press Run: the SQL works here, in your browser.</span>',
+    size: `Columns: ${columns.length} Rows: ${num(tab === "clean" ? total : out.length)}`,
   });
 }
 
@@ -145,12 +148,13 @@ function daxWindow(s: State): string {
     name: `Chart ${c.n}, ${c.title}`,
     tools: `${tags(c.n, "Show the code behind a chart")}<b>${esc(c.title)}</b>`,
     code: daxHtml(code),
+    heading: "Before and after",
     columns: ["Measure", "Before", "After"],
     rows: names.map((n) => {
       const [a, b] = [valueOf(n, months, s.to), valueOf(n, months, s.to, sent)].map(written);
       return { cells: [n, a, b], moved: a !== b };
     }),
-    numbers: [1, 2],
+    right: [1, 2],
     empty: "",
     status: `${TEAM[s.to]}, ${months.length > 1 ? "January to June" : "June"}. Red marks what this survey changed.`,
   });
