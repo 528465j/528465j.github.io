@@ -74,8 +74,8 @@ html:not(.js) .needs-js { display: none !important; }
 .top nav { margin-right: auto; }
 .top a, .top button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; color: var(--ink); text-decoration: none; }
 .top a:hover, .top button:hover { color: var(--mark); }
-/* Short words get a full-size area to tap */
-.top :is(a, button) { position: relative; }
+/* Short words get a full-size area to tap. The menu is always in sight, so reaching it never scrolls the page. */
+.top :is(a, button) { position: relative; scroll-margin-top: -100px; }
 .top :is(a, button)::after { content: ""; position: absolute; inset: 0 -6px; }
 .top .btn { min-height: 40px; padding: 5px 18px; border: 2px solid var(--ink); }
 .top .btn:hover { background: var(--ink); color: var(--ground); }

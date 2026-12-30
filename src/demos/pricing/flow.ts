@@ -188,7 +188,7 @@ function words(s: State): [string, string] {
       if (s.fault === "dear") return ["The offer is left out", `It costs more than the plan does. A consultant would find out in front of a customer, so it waits under “Left out” instead.`];
       if (s.fault === "twice") return ["Only the newer copy counts", "The list has it for 12 months, and again for 24. The SQL keeps the one written last, so nobody quotes the old one."];
       if (s.fault === "late") return ["The rows are right, and old", `Nothing is wrong with them. They loaded ${LATE} days ago, and no refresh has run since.`];
-      return ["Only safe offers go on", "The SQL keeps the newest copy of each offer. It leaves out the ones with no last day, and the ones that cost more than the plan."];
+      return ["Only safe offers go on", "This copy’s SQL keeps the newest row of each offer. It leaves out the ones with no last day, and the ones that cost more than the plan."];
     case MODEL:
       if (s.fault === "late") return ["One of the two is stale", `Status was worked out as the list loaded, so it still says Active. Days Remaining is worked out as the page opens, so it is already blank.`];
       return ["Four kinds, one sum", `${savingSum(r)} = ${money(r.saves)} a month. Change how the offer is written, and the DAX still gets there.`];
