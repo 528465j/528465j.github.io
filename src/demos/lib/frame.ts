@@ -14,13 +14,15 @@ const PAPER: Size = { w: 820, h: 250, text: 14.5, track: 857, present: false };
 export interface Mounted<S = any> {
   get: () => S;
   toStep: (n: number) => void;
+  /** Changes the state as a visitor would. It leaves the guided steps unless told not to. */
+  change: (set: Partial<S>, leave?: boolean) => void;
   redraw: () => void;
 }
 
 export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, start: Partial<S> = {}): Mounted<S> {
   const part = (name: string) => stage.querySelector<HTMLElement>(`[data-r="${name}"]`);
   const first: S = { ...demo.initial, ...start };
-  const guided = !!part("side");
+  const guided = !!part("side") || !!demo.parts;
   let state: S = { ...first };
   let holding = false;
 
@@ -46,12 +48,14 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
       const el = part(name);
       if (el && text !== undefined) morph(el, text);
     };
-    put("say", tie(v.say));
-    put("work", v.work);
-    put("tape", tapeHtml(v.tape));
-    put("sheet", v.sheet);
+    put("say", tie(v.say ?? ""));
+    put("work", v.work ?? "");
+    if (v.tape) put("tape", tapeHtml(v.tape));
+    put("sheet", v.sheet ?? "");
     put("key", v.key ?? "");
-    put("side", sideHtml(demo, state, v));
+    if (part("side")) put("side", sideHtml(demo, state, v));
+    for (const [name, text] of Object.entries(v.parts ?? {})) put(name, text);
+    if (state.part) for (const act of stage.querySelectorAll(".act")) act.toggleAttribute("data-on", act.id === state.part);
     put("opts", state.step || state.ask ? "" : (v.opts ?? ""));
     if (v.table) put("table", v.table);
     stage.classList.toggle("is-held", holding);
@@ -82,6 +86,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     state = step ? { ...first, ...step.set, step: n, ask: 0 } : { ...first, step: 0, ask: 0 };
     address(step ? n : 0);
     draw();
+    // On a page with several parts, a step brings its own part into view.
+    if (step && demo.parts && !presenting()) stage.querySelector(`#${state.part}`)?.scrollIntoView();
   }
 
   /** A question the panel is likely to ask, with the demo set to show the answer. */
@@ -220,7 +226,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     sheet.addEventListener("pointerleave", () => (tip.hidden = true));
   }
 
-  const n = guided ? +(/^#step-([1-9])$/.exec(location.hash)?.[1] ?? 0) : 0;
+  const n = guided ? +(/^#step-(\d+)$/.exec(location.hash)?.[1] ?? 0) : 0;
   if (n && demo.steps[n - 1]) toStep(n);
   else draw();
   // A second pass once the web font is in, because flags and labels are measured.
@@ -243,7 +249,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   }).observe(stage);
 
   if (guided) keys(stage, demo, { get: () => state, toStep, change, ask, reset: () => toStep(presenting() ? 1 : 0) });
-  return { get: () => state, toStep, redraw: draw };
+  return { get: () => state, toStep, change, redraw: draw };
 }
 
 interface Reach<S> {

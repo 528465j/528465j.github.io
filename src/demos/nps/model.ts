@@ -1,56 +1,47 @@
-// Made-up survey counts for a team of eight, and the rules of the NPS demo.
+// The rules behind the report, in one place. The charts, the model, the code and the questions all read from here.
+import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf, type Survey } from "./data.ts";
 
-export const MONTHS = ["January", "February", "March", "April", "May", "June"] as const;
-export const NOW = 5;
-export const MINIMUM = 10;
-/** Star rating and the score it takes. The cut-offs are made up. */
-export const STARS: [number, number][] = [[3, 40], [4, 55], [5, 70]];
-export const TEAM = ["A", "B", "C", "D", "E", "F", "G", "H"];
-
-/** Advocates, passives and detractors for each consultant, January to June. January is quiet, and F joined in June. */
-type Counts = [number, number, number];
-const NONE: Counts = [0, 0, 0];
-const COUNTS: Counts[][] = [
-  [[4, 1, 1], [15, 3, 2], [18, 4, 2], [14, 3, 2], [17, 4, 2], [17, 3, 2]],
-  [[6, 2, 1], [16, 6, 3], [18, 5, 3], [18, 7, 3], [20, 7, 3], [18, 6, 3]],
-  [[4, 3, 1], [12, 8, 4], [14, 8, 5], [11, 7, 4], [12, 9, 4], [14, 8, 4]],
-  [[2, 2, 1], [8, 6, 3], [9, 6, 4], [9, 4, 3], [10, 6, 4], [9, 5, 4]],
-  [[5, 1, 1], [12, 6, 5], [18, 3, 1], [14, 5, 5], [16, 4, 1], [17, 5, 3]],
-  [NONE, NONE, NONE, NONE, NONE, [4, 0, 0]],
-  [[4, 0, 0], [13, 1, 1], [14, 2, 1], [15, 2, 1], [12, 1, 1], [14, 1, 1]],
-  [[6, 3, 2], [11, 6, 5], [12, 7, 6], [11, 6, 6], [12, 7, 7], [10, 8, 6]],
-];
-
-/** One row per answer: consultant, month, score from 0 to 10. */
-export type Row = [number, number, number];
-const SCORES = [[10, 9, 10], [8, 7], [5, 3, 6, 0, 4]];
-export const ROWS: Row[] = COUNTS.flatMap((months, who) =>
-  months.flatMap((counts, month) => counts.flatMap((n, kind) => Array.from({ length: n }, (_, i): Row => [who, month, SCORES[kind][i % SCORES[kind].length]]))),
-);
-
+/** Surveys, advocates, passives and detractors. */
 export interface Tally {
-  /** Surveys, advocates, passives, detractors. */
   n: number;
   a: number;
   p: number;
   d: number;
 }
+export type Kind = "Advocate" | "Passive" | "Detractor";
+export const kindOf = (score: number): Kind => (score >= 9 ? "Advocate" : score >= 7 ? "Passive" : "Detractor");
 
-/** Counts the answers for one consultant, or for the whole store. */
-export function tally(month: number, who?: number): Tally {
-  const t = { n: 0, a: 0, p: 0, d: 0 };
-  for (const [w, m, score] of ROWS) {
-    if (m !== month || (who !== undefined && w !== who)) continue;
-    t.n++;
-    if (score >= 9) t.a++;
-    else if (score >= 7) t.p++;
-    else t.d++;
-  }
+const put = (t: Tally, score: number): void => {
+  t.n++;
+  if (score >= 9) t.a++;
+  else if (score >= 7) t.p++;
+  else t.d++;
+};
+const empty = (): Tally => ({ n: 0, a: 0, p: 0, d: 0 });
+/** Counted once for each person and month, because every chart needs them. */
+const BY: Tally[][] = TEAM.map(() => MONTHS.map(empty));
+for (const s of SURVEYS) put(BY[s.who][s.month], s.score);
+
+/** The counts for one person, or for the whole store, over some months. `sent` is a survey added on the page. */
+export function tally(months: readonly number[], who?: number, sent?: Survey): Tally {
+  const t = empty();
+  for (const w of who === undefined ? TEAM.keys() : [who])
+    for (const m of months) {
+      const x = BY[w][m];
+      t.n += x.n;
+      t.a += x.a;
+      t.p += x.p;
+      t.d += x.d;
+    }
+  if (sent && months.includes(sent.month) && (who === undefined || who === sent.who)) put(t, sent.score);
   return t;
 }
 
-/** Advocates less detractors, as a share of all surveys. Null with no surveys. */
-export const nps = (t: Tally): number | null => (t.n ? (100 * (t.a - t.d)) / t.n : null);
+/** Advocates less detractors, as a share of all surveys. Null when nobody answered. */
+export const score = (t: Tally): number | null => (t.n ? (100 * (t.a - t.d)) / t.n : null);
+
+/** The highest star rating a score reaches. 0 means under three stars. */
+export const stars = (s: number): number => STARS.reduce((best, [n, cut]) => (s >= cut ? n : best), 0);
 
 /**
  * How many advocates in a row bring the score up to the target. Each one adds 1 to the top and 1 to the
@@ -63,12 +54,61 @@ export function needed(t: Tally, target: number): number | null {
   return target >= 100 ? null : Math.ceil(gap / (100 - target));
 }
 
-/** How far the monthly scores move around their own average: the standard deviation, in points. */
-export function swing(scores: number[]): number | null {
-  if (scores.length < 3) return null;
-  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-  return Math.sqrt(scores.reduce((a, b) => a + (b - mean) ** 2, 0) / scores.length);
+/** Each month's score, leaving out the months with no surveys. */
+export const path = (months: readonly number[], who?: number, sent?: Survey): [number, number][] =>
+  months.flatMap((m): [number, number][] => {
+    const s = score(tally([m], who, sent));
+    return s === null ? [] : [[m, s]];
+  });
+
+/** The last month's score less the first month's. A month with no surveys counts as 0, as it does in the real report. */
+export function change(months: readonly number[], who?: number, sent?: Survey): number {
+  const at = (m: number): number => score(tally([m], who, sent)) ?? 0;
+  return at(months.at(-1)!) - at(months[0]);
 }
 
-/** The highest star rating a score reaches. 0 means under three stars. */
-export const stars = (score: number): number => STARS.reduce((best, [n, cut]) => (score >= cut ? n : best), 0);
+/** A swing needs three months to mean anything. */
+export const LEAST = 3;
+export const mean = (list: number[]): number | null => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
+/** How far the monthly scores sit from their own average: the standard deviation, in points. */
+export function swing(scores: number[]): number | null {
+  if (scores.length < LEAST) return null;
+  const middle = mean(scores)!;
+  return Math.sqrt(scores.reduce((a, b) => a + (b - middle) ** 2, 0) / scores.length);
+}
+
+/** The months a pair of slicers leaves in. Quarter 0 is both, and a month outside the quarter means all of it. */
+export function monthsOf(quarter: number, month: number): number[] {
+  const all = [...MONTHS.keys()].filter((m) => !quarter || quarterOf(m) === quarter);
+  return all.includes(month) ? [month] : all;
+}
+export const spanName = (months: readonly number[]): string => (months.length === 1 ? MONTHS[months[0]] : `${MONTHS[months[0]]} to ${MONTHS[months.at(-1)!]}`);
+export const periodName = (months: readonly number[]): string => `${spanName(months)} ${YEAR}`;
+
+/** Everything the report shows about one person. */
+export interface Reading extends Tally {
+  who: number;
+  name: string;
+  score: number | null;
+  stars: number;
+  /** Advocates required to reach 3, 4 and 5 stars. Null with no surveys. */
+  need: (number | null)[];
+}
+export const read = (months: readonly number[], who: number, sent?: Survey): Reading => {
+  const t = tally(months, who, sent);
+  const s = score(t);
+  return { ...t, who, name: TEAM[who], score: s, stars: s === null ? 0 : stars(s), need: STARS.map(([, cut]) => (t.n ? needed(t, cut) : null)) };
+};
+export interface Course {
+  who: number;
+  name: string;
+  path: [number, number][];
+  by: number;
+  average: number | null;
+  swing: number | null;
+}
+export const course = (months: readonly number[], who: number, sent?: Survey): Course => {
+  const line = path(months, who, sent);
+  const scores = line.map(([, s]) => s);
+  return { who, name: TEAM[who], path: line, by: change(months, who, sent), average: mean(scores), swing: swing(scores) };
+};

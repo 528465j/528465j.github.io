@@ -1,0 +1,65 @@
+---
+// A demo in several parts that share one selection. The build draws every part, so the page reads without any script.
+import "../styles/demo.css";
+import "../styles/case.css";
+import type { DemoId } from "../demos/registry.ts";
+import { all } from "../demos/all.ts";
+import { tapeHtml } from "../demos/lib/tape.ts";
+
+interface Props {
+  id: DemoId;
+  name: string;
+  /** What the demo needs from the build, such as the addresses of its pictures. */
+  start?: Record<string, unknown>;
+}
+const { id, name, start = {} } = Astro.props;
+const { demo } = all[id];
+const view = demo.view({ ...demo.initial, ...start }, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
+const drawn = view.parts ?? {};
+---
+
+<section class="stage case" data-demo={id} data-start={JSON.stringify(start)} data-steps={demo.steps.length} aria-label="Working demo">
+  <div class="bar in">
+    <span class="bar__name">{name}</span>
+    <div class="bar__asks">
+      <span>Likely questions</span>
+      {demo.questions.map((q, i) => (
+        <button type="button" class="btn" data-ask={i + 1} aria-label={q.q} title={q.q}>
+          {i + 1}
+        </button>
+      ))}
+    </div>
+    <div class="btns">
+      <a class="btn" data-onward hidden />
+      <button type="button" class="btn" data-leave>Leave</button>
+    </div>
+  </div>
+  <nav class="parts" aria-label="Parts of this project">
+    {demo.parts!.map((p) => (
+      <a href={`#${p.id}`} data-go={p.id}>
+        {p.name}
+      </a>
+    ))}
+  </nav>
+  {
+    demo.parts!.map((p) => (
+      <section class="act" id={p.id} aria-labelledby={`${p.id}-title`}>
+        <header class="act__head in">
+          <h2 id={`${p.id}-title`}>{p.title}</h2>
+          <p>{p.lede}</p>
+        </header>
+        {drawn[`${p.id}-tape`] !== undefined && view.tape && <div data-r="tape" set:html={tapeHtml(view.tape)} />}
+        <div class="act__board in">
+          <div class="act__main" data-r={p.id} set:html={drawn[p.id] ?? ""} />
+          <div class="act__side" data-r={`${p.id}-side`} set:html={drawn[`${p.id}-side`] ?? ""} />
+        </div>
+        {drawn[`${p.id}-under`] !== undefined && <div class="act__under in" data-r={`${p.id}-under`} set:html={drawn[`${p.id}-under`]} />}
+      </section>
+    ))
+  }
+  <div class="tip" data-r="tip" hidden></div>
+</section>
+
+<script>
+  import "../demos/start.ts";
+</script>

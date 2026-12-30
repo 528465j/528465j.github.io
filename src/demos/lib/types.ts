@@ -2,12 +2,14 @@ import type { Tape } from "./tape.ts";
 
 /** Every demo's state carries these. The rest is up to the demo. */
 export interface BaseState {
-  /** 0 is free exploration. 1 to 5 are the guided steps. */
+  /** 0 is free exploration. The guided steps count from 1. */
   step: number;
   /** The number in the sentence whose working is open. */
   chip: string;
   /** The panel question on show. 0 is none. */
   ask: number;
+  /** The part on show while presenting, on a page that has several. */
+  part?: string;
 }
 
 export interface Size {
@@ -23,17 +25,28 @@ export interface Size {
 
 /** Everything one state looks like. Plain strings, so the build can draw the page before any script runs. */
 export interface View {
-  say: string;
-  work: string;
-  tape: Tape;
-  sheet: string;
+  say?: string;
+  work?: string;
+  tape?: Tape;
+  sheet?: string;
   key?: string;
   /** Heading and paragraphs beside the sheet when no guided step is open. */
-  title: string;
-  text: string[];
+  title?: string;
+  text?: string[];
   opts?: string;
   /** The chart as a table, for anyone who would rather read it. */
   table?: string;
+  /** On a page with several parts, the contents of each named place. */
+  parts?: Record<string, string>;
+}
+
+/** One part of a longer demo. Its place in the page is its id. */
+export interface Part {
+  id: string;
+  /** The word in the bar that moves between parts. */
+  name: string;
+  title: string;
+  lede: string;
 }
 
 export interface Step<S> {
@@ -66,6 +79,8 @@ export interface Demo<S extends BaseState = any> {
   data: string;
   /** Names the table version of the chart. */
   tableName?: string;
+  /** A demo that takes more than one sheet. Its state then has a “part”, the one on show while presenting. */
+  parts?: Part[];
   /** The chart's height on paper, where the usual one leaves the words too little room. */
   paper?: number;
   view: (state: S, size: Size) => View;

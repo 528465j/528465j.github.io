@@ -26,9 +26,9 @@ screens:
   title: "The real report, masked"
   note: "Screenshots are masked due to NDA."
   images:
-    - { src: "../../images/nps/nps-2.png", alt: "Advocates required to reach 3, 4 and 5 stars, one block for each consultant, with every name and figure masked" }
-    - { src: "../../images/nps/nps-1.png", alt: "NPS trend for each consultant, the store’s average trend, and a volatility table, with every name and figure masked" }
     - { src: "../../images/nps/nps-3.png", alt: "Survey overview: scores by consultant, share of survey volume, and counts of advocates, passives and detractors, all masked" }
+    - { src: "../../images/nps/nps-1.png", alt: "NPS trend for each consultant, the store’s average trend, and a volatility table, with every name and figure masked" }
+    - { src: "../../images/nps/nps-2.png", alt: "Advocates required to reach 3, 4 and 5 stars, one block for each consultant, with every name and figure masked" }
 ---
 
 I ran requirements elicitation with store leaders and area managers, then carried it through to an automated Microsoft Fabric pipeline with a Power BI semantic model and DAX KPI logic.

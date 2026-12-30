@@ -1,7 +1,8 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Case from "../../components/Case.astro";
 import Demo from "../../components/Demo.astro";
 import Asks from "../../components/Asks.astro";
 import Checks from "../../components/Checks.astro";
@@ -38,6 +39,8 @@ const rule = kinds.flatMap(({ key, file, lang, label }) => {
   const code = d.demo && files[`../../demos/${d.demo}/${file}`];
   return code ? [{ key, lang, label, code, note: d.code?.[key] }] : [];
 });
+/** A demo in several parts compares its working copy with the real, masked pages. */
+const real = demo?.parts && d.screens ? await Promise.all(d.screens.images.map(async (i) => ({ src: (await getImage({ src: i.src, width: 1920, quality: 80 })).src, alt: i.alt }))) : [];
 const results = d.outcomes.length > 0;
 /** On paper the results go under the shorter column. Counting letters is close enough to tell which that is. */
 const lines = (text: string): number => text.split("\n").reduce((n, t) => n + Math.ceil(t.length / 62), 0);
@@ -67,7 +70,9 @@ const short = d.title.length < 14;
   </section>
 
   {
-    demo ? (
+    demo?.parts ? (
+      <Case id={d.demo!} name={d.title} start={{ real }} />
+    ) : demo ? (
       <Demo id={d.demo!} name={d.title} />
     ) : (
       <section class="facts" aria-label="Results">
