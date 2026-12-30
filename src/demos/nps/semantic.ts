@@ -74,7 +74,7 @@ function card(t: Table, s: State, on: ReturnType<typeof reads>, join = ""): stri
     })
     .join("");
   return (
-    `<div class="look look--${id}" data-k="d-${id}"><section class="tbl${lit ? " on" : ""}" data-k="t-${id}"><h4>${t.name}</h4><ul>${columns}</ul>${rowsLeft(lit, rows, all, unit, t.row)}</section>${join}</div>`
+    `<div class="look look--${id}" data-k="d-${id}"><section class="tbl${lit ? " on" : ""}" data-k="t-${id}"><h3>${t.name}</h3><ul>${columns}</ul>${rowsLeft(lit, rows, all, unit, t.row)}</section>${join}</div>`
   );
 }
 const dot = (seen?: boolean): string => `<i class="${seen ? "seen" : "made"}"></i>`;
@@ -104,7 +104,7 @@ function facts(s: State, on: ReturnType<typeof reads>): string {
     })
     .join("");
   return (
-    `<section class="tbl tbl--surveys${lit ? " on" : ""}" data-k="t-surveys"><h4>Surveys</h4><table><thead><tr>${head}</tr></thead><tbody>${body || '<tr data-k="none"><td colspan="5">No surveys left</td></tr>'}</tbody></table>` +
+    `<section class="tbl tbl--surveys${lit ? " on" : ""}" data-k="t-surveys"><h3>Surveys</h3><table><thead><tr>${head}</tr></thead><tbody>${body || '<tr data-k="none"><td colspan="5">No surveys left</td></tr>'}</tbody></table>` +
     `${rowsLeft(lit, rows, all, unit, t.row)}</section>`
   );
 }
@@ -121,7 +121,7 @@ export function model(s: State): string {
   return (
     `<div class="tracer" data-k="tracer"><span>Trace a chart</span>${tags(s.measure ? 0 : s.chart, "Trace a chart")}${filters(s)}</div>` +
     `<div class="model" data-k="model"><div class="star" data-k="star">${table("Calendar", joint(live))}${table("Consultants", joint(live))}${table("Star targets")}${table("Refresh")}${facts(s, on)}</div>` +
-    `<section class="tbl fxs on" data-k="fxs"><h4>Measures</h4><div>${list}</div></section></div>` +
+    `<section class="tbl fxs on" data-k="fxs"><h3>Measures</h3><div>${list}</div></section></div>` +
     `<p class="key" data-k="key"><span>${dot(true)}Named on the real report</span><span>${dot()}Worked out from what the report does</span></p>`
   );
 }

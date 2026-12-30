@@ -76,7 +76,7 @@ export function forms(s: State): string {
 
 function grid(name: string, note: string, columns: string[], rows: { cells: (string | number)[]; mine?: boolean; lit?: boolean }[], more: string): string {
   return (
-    `<section class="tbl on file"><h4>${name}</h4><table><thead><tr>${columns.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>` +
+    `<section class="tbl on file"><h3>${name}</h3><table><thead><tr>${columns.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>` +
     rows.map((r, i) => `<tr data-k="${i}"${r.mine ? ' class="mine"' : r.lit ? ' class="lit"' : ""}>${r.cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") +
     `</tbody></table><p>${more}</p></section>` + (note ? `<p class="note">${note}</p>` : "")
   );
@@ -164,13 +164,13 @@ function still(s: State): string {
 }
 function sharePoint(s: State): string {
   return (
-    `<div class="sp" data-k="sp"><div class="sp__top"><i></i><span>SharePoint</span></div><div class="sp__site"><b>S</b><div><h4>Store performance</h4><p>Home <span>Documents</span> <span>NPS report</span></p></div></div>` +
+    `<div class="sp" data-k="sp"><div class="sp__top"><i></i><span>SharePoint</span></div><div class="sp__site"><b>S</b><div><h3>Store performance</h3><p>Home <span>Documents</span> <span>NPS report</span></p></div></div>` +
     `<div class="sp__page"><p class="sp__name">NPS report</p>${still(s)}</div></div>`
   );
 }
 function people(s: State): string {
   const set: State = { ...s, who: s.to, q: 2, m: JUNE, tq: 0, tm: -1 };
-  return `<div class="says3">${PAGES.map((p, i) => `<section class="tbl on" data-k="${i}"><h4>${p.asks}</h4><p>${personWords({ ...set, page: i })}</p></section>`).join("")}</div>`;
+  return `<div class="says3">${PAGES.map((p, i) => `<section class="tbl on" data-k="${i}"><h3>${p.asks}</h3><p>${personWords({ ...set, page: i })}</p></section>`).join("")}</div>`;
 }
 const BOARDS = [threeInputs, sqlWindow, daxWindow, still, sharePoint, people];
 

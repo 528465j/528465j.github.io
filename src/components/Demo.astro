@@ -28,7 +28,7 @@ const view = demo.view(state, { w: 820, h: 430, text: 14.5, track: 1396, present
         <div class="bar__asks">
           <span>Likely questions</span>
           {demo.questions.map((q, i) => (
-            <button type="button" class="btn" data-ask={i + 1} aria-label={q.q} title={q.q}>
+            <button type="button" class="btn" data-ask={i + 1} aria-label={`${i + 1}. ${q.q}`} title={q.q}>
               {i + 1}
             </button>
           ))}
