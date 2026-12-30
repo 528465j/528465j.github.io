@@ -70,3 +70,17 @@ export function daxHtml(text: string): string {
   });
   return guides(measures.join("\n\n"));
 }
+
+/** A note above a measure, in lines no longer than the code. */
+export function daxNote(note = ""): string {
+  let out = "";
+  let line = "--";
+  for (const word of note.split(" ").filter(Boolean)) {
+    if (line.length + word.length > 48) {
+      out += `${line}\n`;
+      line = "--";
+    }
+    line += ` ${word}`;
+  }
+  return note ? `${out}${line}\n` : "";
+}

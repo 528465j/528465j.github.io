@@ -466,7 +466,7 @@ await pool(jobs, async ([kind, what, how]) => {
   if (kind === "plain")
     await open(what, { javaScriptEnabled: false }, async (page) => {
       const missing = await page.locator("h1:visible").count();
-      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .forms button, .map button)").allTextContents();
+      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .pickup, .forms button, .map button)").allTextContents();
       if (missing !== 1 || dead.length) plainOnly.push(`${what} shows ${dead.length} buttons that need a script: ${dead.slice(0, 4).join(", ")}`);
     });
 }).finally(() => browser.close());

@@ -1,7 +1,7 @@
 // The whole flow, seen by one survey. The visitor pulls it along the tape, from the inputs to the people who act on it.
 import { editor, play, sheet } from "../lib/editor.ts";
 import { count, esc, num, patch } from "../lib/html.ts";
-import { daxHtml, sqlHtml } from "../lib/microsoft.ts";
+import { daxHtml, daxNote, sqlHtml } from "../lib/microsoft.ts";
 import type { Tape } from "../lib/tape.ts";
 import { personWords, whole } from "./beside.ts";
 import { PAGES, chartOf, unsure } from "./charts.ts";
@@ -122,19 +122,6 @@ function sqlWindow(s: State): string {
   });
 }
 
-/** A note above a measure, in lines no longer than the code. */
-function comment(note = ""): string {
-  let out = "";
-  let line = "--";
-  for (const word of note.split(" ").filter(Boolean)) {
-    if (line.length + word.length > 48) {
-      out += `${line}\n`;
-      line = "--";
-    }
-    line += ` ${word}`;
-  }
-  return note ? `${out}${line}\n` : "";
-}
 /** The months a chart reads when the survey lands: June, or all six for a trend. */
 const span = (page: number): number[] => (page === 1 ? [...MONTHS.keys()] : [JUNE]);
 function daxWindow(s: State): string {
@@ -142,7 +129,7 @@ function daxWindow(s: State): string {
   const names = down([c.measure, ...c.also]);
   const months = span(c.page);
   const sent = held(s) ? undefined : sentSurvey(s);
-  const code = names.map((n) => comment(MEASURES[n].note) + typed(n)).join("\n\n");
+  const code = names.map((n) => daxNote(MEASURES[n].note) + typed(n)).join("\n\n");
   return editor({
     lang: "dax",
     name: `Chart ${c.n}, ${c.title}`,

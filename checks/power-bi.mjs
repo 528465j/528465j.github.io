@@ -8,7 +8,11 @@ import * as health from "../src/demos/health/model.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, TODAY as REFRESHED, YEAR, staffId } from "../src/demos/nps/data.ts";
 import { MEASURES } from "../src/demos/nps/measures.ts";
 import { valueOf } from "../src/demos/nps/values.ts";
-import * as pricing from "../src/demos/pricing/model.ts";
+import { OFFERS, PLANS, PRODUCTS as RANGE, describe } from "../src/demos/pricing/data.ts";
+import { MEASURES as PRICING_MEASURES, STATUS } from "../src/demos/pricing/measures.ts";
+import { CHOICES, filtered, finds } from "../src/demos/pricing/model.ts";
+import { ending } from "../src/demos/pricing/report.ts";
+import { PRICES, priceOf } from "../src/demos/pricing/values.ts";
 import * as sales from "../src/demos/sales/data.ts";
 import { MEASURES as SALES_MEASURES } from "../src/demos/sales/measures.ts";
 import { span } from "../src/demos/sales/model.ts";
@@ -49,10 +53,8 @@ const PAIRS = sales.STORES.flatMap((store, s) => sales.PRODUCTS.map((product, p)
 const PERIODS = [[2, 2], [sales.JUNE, sales.JUNE], [3, 5], [0, 5]];
 /** The days June’s sales can stop at. The first is the one the script starts with. */
 const LAST_DAYS = [24, 3, 30];
-const TODAY = 14;
-const STAYS = [1, 3, 6, 10, 12, 18, 24];
-const OVER = { name: "An offer that ended yesterday", feeOff: 500, percentOff: 0, dollarsOff: 0, monthsOn: 0, prepaid: 0, covers: 0, ends: TODAY - 1 };
-const OFFERS = [...pricing.OFFERS, OVER];
+/** The days of the quarter the Pricing page can open on: the day it opens at, one that a lot of offers end on, and the day after it. */
+const OPENED = [55, 62, 63];
 const QUESTIONS = [["How many need help", "Most"], ["What share need help", "Most"], ["Who care reaches", "Least"], ["Who missed out", "Most"]];
 const PLACES = health.PLACES.map((p) => p.name);
 
@@ -71,8 +73,8 @@ const typedTargets = typed(
   sales.MONTHS.flatMap((_, m) => PAIRS.map(({ product, s, p }) => [m + 1, sales.storeId(s), product, sales.TARGETS[s][p][m]])),
 );
 const typedOffers = typed(
-  { Offer: TEXT, "Fee off": NUMBER, "Percent off": NUMBER, "Dollars off": NUMBER, "Months on": WHOLE, Prepaid: WHOLE, Covers: WHOLE, "Days left": WHOLE },
-  OFFERS.map((o) => [o.name, o.feeOff, o.percentOff, o.dollarsOff, o.monthsOn, o.prepaid, o.covers, o.ends - TODAY]),
+  { Code: TEXT, Description: TEXT, "Plan/Class": TEXT, "Open to": TEXT, Type: TEXT, Amount: NUMBER, Months: WHOLE, "First day": WHOLE, "Last day": WHOLE },
+  OFFERS.map((o) => [o.code, describe(o), PLANS[o.plan].name, o.open, o.kind, o.amount, o.months, o.starts, o.ends]),
 );
 
 /**
@@ -181,22 +183,46 @@ RETURN
   {
     id: "pricing",
     name: "Pricing",
-    home: "Offer",
+    home: "Pricing measures",
     tables: {
-      Plan: typed({ Plan: TEXT, Monthly: WHOLE }, pricing.PLANS.map((p) => [p.name, p.monthly])),
-      Feature: typed({ Plan: TEXT, Feature: TEXT }, pricing.PLANS.flatMap((p) => p.has.map((w) => [p.name, pricing.WANTS[w]]))),
-      Stay: { columns: ["Months"], dax: `SELECTCOLUMNS ( GENERATESERIES ( 1, ${pricing.LONGEST} ), "Months", [Value] )` },
-      Offer: { columns: [...typedOffers.columns, "Ends"], dax: `ADDCOLUMNS (\n${indent(typedOffers.dax, "    ")},\n    "Ends", TODAY () + [Days left]\n)` },
+      Opened: { columns: ["On day"], dax: `-- The day of the quarter to open the page on: ${OPENED.slice(0, -1).join(", ")} or ${OPENED.at(-1)}\nROW ( "On day", ${OPENED[0]} )` },
+      Customers: typed({ "Consumer | Business | Both": TEXT, "Open to": TEXT }, CHOICES.flatMap((choice, who) => finds(who).map((open) => [choice, open]))),
+      Plans: typed({ Product: TEXT, "Plan/Class": TEXT, Price: WHOLE }, PLANS.map((p) => [RANGE[p.product], p.name, p.price])),
+      "Last load": { columns: ["Loaded at"], dax: 'ROW ( "Loaded at", [Today] + TIME ( 6, 5, 0 ) )' },
+      // The measures count from the real date, so the offers move along to sit around it.
+      Offers: {
+        columns: ["Code", "Description", "Plan/Class", "Open to", "Type", "Amount", "Months", "Starts", "Offer End Date"],
+        calculated: { Status: STATUS },
+        dax: `VAR FirstOfQuarter = [Today] - MAX ( Opened[On day] )
+VAR Typed =
+${indent(typedOffers.dax, "    ")}
+RETURN
+    SELECTCOLUMNS (
+        Typed,
+        "Code", [Code], "Description", [Description], "Plan/Class", [Plan/Class], "Open to", [Open to],
+        "Type", [Type], "Amount", [Amount], "Months", [Months],
+        "Starts", FirstOfQuarter + [First day], "Offer End Date", FirstOfQuarter + [Last day]
+    )`,
+      },
+      "Pricing measures": typed({ Row: WHOLE }, [[1]]),
     },
-    links: [["Feature.Plan", "Plan.Plan"]],
-    keys: { "To have": [TEXT, "Feature[Feature]"], "For months": [WHOLE, "Stay[Months]"], "With offer": [TEXT, "Offer[Offer]"] },
-    ask: { "Monthly price": [WHOLE, 0], "Saved over the stay": [NUMBER, 0, 1, 2], "Days remaining": [WHOLE, 2], "Best offer": [TEXT, 0, 1] },
-    answers: pricing.WANTS.flatMap((want, w) =>
-      STAYS.flatMap((stay) => {
-        const { plan, saves, best } = pricing.deal(w, stay, TODAY);
-        return OFFERS.map((o, i) => [want, stay, o.name, plan?.monthly ?? null, saves[i] ?? null, o === OVER ? null : o.ends - TODAY, OFFERS[best]?.name ?? ""]);
-      }),
+    own: Object.fromEntries(Object.entries(PRICING_MEASURES).map(([name, m]) => [name, m.dax])),
+    links: [["Offers.'Plan/Class'", "Plans.'Plan/Class'"], ["Offers.'Open to'", "Customers.'Open to'", "many"]],
+    keys: { "Opened on": [WHOLE], "For customer": [TEXT], "For product": [TEXT], "With status": [TEXT], "With code": [TEXT] },
+    filters: ['Customers[Consumer | Business | Both] = Key2 || Key2 = "All"', 'Plans[Product] = Key3 || Key3 = "All"', "Offers[Status] = Key4", "Offers[Code] = Key5"],
+    // Each row is one line of the page: the offer’s own figures, and the banner above all the offers those slicers leave in.
+    ask: { ...Object.fromEntries(PRICES.map((name) => [name, [NUMBER, 0, 1, 2, 3]])), "Days Remaining": [WHOLE, 0, 1, 2, 3], "Ending soon": [TEXT, 0, 1, 2] },
+    answers: OPENED.flatMap((day) =>
+      [-1, ...CHOICES.keys()].flatMap((who) =>
+        [-1, ...RANGE.keys()].flatMap((product) =>
+          ["Active", "Upcoming", "Ended"].flatMap((status) => {
+            const rows = filtered({ who, product, plan: -1, status }, day);
+            return rows.map((r) => [day, CHOICES[who] ?? "All", RANGE[product] ?? "All", status, r.code, ...PRICES.map((name) => priceOf(name, [r])), r.days, `Ending within 7 days: ${ending(rows)} of ${rows.length}`]);
+          }),
+        ),
+      ),
     ),
+    only: "[Opened on] = MAX ( Opened[On day] )",
   },
   {
     id: "health",
@@ -242,10 +268,11 @@ function compare({ name, keys, ask, filters = Object.values(keys).map(([, column
 
 const quote = (name) => (/^\w+$/.test(name) ? name : `'${name}'`);
 /** One table in Power BI's own language, where every level is a tab. */
-const table = (name, { columns, dax }, own = {}, hidden = false) =>
+const table = (name, { columns, calculated = {}, dax }, own = {}, hidden = false) =>
   [
     `\ttable ${quote(name)}`,
     ...Object.entries(own).map(([measure, text]) => `\t\tmeasure ${quote(measure)} =\n${indent(text, "\t\t\t\t")}`),
+    ...Object.entries(calculated).map(([column, text]) => `\t\tcolumn ${quote(column)} =\n${indent(text, "\t\t\t\t")}\n\t\t\tdataType: string\n\t\t\tsummarizeBy: none`),
     ...columns.map((c) => `\t\tcolumn ${quote(c)}${hidden ? "\n\t\t\tisHidden" : ""}\n\t\t\tsummarizeBy: none\n\t\t\tisNameInferred\n\t\t\tsourceColumn: [${c}]`),
     `\t\tpartition ${quote(name)} = calculated\n\t\t\tmode: import\n\t\t\tsource =\n${indent(dax, "\t\t\t\t\t")}`,
   ].join("\n\n");
@@ -260,7 +287,8 @@ function page(p) {
   return [
     ...Object.entries(p.tables).map(([name, t]) => table(name, t, name === p.home ? (p.own ?? measures(p.id)) : {})),
     table(`Expected ${p.name}`, expected, { [`${p.name} matches`]: compare(p) }),
-    ...p.links.map(([many, one]) => `\trelationship ${longId(many + one)}\n\t\tfromColumn: ${many}\n\t\ttoColumn: ${one}`),
+    // The table a link goes to filters the one it comes from, whether each of its values is there once or many times.
+    ...p.links.map(([from, to, ends]) => `\trelationship ${longId(from + to)}${ends ? `\n\t\ttoCardinality: ${ends}\n\t\tcrossFilteringBehavior: oneDirection` : ""}\n\t\tfromColumn: ${from}\n\t\ttoColumn: ${to}`),
   ];
 }
 

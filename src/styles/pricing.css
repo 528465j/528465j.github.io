@@ -1,0 +1,440 @@
+/* The pricing page's own look, read off its masked screenshot. What every working copy shares is in case.css. */
+
+:where(.case) .rep--pricing {
+  aspect-ratio: 1920 / 709;
+  .rep__page { background: #c7b8e7; }
+  .rep__title { justify-content: center; padding: 0; background: #3b2660; box-shadow: 0 0 calc(12 * var(--u)) rgb(74 34 96 / 0.75); color: #ffffff; font: 700 max(var(--least), calc(29 * var(--u))) / 1.1 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; text-transform: uppercase; }
+  .rep__info { display: grid; place-content: center; border: max(1.5px, calc(4 * var(--u))) solid #d54651; border-radius: 50%; color: #b3202c; font: 700 max(var(--least), calc(30 * var(--u))) / 1 "Segoe UI", system-ui, sans-serif; cursor: help; }
+  .rep__stamp { color: #3d3845; font: 400 max(var(--least), calc(22 * var(--u))) / 1.15 Consolas, Menlo, "DejaVu Sans Mono", monospace; letter-spacing: -0.02em; white-space: nowrap; }
+  .rep__stamp b { display: block; width: max-content; margin-top: calc(3 * var(--u)); font-weight: 700; }
+  .rep__stamp.late b { padding: 0 0.3em; margin-left: -0.3em; background: #a4262c; color: #ffffff; }
+  .rep__note { display: grid; align-content: center; color: #3d3845; font: italic 400 max(var(--least), calc(21 * var(--u))) / 1.2 "Segoe UI", system-ui, sans-serif; text-align: center; }
+
+  .rep__slicer { justify-content: space-between; padding: 0; border: 0; border-radius: 0; background: none; color: #4d2f8a; font: italic 700 max(var(--least), calc(19 * var(--u))) / 1.2 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; white-space: nowrap; }
+  /* Its name is wider than its box, as in the picture */
+  .rep__slicer--who { font-size: max(calc(10px * var(--k)), calc(15.5 * var(--u))); }
+  .rep__slicer--who select { width: calc(244 * var(--u)); }
+  /* A dark line, a pale frame, then the page showing through: three edges, as in the picture */
+  .rep__slicer select { min-height: max(calc(24px * var(--k)), calc(66 * var(--u))); padding: 0 calc(46 * var(--u)) 0 calc(14 * var(--u)); border: 1px solid #3c3446; border-radius: calc(10 * var(--u)); background: #c7b8e7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14' fill='none' stroke='%2345404d' stroke-width='2'%3E%3Cpath d='M1 1l12 11.5L25 1'/%3E%3C/svg%3E") right calc(15 * var(--u)) center / calc(26 * var(--u)) auto no-repeat; box-shadow: inset 0 0 0 calc(8 * var(--u)) #d8cdee, calc(5 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)) rgb(54 38 84 / 0.38); color: #45404d; font: 400 max(var(--least), calc(26 * var(--u))) / 1 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; appearance: none; text-overflow: ellipsis; }
+  .rep__slicer :focus-visible { outline: 3px solid #0a4dff; outline-offset: 1px; }
+  .rep__banner { display: grid; place-content: center; background: #f39e00; box-shadow: 0 0 calc(10 * var(--u)) #d9421f; color: #251a00; font: 600 max(var(--least), calc(23 * var(--u))) / 1.1 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; white-space: nowrap; }
+
+  .lookup { overflow: auto; }
+  .lookup:focus-visible { outline: 3px solid #0a4dff; outline-offset: 0; }
+  .lookup table { width: calc(1852 * var(--u)); border-collapse: separate; border-spacing: 0; table-layout: fixed; background: #ffffff; color: #252423; font: 400 max(var(--least), calc(21.5 * var(--u))) / 1.12 "Segoe UI", "Segoe UI Web", system-ui, sans-serif; }
+  .lookup :is(th, td) { padding: 0 calc(6 * var(--u)); border: 0; font-size: inherit; text-align: center; vertical-align: middle; }
+  .lookup th { position: sticky; top: 0; z-index: 1; height: calc(93 * var(--u)); padding: 0; background: #744ec2; border-bottom: max(1px, calc(2 * var(--u))) solid #3a86e8; color: #ffffff; vertical-align: top; }
+  .lookup th + th { box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.16); }
+  .lookup .sorts { display: flex; justify-content: center; align-items: flex-start; height: 100%; min-height: max(calc(24px * var(--k)), calc(92 * var(--u))); padding: calc(8 * var(--u)) calc(4 * var(--u)) calc(12 * var(--u)); font-weight: 700; line-height: calc(31 / 22); text-align: center; white-space: normal; }
+  .lookup .sorts:focus-visible { outline: 3px solid #ffffff; outline-offset: -4px; }
+  /* The column on show: a blue foot under its heading, and a tint all the way down */
+  .lookup th.on { box-shadow: inset 0 calc(-7 * var(--u)) 0 #0a4dff, inset 1px 0 0 rgb(255 255 255 / 0.16); background: #5b37a6; }
+  .lookup [aria-sort] .sorts::before { left: calc(8 * var(--u)); bottom: calc(10 * var(--u)); border-width: 0 calc(9 * var(--u)) calc(9 * var(--u)); border-color: transparent transparent #ffffff; }
+  .lookup [aria-sort="descending"] .sorts::before { border-width: calc(9 * var(--u)) calc(9 * var(--u)) 0; border-color: #ffffff transparent transparent; }
+  .lookup td { height: max(24px, calc(48 * var(--u))); border-bottom: 1px solid #c6c6c6; font-variant-numeric: tabular-nums; }
+  .lookup td.on { background: #dce6ff; }
+  .lookup td:first-child { padding-left: calc(6 * var(--u)); text-align: left; white-space: nowrap; }
+  .lookup td.c-status { letter-spacing: -0.02em; }
+  .lookup tr[data-set]:hover td { background: #edebe9; }
+  .lookup .off td { color: #605e5c; }
+  .lookup .own td { background: #0a4dff; color: #ffffff; font-weight: 600; }
+  .lookup .picked td { box-shadow: inset 0 calc(3 * var(--u)) 0 #0a4dff, inset 0 calc(-3 * var(--u)) 0 #0a4dff; font-weight: 700; }
+  .dot { width: calc(32 * var(--u)); height: calc(32 * var(--u)); margin-right: calc(5 * var(--u)); fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: calc(-9 * var(--u)); }
+  .dot circle { fill: #63af77; stroke: #1f5b34; stroke-width: 1.8; }
+  .dot path { stroke: #ffffff; stroke-width: 2.8; }
+  .dot--active path { paint-order: stroke; }
+  .dot--upcoming circle { fill: #f2f2f2; stroke: #605e5c; }
+  .dot--upcoming path { stroke: #605e5c; stroke-width: 2.2; }
+  .dot--ended circle { fill: #8a8886; stroke: #605e5c; }
+  /* Rows are never too small to press. Beside the real page they keep its height, and rest. */
+  .lookup--true td { height: calc(48 * var(--u)); }
+  .pickup { width: 100%; min-height: 24px; margin-block: -4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+  .rep__none { height: calc(96 * var(--u)) !important; color: #484644; text-align: center !important; }
+
+  &.rep--still .rep__page { --k: 1; }
+  /* On a small page: narrower letters, so that nothing touches */
+  @media screen and (min-width: 901px) {
+    @container (max-width: 940px) {
+      .rep__title, .rep__stamp, .rep__note, .rep__banner, .rep__slicer, .rep__slicer select, .lookup table { font-family: Archivo, "Arial Narrow", Arial, sans-serif; font-stretch: 78%; letter-spacing: 0; }
+      .rep__slicer select, .rep__stamp, .rep__banner, .lookup table { font-size: calc(12px * var(--k)); }
+      .lookup .sorts { padding-inline: 0; line-height: 1.12; }
+    }
+  }
+  @media screen and (max-width: 900px) {
+    aspect-ratio: auto;
+    .rep__page > .rep__info { display: none; }
+    .rep__page > :is(.rep__title, .rep__sample, .rep__stamp) { order: -1; }
+    .rep__page > .rep__title { order: -2; padding: 10px; font-size: 22px; }
+    .rep__page > .rep__stamp { grid-column: auto; align-content: center; padding: 6px 0 6px 2px; font-size: 15px; }
+    .rep__page > .rep__slicer { padding: 0; font-size: 14.5px; }
+    .rep__page > .rep__slicer--who { font-family: Archivo, Arial, sans-serif; font-size: 13px; font-stretch: 85%; }
+    .rep__slicer select { width: 100%; min-height: 44px; padding: 0 32px 0 12px; border-radius: 6px; background-position: right 12px center; background-size: 16px auto; box-shadow: inset 0 0 0 4px #d8cdee, 2px 4px 6px rgb(54 38 84 / 0.38); font-size: 16px; }
+    .rep__page > .rep__banner { padding: 9px 6px; font-size: 15px; }
+    .rep__page > .rep__note { padding: 2px 0; font-size: 14.5px; }
+    /* Each row turns into a card: what the offer is, then its six numbers with their names over them */
+    .lookup { overflow: visible; }
+    .lookup table, .lookup tbody { display: block; width: auto; background: none; }
+    .lookup thead { display: none; }
+    .lookup tbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+    .lookup tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 12px 10px; background: #ffffff; font-size: 15px; line-height: 1.3; }
+    .lookup td, .lookup td:first-child { display: block; height: auto; padding: 0; border: 0; background: none; text-align: left; }
+    .lookup td.c-status { display: flex; align-items: center; gap: 6px; grid-column: 1 / 3; font-weight: 700; }
+    .lookup td.c-code { display: flex; justify-content: flex-end; align-items: center; font-weight: 700; }
+    .lookup td.c-plan { order: 1; grid-column: 1 / -1; padding-bottom: 8px; }
+    .lookup td.c-what { grid-column: 1 / -1; padding-top: 7px; border-top: 1px solid #d2d0ce; font-size: 16px; font-weight: 700; }
+    .lookup td:is(.n, .c-ends) { order: 2; padding: 6px 4px 5px 0; }
+    .lookup td:is(.n, .c-ends)::before { content: attr(data-name); display: block; color: #605e5c; font-size: 12.5px; line-height: 1.2; font-weight: 400; }
+    .lookup .own td:is(.n, .c-ends)::before { color: inherit; }
+    .lookup td.on:is(.n, .c-ends) { box-shadow: inset 0 -3px 0 #0a4dff; }
+    .lookup .own { background: #0a4dff; }
+    .lookup .own td.on:is(.n, .c-ends) { box-shadow: inset 0 -3px 0 #ffffff; }
+    .lookup .own td.c-what { border-color: rgb(255 255 255 / 0.4); }
+    .lookup .picked { box-shadow: 0 0 0 3px #0a4dff; }
+    .lookup .picked td { box-shadow: none; }
+    .pickup { width: auto; min-height: 44px; margin: 0; padding: 0 0 0 20px; white-space: nowrap; }
+    .dot { width: 20px; height: 20px; margin: 0; }
+    .lookup .rep__none { grid-column: 1 / -1; height: auto !important; padding: 18px 0 8px; }
+  }
+}
+
+/* ---------- The conversation: what the customer asks, and what the page lets the consultant say ---------- */
+:where(.case) {
+  .talk { display: flex; align-items: center; gap: 8px 14px; }
+  .talk > p { flex: none; font-weight: 780; }
+  .talk > div { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+  .talk__ask { min-height: 44px; padding: 6px 12px; border: 2px solid var(--blue); border-radius: 16px 16px 16px 3px; background: var(--ground); color: var(--ink); font-size: 16px; line-height: 1.2; font-weight: 650; }
+  .talk__ask:hover { background: var(--lit); }
+  .talk__ask[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+  .says { width: fit-content; padding: 11px 18px 12px; border-radius: 18px 18px 3px 18px; background: var(--ink); color: var(--ground); }
+  .says--ask { border-radius: 18px 18px 18px 3px; background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .reply { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-items: start; min-height: 88px; margin-top: 18px; }
+  .act .reply .says { font-size: 20px; line-height: 1.35; font-weight: 650; }
+  .act .reply .says--ask { margin-top: 3px; font-size: 17px; }
+  .act .reply__note { grid-column: 2; padding-left: 18px; font-size: 16px; line-height: 1.4; color: var(--quiet); }
+  .chat { display: grid; gap: 18px; padding: 22px 24px 26px; background: var(--sheet); font-size: 21px; }
+  .chat li { display: grid; gap: 10px; }
+  .act .chat .says { max-width: 32em; font-size: 1em; line-height: 1.36; font-weight: 600; }
+  .act .chat .says:not(.says--ask) { justify-self: end; }
+
+  .twin--wide .twin__real { overflow: hidden; }
+  /* The screenshot has white above and below the page, so only the page itself is shown */
+  .twin--wide .twin__real img { position: absolute; left: 0; top: calc(-100% * 185 / 709); width: 100%; height: calc(100% * 1080 / 709); max-width: none; }
+
+  /* One wide table, so the words go under it: what to try, the column on show, and what the date does */
+  html:not(.present) &[data-demo="pricing"] #dashboard .act__board { grid-template-columns: minmax(0, 1fr); }
+  @media screen and (min-width: 901px) {
+    html:not(.present) &[data-demo="pricing"] #dashboard .act__side:has(.lead) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; padding-top: 6px; }
+  }
+  .lead { display: grid; gap: 12px; }
+  .act__side:has(.lead) .behind__ask { align-items: baseline; }
+  .spans { position: absolute; inset: 0; }
+  .spans i { position: absolute; height: var(--thick); border-radius: 2px; background: var(--low); }
+  .spans .active { background: var(--ink); }
+  .spans .upcoming { background: none; box-shadow: inset 0 0 0 1.5px var(--low); }
+  .spans .picked { background: var(--mark); box-shadow: 0 0 0 2px var(--mark); }
+}
+
+/* ---------- The semantic model: one row for each offer, and what decides which rows are left ---------- */
+:where(.case) {
+  /* The tables that filter sit beside the words. The offers have ten columns, so they take the whole width under both. */
+  &[data-demo="pricing"] #model .act__board { --gap: 42px; --four: minmax(0, 14.3fr) minmax(0, 20.2fr) minmax(0, 8.8fr) minmax(0, 12.8fr); grid-template-columns: var(--four) clamp(340px, 29vw, 424px); grid-template-rows: auto 1fr; gap: 0 14px; }
+  &[data-demo="pricing"] #model :is(.act__main, .model, .star) { display: contents; }
+  &[data-demo="pricing"] #model .act__side { grid-area: 1 / 5 / span 2; margin: 0 0 24px 14px; }
+  .tracer--pricing { grid-column: 1 / 5; display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 10px 18px; }
+  .tracer--pricing > span { grid-column: 1 / -1; margin-bottom: -4px; }
+  .heads { grid-column: 1 / -1; display: grid; grid-template-columns: 0.8fr 0.7fr 1.05fr 1.15fr 1.35fr 1.35fr 0.95fr 0.95fr 1fr 1.15fr; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); gap: 2px; }
+  .heads button { min-height: 46px; padding: 3px 4px; border: 0; background: var(--sheet); font-size: 14px; line-height: 1.18; font-weight: 700; }
+  .heads button:hover { background: var(--lit); }
+  .heads button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+  .heads button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
+  .tracer--pricing .btn { justify-self: end; }
+
+  .star--offers .look { grid-area: auto; align-self: stretch; }
+  .star--offers .fxs { align-self: start; margin-bottom: 14px; }
+  .star--offers .join { --x: 50%; flex: 1 0 var(--gap); }
+  .star--offers .join--customers b:first-of-type { top: -3px; font-size: 24px; }
+  .tbl--offers, .model--pricing + .key { grid-column: 1 / -1; }
+  .tbl--rows table { width: 100%; margin-bottom: 6px; border-collapse: collapse; font-size: 0.97em; line-height: 1.38; font-variant-numeric: tabular-nums; }
+  .tbl--rows :is(th, td) { padding: 0.13em 0.15em 0.13em 0.55em; border: 0; font-size: inherit; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .tbl--rows th { padding-block: 0.27em; border-bottom: 1px solid var(--low); font-weight: 600; }
+  .tbl--rows th i { margin-right: 0.4em; }
+  .tbl--rows .keyed { margin-left: 0.4em; vertical-align: -0.05em; }
+  .tbl--customers th:first-child { white-space: normal; }
+  .tbl--rows em { font: italic 600 1em/1 Georgia, "Times New Roman", serif; }
+  .tbl--rows td.on { background: color-mix(in srgb, var(--lit) 50%, var(--sheet)); }
+  .tbl--rows:not(.tbl--offers) tr:not(.lit) td { color: var(--quiet); }
+  .tbl--rows.on:not(.tbl--offers, .tbl--last) tr:not(.lit) td { background: none; }
+  .tbl--rows .lit td { font-weight: 650; }
+  .tbl--rows .sent td { background: var(--blue); color: var(--on-blue); font-weight: 700; }
+  .tbl--rows .gone td { background: none; color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--mark); }
+  .tbl--offers .tbl__scroll { overflow-x: auto; }
+  .tbl--offers .tbl__scroll:focus-visible { outline-offset: -3px; }
+  .act .star--offers .look p { white-space: normal; }
+}
+
+/* ---------- The data flow: two lists, and one road ---------- */
+:where(.case) {
+  .map--two .map__box { padding-block: 0.7em; }
+  .map--two .map__from::after { top: 24%; bottom: 24%; }
+  .wins--two { grid-template-columns: minmax(max-content, 1.9fr) minmax(max-content, 1fr); }
+  .stop .chat { min-height: 300px; align-content: center; }
+}
+
+/* ---------- Why it is useful: the sums somebody would do at the counter, then every product at once ---------- */
+:where(.case) {
+  .quiz { width: 100%; border-collapse: collapse; background: var(--sheet); font-size: 17px; }
+  .quiz :is(th, td) { padding: 0.62em 14px 0.62em 0; border: 0; border-top: 1px solid var(--rule); font-size: inherit; line-height: 1.25; text-align: left; vertical-align: middle; }
+  .quiz :is(th, td):first-child { padding-left: 18px; }
+  .quiz thead th { padding-block: 0.45em; border: 0; background: var(--ink); color: var(--ground); font-weight: 780; }
+  .quiz tbody th { font-size: 1.12em; font-weight: 780; }
+  .quiz small { display: block; margin-top: 0.15em; font-size: 0.88rem; font-weight: 400; color: var(--quiet); }
+  .quiz td small { white-space: nowrap; }
+  .quiz td b { font-size: 1.3em; line-height: 1.1; font-weight: 830; }
+  .quiz .hush { font-size: 1.6em; }
+  .quiz .q-total { width: 21%; }
+  .quiz .bar { display: block; height: 10px; margin-top: 0.4em; background: linear-gradient(var(--ink) 0 0) 0 0 / var(--p) 100% no-repeat, var(--rule); }
+  .quiz .best .q-total b { color: var(--mark); }
+  .quiz .best .bar { background-image: linear-gradient(var(--mark) 0 0); }
+  .quiz .guess > * { background: var(--lit); }
+  .quiz .q-pick { width: 1%; white-space: nowrap; }
+  .yours { display: inline-block; padding: 3px 10px 4px; border: 2px solid var(--ink); border-radius: 3px; font-size: 0.94em; font-weight: 750; }
+  .yours--best { border-color: var(--blue); background: var(--blue); color: var(--on-blue); }
+  .for-quiz { display: contents; }
+  .for-board, .present-only { display: none; }
+  .more-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+  .cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 330px); gap: 30px; align-items: start; }
+  .cover__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin: 12px 0 14px; }
+  .cover__top p { flex: 1 1 380px; font-size: 1.06em; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .cover table { width: 100%; border-collapse: separate; border-spacing: 4px; margin: -4px; table-layout: fixed; font-size: 1em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .cover :is(th, td) { padding: 0; border: 0; font-size: inherit; text-align: left; vertical-align: middle; }
+  .cover thead th { padding: 0 0 2px; font-weight: 700; }
+  .cover th:first-child { width: 21%; }
+  .cover tbody th { font-weight: 750; }
+  .cover td a { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 0 10px; align-items: center; min-height: 44px; padding: 5px 14px; border-radius: 2px; background: var(--sheet); color: var(--ink); text-decoration: none; }
+  .cover td a:hover { background: var(--lit); }
+  .cover td b { font-size: 1.2em; font-weight: 830; }
+  .cover td small { font-size: 0.95em; }
+  .cover .nil { background: none; box-shadow: inset 0 0 0 2px var(--low); }
+  .cover .nil small { grid-column: 2 / -1; }
+  .pips { display: flex; gap: 4px; }
+  .pips i, .act .cover .key .pip { width: 14px; height: 14px; border-radius: 0; background: var(--mark); }
+  .act .cover .key { margin-top: 10px; padding: 0; }
+  .act .cover .key .pip { display: inline-block; margin-right: 8px; vertical-align: -2px; }
+
+  /* 100 for the target, and 16 past it, to scale */
+  .beat { position: relative; display: grid; grid-template-columns: 100fr 16fr; gap: 4px; height: 74px; margin: 18px 0 14px; padding-top: 34px; }
+  .beat i { grid-area: 1 / 2; background: var(--mark); }
+  .beat__goal { grid-area: 1 / 1; display: grid; align-content: center; padding-left: 10px; background: var(--ground); color: var(--ink); font-weight: 780; }
+  .beat b { position: absolute; right: 0; top: 0; font-size: 1.36em; line-height: 28px; font-weight: 830; }
+}
+
+/* ---------- Narrower screens, and presenting ---------- */
+:where(.case) {
+  @media screen and (min-width: 1181px) {
+    /* The table is wide, so the words give it some of their room. Around it go the questions, the flag and the reply. */
+    .present &[data-demo="pricing"] #dashboard .act__board { grid-template-columns: minmax(0, 1fr) clamp(264px, 22vw, 420px); }
+    .present &[data-demo="pricing"] .act__main { --around: 172px; }
+    .present &[data-demo="pricing"] .twin { width: min(100%, max(760px, (100cqh - var(--around)) * 1920 / 709)); }
+    .present & .rep--pricing.rep--still { width: min(100%, calc(100cqh * 1920 / 709)); }
+    .present & .sp .rep--pricing.rep--still { width: min(100%, calc((100cqh - 112px) * 1920 / 709)); }
+    .present & .talk > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .present & .talk > div { flex-wrap: nowrap; justify-content: space-between; gap: 5px; width: 100%; }
+    .present & .talk__ask { min-height: 38px; padding: 4px min(1.1cqw, 14px); font-size: clamp(13px, 1.72cqw, 21px); font-stretch: 78%; white-space: nowrap; }
+    .present & .reply { margin-top: clamp(10px, 2.4cqh, 24px); }
+    .present & .act .reply .says { font-size: clamp(17.5px, min(3.6cqh, 1.98cqw), 28px); }
+    .present & .act .reply .says--ask { font-size: clamp(16px, min(3cqh, 1.8cqw), 24px); }
+    .present & .act .reply__note { font-size: clamp(15px, min(2.6cqh, 2cqw), 22px); }
+
+    .present &[data-demo="pricing"] #model .act__board { --gap: clamp(26px, 5vh, 60px); grid-template-columns: var(--four) clamp(300px, 25.5vw, 440px); grid-template-rows: auto minmax(min-content, 1fr) auto auto; }
+    .present &[data-demo="pricing"] #model .act__side { margin-bottom: 0; }
+    /* With a measure's code in them the words need the whole height, so the offers stay beside them */
+    .present &[data-demo="pricing"] #model .act__board:not(:has(.go)) { grid-template-columns: var(--four) clamp(371px, 28vw, 480px); }
+    .present &[data-demo="pricing"] #model .act__board:not(:has(.go)) .act__side { grid-row: 1 / -1; }
+    .present & .act__board:not(:has(.go)) :is(.tbl--offers, .model--pricing + .key) { grid-column: 1 / 5; }
+    .present & .act__board:not(:has(.go)) .tbl--offers { font-stretch: 82%; }
+    /* The pressed question is right above the page already */
+    .present & .talk:has([aria-pressed="true"]) ~ .reply { grid-template-columns: minmax(0, 1fr); }
+    .present & .talk:has([aria-pressed="true"]) ~ .reply .says--ask { display: none; }
+    .present & .talk:has([aria-pressed="true"]) ~ .reply .reply__note { grid-column: 1; }
+    .present & .behind--date { display: none; }
+    .present & .act__side:has(.lead) p { font-size: clamp(17px, 2.2vh, 21px); }
+    .present & .behind__ask small { display: block; }
+    .present & .act__side:has(.lead) .behind__ask { display: block; }
+    .present & .present-only { display: inline-flex; }
+
+    .present & .model--pricing { font-size: clamp(12.75px, min((100vh - 318px) / 28.6, 0.985vw), 21px); }
+    .present & .wins--two { font-size: clamp(13px, min(3.4cqh, 1.62cqw), 21px); }
+    .present & .chat { font-size: clamp(18px, min(4.2cqh, 2.6cqw), 32px); }
+    .present & .quiz { font-size: clamp(14.5px, min(2.9cqh, 1.9cqw), 25px); }
+    .present & .quiz tbody > tr > * { padding-block: clamp(0.4em, 1.9cqh, 1.5em); }
+    .present & .cover { grid-template-columns: minmax(0, 1fr) minmax(270px, 25.5vw); font-size: clamp(14px, min(2.3vh, 1.3vw), 25px); }
+    .present & .cover__top { margin: 0.5em 0 0.6em; }
+    .present & .cover td a { min-height: clamp(30px, 5vh, 52px); padding-block: 2px; }
+    .present & .act:has([data-nine]) .for-quiz { display: none; }
+    .present & .act:has([data-nine]) .for-board { display: contents; }
+    .present & .act:has(.cover[data-nine]) .act__under { margin-top: clamp(12px, 2.6vh, 28px); }
+  }
+  @media screen and (min-width: 1181px) and (max-height: 760px) {
+    .present &.case[data-demo="pricing"] .tape { --pins: 36px !important; }
+    .present & .spans { transform: scaleY(0.6); transform-origin: bottom; }
+    .present &[data-demo="pricing"] .act__main { --around: 150px; }
+    .present & .talk__ask { min-height: 32px; padding-block: 2px; }
+    .present & .reply { gap: 4px 10px; min-height: 0; margin-top: 10px; }
+    .present & .act .reply .says { padding: 8px 14px; font-size: clamp(16px, 2.2cqw, 20px); line-height: 1.3; }
+    .present &[data-demo="pricing"] #model .act__board { --gap: 22px; }
+    .present & .tracer--pricing { gap: 6px 14px; margin-bottom: 8px; }
+    .present & .tracer--pricing > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .present & .heads button { min-height: 38px; }
+    .present & .tracer--pricing :is(select, .btn) { min-height: 36px; padding-block: 2px; font-size: 16px; }
+    .present & .model--pricing { font-size: clamp(12.5px, min((100vh - 232px) / 30.4, 0.985vw), 21px); }
+    .present & .star--offers .fxs { margin-bottom: 8px; }
+    .present & .send--pricing select { min-height: 36px; padding-block: 2px; }
+    .present &[data-demo="pricing"] .act__side .btn { min-height: 36px; padding: 3px 12px; }
+    .present & .act .model--pricing + .key { margin-top: 5px; font-size: 14px; }
+    .present &[data-demo="pricing"] .act__side .ms { padding: 6px 10px; font-size: 12px; }
+  }
+  @media screen and (min-width: 1181px) and (max-width: 1399px) {
+    .present & .heads button { font-size: 13.5px; font-stretch: 80%; }
+    .present & .tracer--pricing .btn { padding-inline: 10px; white-space: nowrap; }
+    /* “Business” and “Active” say what they are, so their labels are only read aloud */
+    .present & .act__board:not(:has(.go)) .tracer--pricing label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media screen and (min-width: 1181px) and (max-width: 1269px) {
+    .present & .act__board:not(:has(.go)) :is(.heads button, .tbl--offers) { font-stretch: 75%; }
+    .present & :is(.tracer--pricing, .send--pricing) label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .present & .tracer--pricing .btn { font-size: 15px; }
+    .present & .send--pricing { gap: 8px; }
+    .present & .send--pricing select { padding-inline: 2px; font-size: 15px; }
+  }
+  @media screen and (min-width: 1181px) and (max-height: 700px) {
+    .present &[data-demo="pricing"] .act__main { --around: 118px; }
+    /* Only the answer stays, so it keeps to one line */
+    .present & .act .reply { grid-template-columns: minmax(0, 1fr); }
+    .present & .reply :is(.reply__note, .says--ask) { display: none; }
+    .present & .act .reply .says { font-size: clamp(15.5px, 1.98cqw, 19px); }
+    .present & .lead { gap: 8px; }
+    .present & .lead p:not(.note) { display: none; }
+    .present & .act__side:has(.lead) .behind { gap: 6px; padding-top: 9px; }
+    .present &[data-demo="pricing"] :is(.act__side, .behind) > p { font-size: 16.5px; line-height: 1.32; }
+    .present &[data-demo="pricing"] .breaks .btn { padding-inline: 8px; font-size: 15px; }
+    .present & .stop .chat { min-height: 0; padding-block: 14px; gap: 10px; }
+    /* How many offers are left goes up beside the table's name */
+    .present &[data-demo="pricing"] #model .act__board { margin-top: 7px; }
+    .present & .tbl--offers { padding-bottom: 2px; }
+    .present & .tbl--offers table { margin-bottom: 0; }
+    .present & .act .tbl--offers > p { position: absolute; right: 0; top: 0; padding: 0.3em 0; color: inherit; font-size: 1.06em; }
+    .present & .act .tbl--offers.on > p { color: var(--ground); }
+    .present & .tbl--offers > p i { display: none; }
+    .present & .act .model--pricing + .key { margin-top: 3px; font-size: 13px; line-height: 1.3; }
+    .present & .cover__grid > h3 { display: none; }
+    .present & .cover .beat { height: 58px; margin: 8px 0; padding-top: 28px; }
+  }
+  @media screen and (min-width: 901px) and (max-width: 1399px) {
+    /* The heading above says who is asking, and the pressed question says what */
+    html:not(.present) & .talk > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    html:not(.present) & .talk:has([aria-pressed="true"]) ~ .reply { grid-template-columns: minmax(0, 1fr); }
+    html:not(.present) & .talk:has([aria-pressed="true"]) ~ .reply .says--ask { display: none; }
+    html:not(.present) & .talk:has([aria-pressed="true"]) ~ .reply .reply__note { grid-column: 1; }
+    html:not(.present) & .heads button { font-size: 13.5px; font-stretch: 84%; }
+  }
+  @media screen and (min-width: 1270px) and (max-width: 1399px) {
+    html:not(.present) & .model--pricing { font-size: 13px; }
+  }
+  @media screen and (max-width: 1269px) {
+    html:not(.present) &[data-demo="pricing"] #model .act__board { grid-template-columns: var(--four); grid-template-rows: auto; }
+    html:not(.present) &[data-demo="pricing"] #model .act__side { grid-area: auto / 1 / auto / -1; margin: 26px 0 0; }
+    html:not(.present) &[data-demo="pricing"] #model .act__side:has(.go) { margin: 0 0 26px; }
+    html:not(.present) & .model--pricing { font-size: clamp(12.75px, 1.42vw, 15px); }
+    html:not(.present) & .tbl--offers { font-size: clamp(12.25px, 1.22vw, 15px); }
+  }
+  @media screen and (max-width: 1180px) {
+    .cover { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media screen and (min-width: 701px) and (max-width: 1180px) {
+    .cover .real { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .cover .beat { grid-row: 2 / 4; }
+  }
+  @media screen and (max-width: 900px) {
+    /* The answer comes right after the question, and the page it was read from after that */
+    #dashboard .act__main:has(.talk) { display: flex; flex-direction: column; }
+    #dashboard .act__main:has(.talk) > * { order: 1; }
+    #dashboard .act__main:has(.talk) > :is(.talk, .reply) { order: 0; }
+    .js & .twin__swap { align-self: flex-start; }
+    .talk { display: grid; }
+    .reply { grid-template-columns: minmax(0, 1fr); min-height: 0; margin: 14px 0 18px; }
+    .reply .says:not(.says--ask) { justify-self: end; }
+    .talk:has([aria-pressed="true"]) ~ .reply .says--ask { display: none; }
+    .act .reply__note { grid-column: 1; padding-left: 0; }
+    .twin--wide .twin__real { position: relative; aspect-ratio: 1920 / 709; }
+    .act__side:has(.lead) { gap: 26px; }
+    .map--two .map__from { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .map--two .map__from::after { left: 25%; right: 25%; top: calc(100% + 9px); bottom: auto; }
+    .tracer--pricing { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tracer--pricing label { display: grid; gap: 4px; }
+    .tracer--pricing .btn { justify-self: start; align-self: end; }
+    .heads { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    html:not(.present) &[data-demo="pricing"] #model .act__board { grid-template-columns: minmax(0, 14.3fr) minmax(0, 20.2fr) minmax(0, 10fr); }
+    .star--offers .fxs { order: 1; grid-column: 1 / -1; margin: 14px 0 0; }
+    .star--offers .fxs > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .model--pricing + .key { order: 1; }
+    &[data-demo="pricing"] #model .act__side:not(:has(.go)) { order: 2; }
+    .tbl--offers :is(th, td):not(.on, :first-child, [colspan]) { display: none; }
+    .on-small { display: inline; }
+  }
+  @media screen and (min-width: 901px) {
+    .on-small { display: none; }
+  }
+  @media screen and (max-width: 700px) {
+    .heads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .heads button { font-size: 15px; }
+    html:not(.present) &[data-demo="pricing"] #model .act__board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr); gap: 0 8px; }
+    .star--offers .fxs { grid-column: auto; font-size: 13px; }
+    .star--offers .look { font-size: 12.25px; }
+    .star--offers .look :is(th, td) { padding-inline: 0.55em 0; }
+    .star--offers .look :is(th i, .keyed) { display: none; }
+    .star--offers .look--load { order: 1; margin: 14px 0 0; }
+    .star--offers .fxs > div { grid-template-columns: minmax(0, 1fr); }
+    .wins--two, .stop:has(> .wins) .wins--two { grid-template-columns: minmax(0, 1fr); }
+    .wins--two .win--sharepoint :is(th, td):is(:nth-child(2), :nth-child(3)) { white-space: normal; }
+    &[data-demo="pricing"] .ed__file { padding-inline: 8px; white-space: nowrap; }
+
+    /* One card for each offer, with what each number is written over it */
+    .quiz, .quiz tbody { display: block; font-size: 16px; }
+    .quiz thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .quiz tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); padding: 14px 16px 16px; }
+    .quiz tbody tr + tr { border-top: 1px solid var(--rule); }
+    .quiz tbody > tr > *, .quiz tbody > tr > :first-child { width: auto; padding: 0; border: 0; }
+    .quiz .q-total { width: auto; }
+    .quiz tbody th { grid-column: 1 / -1; }
+    .quiz tbody td { margin-top: 10px; }
+    .quiz td small { white-space: normal; }
+    .quiz tbody td[data-name]::before { content: attr(data-name); display: block; font-size: 14px; color: var(--quiet); }
+    .quiz .q-pick { grid-column: 1 / -1; }
+    .quiz .q-pick:empty { display: none; }
+    .quiz .guess { background: var(--lit); }
+    .cover table { font-size: 15.5px; }
+    .cover th:first-child { width: 28%; font-stretch: 86%; }
+    .cover td a { grid-template-columns: 1.2em minmax(0, 1fr); gap: 1px 6px; min-height: 52px; padding: 5px 9px; }
+    .cover td a:not(.nil) small { grid-column: 1 / -1; }
+    .pips { gap: 3px; }
+    .cover .pips i { width: 12px; height: 12px; }
+  }
+  @media screen and (max-width: 385px) {
+    .star--offers :is(.look--customers, .look--plans) { font-stretch: 80%; }
+    .rep--pricing .rep__page > .rep__slicer--who { font-size: 12.5px; font-stretch: 75%; }
+    .rep--pricing .lookup tr { font-size: 14px; }
+  }
+}
+
+/* On paper: the page, and under it one question with its answer */
+@media print {
+  html {
+    /* The answers are longer than what is beside them, so they get more of the width */
+    .stage[data-demo="pricing"] ~ .handout { grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr); }
+    :is(.talk, .reply__note) { display: none !important; }
+    .reply { display: flex; align-items: flex-start; gap: 3mm; min-height: 0; margin: 2mm 0 0; }
+    .act .reply .says { flex: 0 1 auto; margin: 0; padding: 1mm 2.6mm; border-radius: 2.4mm 2.4mm 0.6mm 2.4mm; font-size: 9pt; line-height: 1.35; }
+    .act .reply .says--ask { flex: none; border-radius: 2.4mm 2.4mm 2.4mm 0.6mm; }
+  }
+}

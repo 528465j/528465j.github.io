@@ -1,7 +1,7 @@
 // The whole flow, seen by one sale: a map from the sources to the people who act on it, and what each stop looks like inside.
 import { editor, play, sheet } from "../lib/editor.ts";
 import { count, esc, num, patch } from "../lib/html.ts";
-import { daxHtml, sqlHtml } from "../lib/microsoft.ts";
+import { daxHtml, daxNote, sqlHtml } from "../lib/microsoft.ts";
 import { pick, productWords, several, some, starsName } from "./beside.ts";
 import { PAGES, chartOf, unsure } from "./charts.ts";
 import { DAYS, JUNE, MONTHS, POINTS, PRODUCTS, SOLD, STORES, TARGETS, soft, storeId } from "./data.ts";
@@ -126,19 +126,6 @@ function sqlWindow(s: State): string {
   });
 }
 
-/** A note above a measure, in lines no longer than the code. */
-function comment(note = ""): string {
-  let out = "";
-  let line = "--";
-  for (const word of note.split(" ").filter(Boolean)) {
-    if (line.length + word.length > 48) {
-      out += `${line}\n`;
-      line = "--";
-    }
-    line += ` ${word}`;
-  }
-  return note ? `${out}${line}\n` : "";
-}
 function daxWindow(s: State): string {
   const c = chartOf(s.chart);
   const names = down([c.measure, ...c.also]);
@@ -150,7 +137,7 @@ function daxWindow(s: State): string {
     lang: "dax",
     name: `Chart ${c.n}, ${c.title}`,
     tools: `${tags(c.n, "Show the code behind a chart")}<b>${esc(c.title)}</b>`,
-    code: daxHtml(names.map((n) => comment(MEASURES[n].note) + typed(n)).join("\n\n")),
+    code: daxHtml(names.map((n) => daxNote(MEASURES[n].note) + typed(n)).join("\n\n")),
     heading: "Before and after",
     columns: ["Measure", "Before", "After"],
     rows: names.map((n) => {

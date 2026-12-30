@@ -1,215 +1,121 @@
-import { chip, count, esc, mark, patch } from "../lib/html.ts";
-import type { Tape, Tick } from "../lib/tape.ts";
-import type { BaseState, Demo, Size } from "../lib/types.ts";
-import { JOINING, LONGEST, OFFERS, PLANS, WANTS, date, deal, pieces, stretches, type Deal, type Offer, type Plan, type Want } from "./model.ts";
+import { esc, patch } from "../lib/html.ts";
+import { guide } from "../lib/side.ts";
+import type { BaseState, Demo } from "../lib/types.ts";
+import { dashboardSide } from "./beside.ts";
+import type { Look } from "./columns.ts";
+import { DAYS, PLANS, type Kind } from "./data.ts";
+import { dayTape } from "./day.ts";
+import { flow, flowSide, map } from "./flow.ts";
+import type { Field, Status } from "./model.ts";
+import type { Query } from "./query.ts";
+import { report } from "./report.ts";
+import { model, modelSide } from "./semantic.ts";
+import { FABRIC, type Fault } from "./sent.ts";
+import { questions, stepsFrom } from "./steps.ts";
+import { BUSINESS, MOBILE, askOn, asks, talk } from "./talk.ts";
+import { DAY, board, why, whySide } from "./why.ts";
 
-/** The bars in the table are drawn against this many dollars, whatever the plan. */
-const FULL = 200;
-/** Dates to look from: one before each offer ends, and one after them all. Counted from 1 October 2026. */
-const DATES = [14, 19, 32, 62, 93];
-const [CLASSES, CHILDCARE] = [2, 4] as const;
-const UP_FRONT = 3;
+export type PartId = "dashboard" | "model" | "flow" | "why";
 
 export interface State extends BaseState {
-  want: Want;
-  stay: number;
-  today: number;
-  /** The offer to look at more closely. -1 is the best one. */
-  offer: number;
+  part: PartId;
+  /** Today, counted from 1 July, and whether the days are playing. */
+  day: number;
+  play: boolean;
+  /** The four slicers. The first three count from 0, and −1 is every one. */
+  who: number;
+  product: number;
+  plan: number;
+  status: "" | Status;
+  /** The column the page is sorted by, which way, and what is being explained. */
+  sort: Field;
+  down: boolean;
+  look: Look;
+  /** The offer picked, by its code. */
+  offer: string;
+  /** Which of the six questions was asked, or −1. */
+  talk: number;
+  /** How much of the working copy shows, from the left. The real page, masked, shows in the rest. */
+  cut: number;
+  /** Whether an offer open to both can be found under either choice. */
+  bridge: boolean;
+  /** How far along the map the visitor’s offer is, the plan it is for, how it is written, and what is wrong with it. */
+  stop: number;
+  to: number;
+  way: Kind;
+  fault: Fault;
+  /** The query on show at Fabric, and what running it said. */
+  tab: Query;
+  ran: string;
+  /** Whose question it is in “Try it without the page”: nothing picked, “?” while the sums are hidden, or the offer picked. */
+  customer: number;
+  guess: string;
+  took: number;
+  /** Present mode shows every product on a screen of its own. */
+  board: boolean;
+  /** The masked screenshot. The build fills it in. */
+  real: { src: string; alt: string }[];
+  /** Draw every stop, for a page without a script. */
+  whole: boolean;
 }
 
-const initial: State = { step: 0, chip: "saves", ask: 0, want: CLASSES, stay: 12, today: DATES[0], offer: -1 };
+const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", day: DAY, play: false, who: BUSINESS, product: MOBILE, plan: -1, status: "Active", sort: "before", down: false, look: "before", offer: "", talk: 0, cut: 100, bridge: true, stop: FABRIC, to: PLANS.findIndex((p) => p.name === "Mobile Large"), way: "Percent off", fault: "", tab: "offers", ran: "", customer: 0, guess: "", took: 0, board: false, real: [], whole: false };
 
-const money = (x: number): string => "$" + x.toLocaleString("en-AU", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2 });
-const inside = (o: Offer): string => o.name[0].toLowerCase() + o.name.slice(1);
-const months = (n: number): string => count(n, "month");
-/** What a stay costs with no offer, joining fee included. */
-const fullPrice = (plan: Plan, stay: number): number => JOINING + stay * plan.monthly;
-
-function say(s: State, d: Deal): string {
-  const want = chip("want", WANTS[s.want], s.chip);
-  if (!d.plan) return `For ${want}, there is ${chip("plan", "no plan", s.chip)}.`;
-  const plan = `For ${want}, the cheapest plan is ${chip("plan", d.plan.name, s.chip)}`;
-  if (d.best < 0) return `${plan}, at ${chip("saves", money(d.plan.monthly), s.chip)} a month. ${mark("No offer")} is running.`;
-  return `${plan}. Over ${chip("stay", months(s.stay), s.chip)}, ${chip("offer", inside(OFFERS[d.best]), s.chip)} saves the most: ${chip("saves", money(d.saves[d.best]!), s.chip)}.`;
-}
-
-const wants = (s: State): string =>
-  `<label data-k="want">They want <select data-bind="want">${WANTS.map((w, i) => `<option value="${i}"${i === s.want ? " selected" : ""}>${w}</option>`).join("")}</select></label>`;
-
-/** How one offer's saving is worked out. */
-function sum(o: Offer, plan: Plan, stay: number): string {
-  if (o.feeOff) return `The ${money(JOINING)} joining fee, once.`;
-  if (o.prepaid) {
-    const covered = Math.min(stay, o.covers);
-    if (covered >= o.prepaid) return `${o.prepaid} × ${money(plan.monthly)} up front instead of ${covered} × ${money(plan.monthly)}: ${money((covered - o.prepaid) * plan.monthly)} less.`;
-    return `${o.prepaid} × ${money(plan.monthly)} up front, for only ${months(stay)}: ${money((o.prepaid - covered) * plan.monthly)} more than paying monthly.`;
-  }
-  const list = pieces(o, plan, stay);
-  return `${months(list.length)} × ${money(list[0])} = ${money(list.length * list[0])}.`;
-}
-
-function work(s: State, d: Deal): string {
-  const line = (words: string): string => `<span data-k="w">${words}</span>`;
-  if (s.chip === "want" || !d.plan) return wants(s);
-  const { plan } = d;
-  if (s.chip === "plan") {
-    const fit = PLANS.filter((p) => p.has.includes(s.want));
-    return line(fit.length === 1 ? `${plan.name} is the only plan with ${WANTS[s.want]}: ${money(plan.monthly)} a month.` : `${fit.length} plans have ${WANTS[s.want]}: ${fit.map((p) => `${p.name} at ${money(p.monthly)}`).join(", ")}.`);
-  }
-  if (d.best < 0) return line(`${months(s.stay)} costs ${money(fullPrice(plan, s.stay))}, including ${money(JOINING)} to join.`);
-  if (s.chip === "stay") return line(`At full price: ${money(JOINING)} to join + ${s.stay} × ${money(plan.monthly)} = ${money(fullPrice(plan, s.stay))}. Pull the marker to change the stay.`);
-  if (s.chip === "offer") return line(`Its last day is ${date(OFFERS[d.best].ends)}: ${left(OFFERS[d.best], s.today)}.`);
-  return line(sum(OFFERS[d.best], plan, s.stay));
-}
-
-const left = (o: Offer, today: number): string => (o.ends === today ? "last day today" : `${count(o.ends - today, "day")} left`);
-
-const TICKS: Tick[] = Array.from({ length: LONGEST + 1 }, (_, m) => {
-  if (m % 6 === 0) return { at: m / LONGEST, size: "l", label: m === 0 ? "" : m === LONGEST ? String(m) : `${m} months`, brief: m ? String(m) : "" };
-  return { at: m / LONGEST, size: m % 3 ? "s" : "m" };
-});
-
-/** Which offer is best for each length of stay, as a band above the tape. It changes halfway between two months. */
-function band(s: State, d: Deal, size: Size): string {
-  if (!d.plan) return "";
-  const list = stretches(s.want, s.today);
-  const told = list.map(([o, a, b]) => `${a === b ? months(a) : `${a} to ${b} months`}: ${o < 0 ? "no offer" : inside(OFFERS[o])}`).join(". ");
-  const parts = list.map(([o, a, b]) => {
-    const from = a === 1 ? 0 : (a - 0.5) / LONGEST;
-    const to = b === LONGEST ? 1 : (b + 0.5) / LONGEST;
-    const room = (to - from) * size.track - 22;
-    const names = o < 0 ? ["No offer"] : [OFFERS[o].name, OFFERS[o].brief];
-    const fits = names.find((n) => n.length * 8.4 < room) ?? "";
-    const on = s.stay >= a && s.stay <= b;
-    return `<span data-k="b${o}"${on ? ' class="on"' : ""} style="left:${(100 * from).toFixed(3)}%;width:${(100 * (to - from)).toFixed(3)}%">${esc(fits)}</span>`;
-  });
-  return `<div class="along" data-k="along" role="img" aria-label="The best offer by length of stay. ${esc(told)}.">${parts.join("")}</div>`;
-}
-
-const tape = (s: State, d: Deal, size: Size): Tape => ({
-  ticks: TICKS,
-  pins: band(s, d, size),
-  lift: 46,
-  handles: [{ key: "stay", at: s.stay / LONGEST, flag: `Stays ${months(s.stay)}`, name: "Months the customer stays", value: s.stay, min: 0, max: LONGEST }],
-});
-
-/** The bills the customer sees. */
-function pays(o: Offer, plan: Plan): string {
-  if (o.feeOff) return `$0 to join, then ${money(plan.monthly)}`;
-  if (o.prepaid) return `${money(o.prepaid * plan.monthly)} up front`;
-  const now = plan.monthly - (plan.monthly * o.percentOff) / 100 - o.dollarsOff;
-  return o.monthsOn === null ? `${money(now)} a month` : `${money(now)}, then ${money(plan.monthly)}`;
-}
-
-function sheet(s: State, d: Deal): string {
-  const { plan } = d;
-  const look = s.offer < 0 ? d.best : s.offer;
-  const rows = OFFERS.map((o, i) => {
-    const saves = d.saves[i];
-    const on = i === look;
-    const gone = o.ends < s.today;
-    const blocks = plan && saves !== null ? pieces(o, plan, s.stay) : [];
-    const bar = blocks.length ? `<span class="blocks" aria-hidden="true">${blocks.map((x) => `<i style="width:${((100 * x) / FULL).toFixed(2)}%"></i>`).join("")}</span>` : "";
-    const total = saves === null ? "" : saves < 0 ? `<span class="quiet">Costs ${money(-saves)} more</span>` : `<b>${money(saves)}</b>`;
-    return (
-      `<tr role="row" data-k="o${i}" class="${on ? "on" : ""}${i === d.best ? " best" : ""}${gone || !plan ? " gone" : ""}"><th role="rowheader" scope="row"><button type="button" class="crit" aria-pressed="${on}" data-set="${patch({ offer: i })}">${esc(o.name)}</button></th>` +
-      `<td role="cell" class="pays">${plan && !gone ? pays(o, plan) : ""}</td><td role="cell"><span class="saves">${total}${bar}</span></td>` +
-      `<td role="cell" class="ends-on">${gone ? "Ended " : ""}${date(o.ends)}${gone ? "" : ` <small>${left(o, s.today)}</small>`}</td></tr>`
-    );
-  }).join("");
+/** The customer’s questions, the page they are answered from, and what the consultant can say. */
+function dashboard(s: State): string {
+  const [real] = s.real;
+  const under = s.cut < 100;
+  const on = askOn(s);
+  const picture = (cls: string, key: string): string => `<img class="${cls}" data-k="${key}" src="${real.src}" alt="${esc(real.alt)}" width="1920" height="1080">`;
+  const { ask, say, note } = talk(s);
+  const six = asks(s);
   return (
-    `<table class="offers" role="table" data-k="offers"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Offer</th><th role="columnheader" scope="col">They pay</th><th role="columnheader" scope="col">Saved over ${months(s.stay)}</th><th role="columnheader" scope="col">Last day</th></tr></thead>` +
-    `<tbody role="rowgroup">${rows}</tbody></table>`
+    `<div class="talk needs-js" data-k="talk"><p>A customer asks</p><div role="group" aria-label="A customer asks">${six.map(({ q, set }, i) => `<button type="button" class="talk__ask" data-k="a${i}" aria-pressed="${i === on}" data-set="${patch({ ...set, talk: i })}">${q}</button>`).join("")}</div></div>` +
+    `<div class="twin twin--wide${under ? " twin--open" : ""}" data-k="twin" style="--cut:${s.cut / 100}"><div class="rep rep--pricing" data-k="rep"><h3 class="sr" data-k="h">The working copy</h3><div class="rep__page" data-k="page" role="group" aria-label="Promo lookup page">${report(s)}</div>${real && under ? `<div class="twin__real" data-k="real">${picture("", "pic")}</div>` : ""}</div>` +
+    (real
+      ? `<input class="twin__pull needs-js" type="range" data-k="pull" data-bind="cut" min="0" max="100" value="${s.cut}" aria-label="Uncover the real page, masked" aria-valuetext="${100 - s.cut}% uncovered">` +
+        `<div class="twin__line needs-js" data-k="line"><span>${under ? "Real page, masked" : "Pull to see the real page, masked"}</span></div>`
+      : "") +
+    `</div>` +
+    `<div class="reply" data-k="reply" aria-live="polite"><p class="says says--ask"><span class="sr">The customer: </span>${six[on]?.q ?? ask}</p><p class="says"><span class="sr">You can say: </span>${say}</p><p class="reply__note">${note}</p></div>` +
+    (real ? `<button type="button" class="btn btn--small twin__swap needs-js" data-k="swap" data-set="${patch({ cut: under ? 100 : 0 })}">${under ? "Back to the working copy" : "Show the real page, masked"}</button>` : "") +
+    // Without a script there is no line to pull, so the real page follows in full.
+    (s.whole && real ? `<div class="twin__all" data-k="all"><h3>The real page, masked</h3>${picture("", "all0").replace("<img", '<img loading="lazy"')}</div>` : "")
   );
 }
 
-const KEY = '<span><i class="k-a"></i>Each block is one month’s saving, and a wider block is more dollars</span>';
-
-function words(s: State, d: Deal): { title: string; text: string[] } {
-  const { plan } = d;
-  if (!plan) return { title: "No plan fits", text: [`Nothing here has ${WANTS[s.want]}, so the page says so. Showing the closest plan would sell them something they didn’t ask for.`] };
-  if (d.best < 0) return { title: "No offers today", text: [`Every offer had ended by ${date(s.today)}. The price is ${money(plan.monthly)} a month and ${money(JOINING)} to join, with no saving to promise.`] };
-  const i = s.offer < 0 ? d.best : s.offer;
-  const o = OFFERS[i];
-  const saves = d.saves[i];
-  const top = d.saves[d.best]!;
-  const full = fullPrice(plan, s.stay);
-  if (saves === null) return { title: o.name, text: [`It ended on ${date(o.ends)}, so it can’t be picked.`] };
-  if (saves < 0) return { title: o.name, text: [`Leaving after ${months(s.stay)} would cost them ${money(-saves)} more than paying month by month.`, `It starts to save after month ${o.prepaid}.`] };
-  if (i !== d.best) {
-    const short = top - saves;
-    return { title: o.name, text: [short ? `It saves ${money(saves)} over ${months(s.stay)}, which is ${money(short)} less than the best one.` : `It saves ${money(saves)} over ${months(s.stay)}, the same as the best one.`] };
-  }
-  const [next] = OFFERS.map((x, k) => ({ x, saved: d.saves[k] })).filter(({ x, saved }) => x !== o && saved !== null).sort((a, b) => b.saved! - a.saved!);
-  const behind = next ? top - next.saved! : 0;
-  return {
-    title: o.name,
-    text: [
-      `They pay ${money(full - top)} over ${months(s.stay)} instead of ${money(full)}, joining fee included.`,
-      next ? (behind ? `Next is “${inside(next.x)}”, ${money(behind)} behind.` : `“${next.x.name}” saves the same.`) : "It is the only offer running.",
-    ],
-  };
-}
-
-const dates = (s: State): string =>
-  `<label data-k="today">Date <select data-bind="today">${DATES.map((n) => `<option value="${n}"${n === s.today ? " selected" : ""}>${date(n)}</option>`).join("")}</select></label>`;
-
-const plus = { want: CLASSES as Want, today: DATES[0], offer: -1 };
 export const demo: Demo<State> = {
   id: "pricing",
   initial,
-  data: "A made-up gym, with made-up plans and offers in October 2026. Nothing here comes from Telstra.",
-  view(s, size) {
-    const d = deal(s.want, s.stay, s.today);
-    return { say: say(s, d), work: work(s, d), tape: tape(s, d, size), sheet: sheet(s, d), key: KEY, opts: wants(s) + dates(s), ...words(s, d) };
+  data: "50 made-up offers on eight products from Telstra’s public website. Every plan, class, price, code and date is made up.",
+  parts: [
+    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real page, on made-up offers. The customer asks, and the consultant reads the answer from one screen.", how: "Press a question, or use the slicers and headings yourself. The tape is today’s date, so pulling it starts and ends offers." },
+    { id: "model", name: "Semantic model", title: "The semantic model", lede: "One row for each offer, with its price, its customers and today’s date around it, rebuilt from the masked picture." },
+    { id: "flow", name: "Data flow", title: "The data flow", lede: "One offer, from the list it is written in to the customer who hears about it.", how: "Write an offer, and send it on." },
+    { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "A sales report looks back. This page is open while the customer is still talking." },
+  ],
+  view(s) {
+    const words = guide(demo, s, "h3");
+    const beside = (part: PartId, own: string): string => (s.part === part && words ? words : own);
+    return {
+      tape: dayTape(s),
+      parts: {
+        "dashboard-tape": "",
+        dashboard: dashboard(s),
+        "dashboard-side": beside("dashboard", dashboardSide(s)),
+        model: model(s),
+        "model-side": beside("model", modelSide(s)),
+        "flow-over": map(s),
+        flow: flow(s),
+        "flow-side": beside("flow", flowSide(s)),
+        why: why(s),
+        "why-side": beside("why", whySide(s)),
+        "why-under": board(s),
+      },
+    };
   },
-  pull: (_s, _handle, value) => ({ stay: Math.min(LONGEST, Math.max(1, Math.round(value))), offer: -1 }),
-  steps: [
-    {
-      title: "The biggest monthly saving",
-      set: { stay: 3 },
-      text: (s) => {
-        const d = deal(s.want, s.stay, s.today);
-        return `Half price takes ${money(d.plan!.monthly / 2)} off a month, more than any other offer. For a stay of three months, it is also the best one.`;
-      },
-    },
-    {
-      title: "Ask how long they’ll stay",
-      set: {},
-      text: (s) => {
-        const { saves, best } = deal(s.want, s.stay, s.today);
-        return `Over a year, paying for 10 months and getting 12 saves ${money(saves[best]!)}. Half price is stuck at ${money(saves[1]!)}, because it stops after month three.`;
-      },
-    },
-    {
-      title: "The small one can win",
-      set: { stay: LONGEST },
-      text: (s) => {
-        const { saves, best } = deal(s.want, s.stay, s.today);
-        return `$8 off is the smallest monthly discount on the list. Over two years it saves ${money(saves[best]!)}, more than any other offer.`;
-      },
-    },
-    {
-      title: "Show the risk",
-      set: { stay: 6, offer: UP_FRONT },
-      text: (s) => `Someone who pays for 10 months and leaves after six is ${money(-deal(s.want, s.stay, s.today).saves[UP_FRONT]!)} worse off. The customer should hear that before they sign.`,
-    },
-    {
-      title: "Drop what has ended",
-      set: { today: DATES[1] },
-      text: (s) => `Paying for 10 months ended on ${date(OFFERS[UP_FRONT].ends)}. It drops out by itself and “${inside(OFFERS[deal(s.want, s.stay, s.today).best])}” takes its place, so nobody quotes an offer that has gone.`,
-    },
-  ],
-  breaks: [
-    { id: "one", label: "One month only", set: { stay: 1, offer: UP_FRONT } },
-    { id: "none", label: "They want childcare", set: { want: CHILDCARE, chip: "want" } },
-    { id: "ended", label: "All offers ended", set: { today: DATES[4] } },
-  ],
-  questions: [
-    { q: "Why the total, and not the monthly saving?", a: "The biggest monthly saving can stop after three months. For this plan, half price saves $118.50 in all. $8 off every month passes that in month 15.", set: { ...plus, stay: 15, chip: "saves" } },
-    { q: "What if they don’t know how long they’ll stay?", a: "Ask for a rough range and read the band above the tape. Anywhere from 2 to 11 months, the best offer is the same one.", set: { ...plus, stay: 6, chip: "stay" } },
-    { q: "How do you stop someone quoting a dead offer?", a: "Every offer carries its last day, and the rule leaves out any that has passed. Nobody has to remember to take it off a list.", set: { ...plus, today: DATES[1], stay: 12, chip: "offer" } },
-    { q: "Where does it fall short?", a: "It takes the length of stay as certain. If half of the people who say a year leave after six months, paying up front costs them more on average than it saves. Real cancellation figures would let it weigh that.", set: { ...plus, stay: 6, offer: UP_FRONT, chip: "saves" } },
-  ],
+  pull: (_, __, day) => ({ day: Math.min(DAYS, Math.max(1, day)) }),
+  steps: stepsFrom(initial),
+  breaks: [],
+  questions,
 };

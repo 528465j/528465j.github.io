@@ -23,9 +23,11 @@ import { demo as npsDemo } from "../src/demos/nps/demo.ts";
 import * as npsSql from "../src/demos/nps/query.ts";
 import * as npsRun from "../src/demos/nps/run.ts";
 import { sentId } from "../src/demos/nps/sent.ts";
+import { DAYS as QUARTER, KINDS, PLANS, PRODUCTS as RANGE, longDate } from "../src/demos/pricing/data.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
-import { lab as pricingLab } from "../src/demos/pricing/lab.ts";
-import * as pricing from "../src/demos/pricing/model.ts";
+import { CHOICES } from "../src/demos/pricing/model.ts";
+import * as pricingSql from "../src/demos/pricing/query.ts";
+import * as pricingRun from "../src/demos/pricing/run.ts";
 import { lab as ragLab } from "../src/demos/rag/lab.ts";
 import * as rag from "../src/demos/rag/model.ts";
 import { DAYS as MONTH_DAYS, JUNE, PRODUCTS, STORES } from "../src/demos/sales/data.ts";
@@ -116,7 +118,7 @@ function agree(name, id, lab, states) {
   report(`${name}, SQL against the demo`, states.length, bad);
 }
 
-/** The two Telstra pages show queries on Fabric tables, so theirs sit in a schema called dbo. The first table can have its rows changed. */
+/** The three Telstra pages show queries on Fabric tables, so theirs sit in a schema called dbo. The first table can have its rows changed, or all of them can be filled again. */
 function warehouse([first, ...others]) {
   const db = new SQL.Database();
   db.run("attach ':memory:' as dbo");
@@ -127,7 +129,13 @@ function warehouse([first, ...others]) {
   };
   for (const t of [first, ...others]) db.run(`create table ${t.name} (${t.columns.join(", ")})`);
   for (const t of others) fill(t, t.rows);
-  return { db, empty: () => db.run(`delete from ${first.name}`), drop: (id) => db.run(`delete from ${first.name} where ${first.columns[0].split(" ")[0]} = ?`, [id]), add: (some) => fill(first, some) };
+  const refill = (tables) => {
+    for (const t of tables) {
+      db.run(`delete from ${t.name}`);
+      fill(t, t.rows);
+    }
+  };
+  return { db, refill, empty: () => db.run(`delete from ${first.name}`), drop: (id) => db.run(`delete from ${first.name} where ${first.columns[0].split(" ")[0]} = ?`, [id]), add: (some) => fill(first, some) };
 }
 
 /** What the demo says for one range: each rated page, its group, and whether it is well clicked. */
@@ -228,13 +236,33 @@ const RULES = {
   },
 
   pricing() {
-    // Every need and stay, on the day before, the day of and the day after each offer ends.
-    const days = [...new Set([14, 93, ...pricing.OFFERS.flatMap((o) => [o.ends - 1, o.ends, o.ends + 1])])];
-    const states = [];
-    for (let want = 0; want < pricing.WANTS.length; want++) for (let stay = 1; stay <= pricing.LONGEST; stay++) for (const today of days) states.push({ ...pricingDemo.initial, want, stay, today });
-    agree("Pricing", "pricing", pricingLab, states);
+    // The visitor’s offer on every plan, written every way, on the day the page opens at. Then every choice in the slicers, on every day, with each fault.
+    const { db, refill } = warehouse(pricingSql.inputs(pricingDemo.initial));
+    const ready = new Map();
+    const bad = [];
+    let n = 0;
+    const ask = (tab, s) => {
+      const text = pricingSql.QUERIES[tab].sql(s);
+      if (!ready.has(text)) ready.set(text, db.prepare(text));
+      n++;
+      if (!pricingRun.same(rows(ready.get(text), {}), pricingRun.expected(tab, s))) bad.push(`${pricingSql.QUERIES[tab].name} on ${longDate(s.day)}, ${PLANS[s.to].name}, ${s.way}, ${s.fault || "nothing wrong"}, choices ${s.who} and ${s.product}`);
+    };
+    const FAULTS = ["", "twice", "noend", "dear", "late"];
+    for (let day = 1; day <= QUARTER; day++)
+      for (const [f, fault] of FAULTS.entries()) {
+        const whole = day === pricingDemo.initial.day;
+        const turn = day * FAULTS.length + f;
+        for (const to of whole ? PLANS.keys() : [turn % PLANS.length])
+          for (const way of whole ? KINDS : [KINDS[(turn >> 2) % KINDS.length]]) {
+            const s = { ...pricingDemo.initial, day, to, way, fault };
+            refill(pricingSql.inputs(s));
+            ask("offers", s);
+            ask("out", s);
+            for (let who = -1; who < CHOICES.length; who++) for (let product = -1; product < RANGE.length; product++) ask("lookup", { ...s, who, product });
+          }
+      }
+    report("Pricing, SQL against the page", n, bad);
   },
-
   sql() {
     // Every set of fixes, on the orders as they came and with June loaded twice.
     const states = [];
