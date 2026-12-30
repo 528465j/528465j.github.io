@@ -587,7 +587,13 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 }
 /* The same, and short: so do these */
 @media screen and (max-height: 700px) and (min-width: 1181px) and (max-width: 1269px) {
+  .present .sheet table { font-size: 14.5px; line-height: 1.25; }
+  .present .opts { gap: 6px 14px; font-size: 15px; }
+  .present .opts select { padding-inline: 6px; font-size: 15px; }
   .present .matrix .crit { font-size: 14px; letter-spacing: -0.01em; }
+  .present .draft :is(th, td):not(:last-child) { padding-right: 8px; }
+  .present .draft :is(th, td):first-child { width: 40px; }
+  .present .draft tbody th { font-size: 1em; }
   .present .matrix th:first-child { width: 35%; }
   .present .key { gap: 4px 13px; font-size: 14.5px; }
 }
