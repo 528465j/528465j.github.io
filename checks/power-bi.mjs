@@ -5,7 +5,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as health from "../src/demos/health/model.ts";
-import * as nps from "../src/demos/nps/model.ts";
+import { MONTHS, STARS, SURVEYS, TEAM, TODAY as REFRESHED, YEAR, staffId } from "../src/demos/nps/data.ts";
+import { MEASURES } from "../src/demos/nps/measures.ts";
+import { valueOf } from "../src/demos/nps/values.ts";
 import * as pricing from "../src/demos/pricing/model.ts";
 import * as sales from "../src/demos/sales/model.ts";
 
@@ -34,7 +36,10 @@ function measures(id) {
   return Object.fromEntries(blocks.map((b) => [b.slice(0, b.indexOf(" =")), b.slice(b.indexOf(" =") + 2).trim()]));
 }
 
-const COUNTS = nps.TEAM.flatMap((who, w) => nps.MONTHS.map((month, m) => ({ who, month, t: nps.tally(m, w) })));
+/** The NPS page is asked about every month, each quarter and the whole half, for each person and for everyone. */
+const SPANS = [...MONTHS.map((_, m) => [m, m]), [0, 2], [3, 5], [0, 5]];
+const ASKED = Object.keys(MEASURES).filter((name) => name !== "Last Refresh");
+const HALF = [...MONTHS.keys()];
 const PAIRS = sales.STORES.flatMap((store, s) => sales.PRODUCTS.map((product, p) => ({ store, product, s, p })));
 /** The days the sales can stop at. The first is the one the script starts with. */
 const LAST_DAYS = [14, 5, 31];
@@ -57,21 +62,52 @@ const typedOffers = typed(
 /**
  * Each page's tables, the table that holds its measures, and the demo's own answers.
  * `keys` ties a column of the answers to the column a reader would filter. The names differ, so Power BI doesn't join them.
- * `ask` lists the measures, with the keys each one is asked with.
+ * `ask` lists the measures, with the keys each one is asked with. A page can spell out its `filters` where a key isn’t one value.
  */
 const PAGES = [
   {
     id: "nps",
     name: "NPS",
-    home: "Survey",
+    // A measure can’t share a name with a column in its own table, and Surveys has a Score.
+    home: "NPS measures",
     tables: {
-      Survey: typed({ Consultant: TEXT, Month: TEXT, Score: WHOLE }, nps.ROWS.map(([w, m, score]) => [nps.TEAM[w], nps.MONTHS[m], score])),
-      "Target score": { columns: ["Target score"], dax: `SELECTCOLUMNS ( GENERATESERIES ( 0, 100 ), "Target score", [Value] )` },
+      Calendar: {
+        columns: ["Date", "Month", "Month no", "Qtr"],
+        dax: `ADDCOLUMNS (
+    CALENDAR ( DATE ( ${YEAR}, 1, 1 ), DATE ( ${YEAR}, 6, 30 ) ),
+    "Month", SWITCH ( MONTH ( [Date] ), ${MONTHS.map((m, i) => `${i + 1}, "${m}"`).join(", ")} ),
+    "Month no", MONTH ( [Date] ),
+    "Qtr", "Q" & ROUNDUP ( MONTH ( [Date] ) / 3, 0 )
+)`,
+      },
+      Surveys: {
+        columns: ["Survey ID", "Survey Date", "Consultant ID", "Score", "Category"],
+        dax: `VAR Typed =
+${indent(typed({ No: WHOLE, "On month": WHOLE, "On day": WHOLE, Who: TEXT, Answer: WHOLE }, SURVEYS.map((x) => [+x.id.slice(1), x.month + 1, +x.date.slice(8), staffId(x.who), x.score])).dax, "    ")}
+RETURN
+    SELECTCOLUMNS (
+        Typed,
+        "Survey ID", "S" & [No],
+        "Survey Date", DATE ( ${YEAR}, [On month], [On day] ),
+        "Consultant ID", [Who],
+        "Score", [Answer],
+        "Category", IF ( [Answer] >= 9, "Advocate", IF ( [Answer] >= 7, "Passive", "Detractor" ) )
+    )`,
+      },
+      Consultants: typed({ "Consultant ID": TEXT, "Consultant Name": TEXT }, TEAM.map((name, w) => [staffId(w), name])),
+      "Star targets": typed({ Stars: WHOLE, "Score needed": WHOLE }, STARS),
+      Refresh: { columns: ["Finished at"], dax: `ROW ( "Finished at", DATE ( ${REFRESHED.split("-").map(Number).join(", ")} ) )` },
+      "NPS measures": typed({ Row: WHOLE }, [[1]]),
     },
-    links: [],
-    keys: { "At month": [TEXT, "Survey[Month]"], Who: [TEXT, "Survey[Consultant]"], "At target": [WHOLE, "'Target score'[Target score]"] },
-    ask: { NPS: [NUMBER, 0, 1], "Advocates needed": [WHOLE, 0, 1, 2] },
-    answers: COUNTS.flatMap(({ who, month, t }) => nps.STARS.map(([, target]) => [month, who, target, ...(t.n < nps.MINIMUM ? [null, null] : [nps.nps(t), nps.needed(t, target)])])),
+    own: Object.fromEntries(Object.entries(MEASURES).map(([name, m]) => [name, m.dax])),
+    links: [["Surveys.'Survey Date'", "Calendar.Date"], ["Surveys.'Consultant ID'", "Consultants.'Consultant ID'"]],
+    keys: { "From month": [WHOLE], "To month": [WHOLE], Who: [TEXT] },
+    filters: ["'Calendar'[Month no] >= Key1 && 'Calendar'[Month no] <= Key2", 'Consultants[Consultant Name] = Key3 || Key3 = "Everyone"'],
+    // Trend looks past the months a chart is split by, to every month the slicers leave in. No slicer is set here.
+    ask: Object.fromEntries(ASKED.map((name) => [name, name === "Trend" ? [NUMBER, 1] : [NUMBER, 0, 1]])),
+    answers: SPANS.flatMap(([from, to]) =>
+      [...TEAM.keys(), undefined].map((who) => [from + 1, to + 1, who === undefined ? "Everyone" : TEAM[who], ...ASKED.map((name) => valueOf(name, name === "Trend" ? HALF : HALF.slice(from, to + 1), who))]),
+    ),
   },
   {
     id: "sales",
@@ -153,8 +189,7 @@ RETURN
 ];
 
 /** Asks the page's measures about one row of the answers, and compares. */
-function compare({ name, keys, ask }) {
-  const filters = Object.values(keys).map(([, column], i) => `${column} = Key${i + 1}`);
+function compare({ name, keys, ask, filters = Object.values(keys).map(([, column], i) => `${column} = Key${i + 1}`) }) {
   const at = (column) => `SELECTEDVALUE ( 'Expected ${name}'[${column}] )`;
   const tests = Object.values(ask).map(([type], i) => {
     const [got, want] = [`Got${i + 1}`, `Want${i + 1}`];
@@ -188,7 +223,7 @@ function page(p) {
   const expected = typed(Object.fromEntries(Object.entries(types).map(([column, [type]]) => [column, type])), p.answers);
   if (p.only) expected.dax = `FILTER (\n${indent(expected.dax, "    ")},\n    ${p.only}\n)`;
   return [
-    ...Object.entries(p.tables).map(([name, t]) => table(name, t, name === p.home ? measures(p.id) : {})),
+    ...Object.entries(p.tables).map(([name, t]) => table(name, t, name === p.home ? (p.own ?? measures(p.id)) : {})),
     table(`Expected ${p.name}`, expected, { [`${p.name} matches`]: compare(p) }),
     ...p.links.map(([many, one]) => `\trelationship ${longId(many + one)}\n\t\tfromColumn: ${many}\n\t\ttoColumn: ${one}`),
   ];

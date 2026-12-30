@@ -11,7 +11,7 @@ export const SIZES: Size[] = [
   { w: 900, h: 300, text: 18.5, track: 1396, present: true },
 ];
 const words = (html: string | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-export const shown = (v: View): string => [v.say, v.work, v.sheet, v.key, v.title, ...v.text, v.opts, v.table, tapeHtml(v.tape)].join("\n");
+export const shown = (v: View): string => [v.say, v.work, v.sheet, v.key, v.title, ...(v.text ?? []), v.opts, v.table, v.tape && tapeHtml(v.tape), ...Object.values(v.parts ?? {})].join("\n");
 
 /** Every state a visitor can press their way into, and every place the tape can be pulled from each of them. */
 function* states(demo: Demo): Generator<[string, BaseState & Record<string, unknown>]> {
@@ -25,7 +25,7 @@ function* states(demo: Demo): Generator<[string, BaseState & Record<string, unkn
     const state = { ...demo.initial, ...set };
     yield [name, state];
     if (state.step) continue;
-    for (const h of demo.view(state, SIZES[0]).tape.handles)
+    for (const h of demo.view(state, SIZES[0]).tape?.handles ?? [])
       for (let v = h.min; v <= h.max; v += h.step ?? 1) yield [`${name}, ${h.key} at ${v}`, { ...state, ...demo.pull(state, h.key, v) }];
   }
 }
@@ -46,16 +46,25 @@ export async function trial(id: string): Promise<void> {
         const v = demo.view(state, size);
         const step = state.step ? demo.steps[state.step - 1].text(state) : "";
         assert.doesNotMatch(shown(v) + step, /undefined|NaN|Infinity|\[object|[\u2013\u2014]/, `${name} at ${size.track}px`);
-        assert.ok(words(v.say).length > 10, `${name}: no sentence`);
-        for (const h of v.tape.handles) assert.ok(h.at >= 0 && h.at <= 1, `${name}: ${h.key} is off the tape`);
+        if (demo.parts) for (const p of demo.parts) assert.ok(words(v.parts?.[p.id]).length > 40, `${name}: ${p.id} is empty`);
+        else assert.ok(words(v.say).length > 10, `${name}: no sentence`);
+        for (const h of v.tape?.handles ?? []) assert.ok(h.at >= 0 && h.at <= 1, `${name}: ${h.key} is off the tape`);
         n++;
       }
     assert.ok(n > 60, `only ${n} states were tried`);
   });
 
-  test(`${id}: Present mode has five steps, four questions and a name for its data`, () => {
-    assert.equal(demo.steps.length, 5);
-    assert.equal(demo.questions.length, 4);
+  test(`${id}: Present mode has its steps, its questions and a name for its data`, () => {
+    if (demo.parts) {
+      // The steps go through the parts in the order they stand on the page, and miss none.
+      const order = demo.steps.map((s) => demo.parts!.findIndex((p) => p.id === s.set.part));
+      assert.deepEqual(order, [...order].sort((a, b) => a - b));
+      assert.deepEqual([...new Set(order)], [...demo.parts.keys()]);
+      assert.ok(demo.questions.length >= 4 && demo.questions.length <= 9, "each question needs a number key");
+    } else {
+      assert.equal(demo.steps.length, 5);
+      assert.equal(demo.questions.length, 4);
+    }
     assert.ok(demo.data.length > 20);
   });
 }

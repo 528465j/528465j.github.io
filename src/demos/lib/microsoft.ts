@@ -43,5 +43,13 @@ export const sqlHtml = (text: string): string => colour(text, SQL);
 /** Variables keep one colour wherever they appear, so the names are read from the code first. */
 export function daxHtml(text: string): string {
   const own = new Set([...text.matchAll(/\bVAR\s+(\w+)/g)].map((m) => m[1]));
-  return colour(text, DAX, (token, cls) => (cls === "" && own.has(token) ? "v" : cls));
+  const body = (code: string): string => colour(code, DAX, (token, cls) => (cls === "" && own.has(token) ? "v" : cls));
+  // A measure starts with its own name, which can hold a number: “Advocates required to reach 3 stars =”
+  return text
+    .split("\n\n")
+    .map((block) => {
+      const [, notes, name, rest] = /^((?:--.*\n)*)([A-Z][^=\n]*=)?([\s\S]*)$/.exec(block)!;
+      return body(notes) + esc(name ?? "") + body(rest);
+    })
+    .join("\n\n");
 }

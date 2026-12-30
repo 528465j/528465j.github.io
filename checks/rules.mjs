@@ -18,8 +18,11 @@ import { PLACES as REGIONS } from "../src/demos/health/model.ts";
 import { demo as melanomaDemo } from "../src/demos/melanoma/demo.ts";
 import { lab as melanomaLab } from "../src/demos/melanoma/lab.ts";
 import * as melanoma from "../src/demos/melanoma/model.ts";
-import * as nps from "../src/demos/nps/model.ts";
-import { lab as npsLab } from "../src/demos/nps/lab.ts";
+import { SURVEYS, TEAM } from "../src/demos/nps/data.ts";
+import { demo as npsDemo } from "../src/demos/nps/demo.ts";
+import { QUERIES, inputs } from "../src/demos/nps/query.ts";
+import { expected as npsRows, same as agrees } from "../src/demos/nps/run.ts";
+import { sentId } from "../src/demos/nps/sent.ts";
 import { demo as pricingDemo } from "../src/demos/pricing/demo.ts";
 import { lab as pricingLab } from "../src/demos/pricing/lab.ts";
 import * as pricing from "../src/demos/pricing/model.ts";
@@ -157,23 +160,35 @@ const RULES = {
   },
 
   nps() {
-    const query = database(npsLab.tables()).prepare(rule("nps"));
+    // Every person and answer, with each fault, sent through both queries. Only the visitor's own rows change between runs.
+    const db = new SQL.Database();
+    db.run("attach ':memory:' as dbo");
+    const [survey, ...others] = inputs(npsDemo.initial);
+    const fill = (t, some) => {
+      const put = db.prepare(`insert into ${t.name} values (${t.columns.map(() => "?").join(",")})`);
+      for (const r of some) put.run(r);
+      put.free();
+    };
+    for (const t of [survey, ...others]) db.run(`create table ${t.name} (${t.columns.join(", ")})`);
+    for (const t of others) fill(t, t.rows);
+    fill(survey, survey.rows.slice(0, SURVEYS.length));
+    const queries = Object.entries(QUERIES).map(([tab, q]) => [tab, db.prepare(q.sql)]);
     const bad = [];
     let n = 0;
-    for (let month = 0; month < nps.MONTHS.length; month++)
-      for (let target = 0; target <= 100; target++)
-        for (const min of [0, nps.MINIMUM, 25]) {
-          n++;
-          const got = rows(query, { ":month": nps.MONTHS[month], ":target": target, ":minimum": min });
-          const want = nps.TEAM.map((name, who) => ({ name, t: nps.tally(month, who) })).filter((x) => x.t.n);
-          const ok = got.length === want.length && want.every(({ name, t }) => {
-            const x = got.find((r) => r.consultant === name);
-            const held = t.n < min;
-            return x.surveys === t.n && x.score === (held ? null : Math.round(nps.nps(t))) && x.advocates_needed === (held ? null : nps.needed(t, target));
-          });
-          if (!ok) bad.push(`${nps.MONTHS[month]}, target ${target}, minimum ${min}`);
+    for (let to = 0; to < TEAM.length; to++)
+      for (let answer = 0; answer <= 10; answer++)
+        for (const fault of ["", "twice", "range", "stranger"]) {
+          // An answer of 11 replaces the one picked, and a stranger replaces the person.
+          if ((fault === "range" && answer) || (fault === "stranger" && to)) continue;
+          const s = { ...npsDemo.initial, to, answer, fault };
+          db.run(`delete from ${survey.name} where SurveyID = ?`, [sentId]);
+          fill(survey, inputs(s)[0].rows.slice(SURVEYS.length));
+          for (const [tab, query] of queries) {
+            n++;
+            if (!agrees(rows(query, {}), npsRows(tab, s))) bad.push(`${QUERIES[tab].name}, ${TEAM[to]} given ${answer}, ${fault || "nothing wrong"}`);
+          }
         }
-    report("NPS, SQL against the demo", n, bad);
+    report("NPS, SQL against the report", n, bad);
   },
 
   sales() {
