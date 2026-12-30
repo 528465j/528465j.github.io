@@ -140,8 +140,10 @@ async function pool(jobs, run, size = 5) {
   const list = [...jobs];
   await Promise.all(Array.from({ length: size }, async () => { while (list.length) await run(list.shift()); }));
 }
-async function open(path, options, use) {
-  const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, ...options });
+/** Opens a page. The device is always set to the other theme, because the site is light until a visitor chooses dark. */
+async function open(path, { theme = "light", ...options }, use) {
+  const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, colorScheme: theme === "dark" ? "light" : "dark", ...options });
+  if (theme === "dark") await context.addInitScript(() => localStorage.setItem("sheet", "dark"));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -280,10 +282,15 @@ const stop = () => {
   if (!el || el === document.body) return null;
   const ringed = (x) => x && getComputedStyle(x).outlineStyle !== "none" && parseFloat(getComputedStyle(x).outlineWidth) >= 2;
   const { top, bottom } = el.getBoundingClientRect();
-  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span"))) && bottom > 0 && top < innerHeight };
+  // The menu and the bar of parts stay on top as a page scrolls. Neither may cover it. The link that skips them goes over them.
+  const under = !el.matches(".skip") && [...document.querySelectorAll(".top, .case .parts")].some((bar) => {
+    const lid = bar.getBoundingClientRect();
+    return !bar.contains(el) && bar.checkVisibility() && top < lid.bottom - 1 && bottom > lid.top + 1;
+  });
+  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span"))) && bottom > 0 && top < innerHeight && !under };
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [];
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], menu = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [];
 let pressed = 0;
 let explored = 0;
 let heaviest = [0, ""];
@@ -291,17 +298,17 @@ const asked = process.argv.slice(2);
 const wanted = (path) => !asked.length || asked.some((part) => (part === "/" ? path === "/" : path.includes(part)));
 const seen = pages.filter(wanted);
 const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
-const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
+const looks = seen.flatMap((path) => ["light", "dark"].map((theme) => ["look", path, theme]));
 const shows = demos.flatMap((d) => [...SCREENS, ...(html.get(`/projects/${d.slug}/`).includes('class="stage case"') ? [SHORT] : [])].map((size) => ["present", d, size]));
 const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
 /** Pages in several parts have more to press. Contrast and names are checked at two of these widths, in both themes. */
 const tours = demos.filter((d) => html.get(`/projects/${d.slug}/`).includes('class="stage case"')).flatMap((d) => [[1440, "light"], [1440, "dark"], [390, "light"], [390, "dark"], [360, "light"], [768, "light"], [834, "light"], [1024, "light"], [1280, "light"]].map((how) => ["explore", `/projects/${d.slug}/`, how]));
-const jobs = [...tours, ...runs, ...shows, ...walks, ...looks, ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
+const jobs = [...tours, ...runs, ...shows, ...walks, ...looks, ...seen.flatMap((path) => [1440, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
-    await open(what, { colorScheme: how }, async (page, errors) => {
+    await open(what, { theme: how }, async (page, errors) => {
       if (how === "light") {
         const kb = (await page.evaluate(() => [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].reduce((n, e) => n + (e.encodedBodySize || 0), 0))) / 1024;
         if (kb > heaviest[0]) heaviest = [kb, what];
@@ -360,9 +367,9 @@ await pool(jobs, async ([kind, what, how]) => {
       for (const e of errors) loud.push(`${what.id}, presenting: ${e}`);
     });
   if (kind === "explore") {
-    const [width, colorScheme] = how;
-    const where = `${what} at ${width}px, ${colorScheme}`;
-    await open(what, { colorScheme, viewport: { width, height: 900 } }, async (page, errors) => {
+    const [width, theme] = how;
+    const where = `${what} at ${width}px, ${theme}`;
+    await open(what, { theme, viewport: { width, height: 900 } }, async (page, errors) => {
       await page.evaluate(axe);
       const look = async (name) => {
         explored++;
@@ -413,6 +420,47 @@ await pool(jobs, async ([kind, what, how]) => {
       await page.evaluate(axe);
       for (const f of await page.evaluate(faults, "html")) barred.push(`${what} at ${how}px, after pressing its buttons: ${f}`);
       for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
+    });
+  if (kind === "menu")
+    await open(what, { viewport: { width: how, height: 800 } }, async (page) => {
+      const must = (fine, name) => { if (!fine) menu.push(`${what} at ${how}px: ${name}`); };
+      const pull = page.locator(".top__pull");
+      const reel = page.locator("#sections");
+      const top = () => page.evaluate(() => {
+        const bar = document.querySelector(".top").getBoundingClientRect();
+        const words = [...document.querySelectorAll(".top :is(a, button)")].filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect());
+        return { at: bar.top, end: bar.bottom, inside: words.every((w) => w.top >= bar.top && w.bottom <= bar.bottom && w.left >= 0 && w.right <= innerWidth), apart: words.every((w, i) => !i || w.left >= words[i - 1].right - 0.5) };
+      });
+      must((await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "light", "a device set to dark doesn’t open it light");
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const bar = await top();
+      must(bar.at === 0, "the menu doesn’t stay as the page scrolls");
+      must(bar.inside && bar.apart, "the menu isn’t one row");
+      must(!(await reel.isVisible()), "the navigator is open before anyone asks for it");
+      await pull.press("Enter");
+      must(await reel.isVisible(), "Enter doesn’t open the navigator");
+      await page.keyboard.press("Tab");
+      must(await page.evaluate(() => document.activeElement.closest("#sections") !== null), "Tab doesn’t go into the navigator");
+      await page.keyboard.press("Escape");
+      must(!(await reel.isVisible()) && (await page.evaluate(() => document.activeElement.className)) === "top__pull", "Escape doesn’t close the navigator and go back to its button");
+      const links = await reel.locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href")]));
+      must(links.length === 4, `the navigator has ${links.length} links`);
+      if (what !== "/") return;
+      for (const [name, address] of links) {
+        await pull.click();
+        await reel.locator(`a[href="${address}"]`).click();
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const heading = await page.evaluate((id) => {
+          const h = document.querySelector(`${id} h2`);
+          return { says: h.textContent, at: h.getBoundingClientRect().top, last: scrollY + innerHeight >= document.documentElement.scrollHeight - 1 };
+        }, address.slice(1));
+        must(heading.says === name, `“${name}” goes to “${heading.says}”`);
+        must(heading.at >= bar.end && (heading.at < 260 || heading.last), `“${name}” stops ${Math.round(heading.at)}px down`);
+        must(!(await reel.isVisible()), `the navigator stays open after “${name}”`);
+      }
+      await page.click("[data-theme-button]");
+      await page.reload();
+      must((await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "dark", "dark isn’t kept for the next page");
     });
   if (kind === "keys")
     await open(what + how, {}, async (page) => {
@@ -466,7 +514,7 @@ await pool(jobs, async ([kind, what, how]) => {
   if (kind === "plain")
     await open(what, { javaScriptEnabled: false }, async (page) => {
       const missing = await page.locator("h1:visible").count();
-      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .pickup, .forms button, .map button)").allTextContents();
+      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .pickup, .forms button, .map button, .top__pull)").allTextContents();
       if (missing !== 1 || dead.length) plainOnly.push(`${what} shows ${dead.length} buttons that need a script: ${dead.slice(0, 4).join(", ")}`);
     });
 }).finally(() => browser.close());
@@ -476,6 +524,7 @@ const every = seen.length === 1 ? "1 page" : `${seen.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark, and while presenting`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
+report("The menu and the navigator", `on ${every} at 1440, 390 and 360 px: light to begin with, always on top, one row, and four sections a press away`, menu);
 report("Works from the keyboard", `${pressed.toLocaleString("en-AU")} presses of Tab on ${every}, and while presenting: every control in order, and always in sight`, [...new Set(stuck)]);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 if (tours.length) report("Every button in every part", `${explored.toLocaleString("en-AU")} looks at ${[...new Set(tours.map(([, , [w]]) => w))].sort((a, b) => a - b).join(", ")} px: nothing cut or out of its box`, cut);

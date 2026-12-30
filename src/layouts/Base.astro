@@ -17,6 +17,14 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const image = new URL("/og.png", SITE_URL).href;
 const here = Astro.url.pathname;
 const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
+/** What the navigator on the left goes to, all on the front page. A page inside one of them counts as being there. */
+const SECTIONS = [
+  { id: "projects", name: "Milestones you can test", at: /^\/(projects|present|analytics-bi|technical-ai-ml)\// },
+  { id: "experience", name: "Experience", at: /^\/experience\// },
+  { id: "skills", name: "Tools and methods", at: /^\/stack\// },
+  { id: "education", name: "Education" },
+];
+const inside = SECTIONS.findIndex((s) => s.at?.test(here));
 ---
 
 <!doctype html>
@@ -24,12 +32,15 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
     <script is:inline>
+      // Light for everyone, until a visitor chooses dark.
       (function (d) {
         d.classList.add("js");
         try {
-          var t = localStorage.getItem("sheet");
-          if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+          if (localStorage.getItem("sheet") !== "dark") return;
+          d.setAttribute("data-theme", "dark");
+          document.querySelector("meta[name=theme-color]").content = "#0a0b0d";
         } catch (e) {}
       })(document.documentElement);
     </script>
@@ -39,8 +50,6 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -54,9 +63,13 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
+      <button type="button" class="top__pull" popovertarget="sections">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 1v18M3 3.5h14M3 10h9M3 16.5h14" /></svg>
+        <span>Sections</span>
+      </button>
       <nav aria-label="Main">
         {!home && <a href="/">{profile.name}</a>}
-        <a href="/#projects" aria-current={inWork ? "true" : undefined}>Projects</a>
+        <a href="/#projects" aria-current={inWork ? "true" : undefined}>Milestones</a>
         <a href="/#experience" aria-current={here.startsWith("/experience/") ? "true" : undefined}>Experience</a>
         <a href="/#contact">Contact</a>
       </nav>
@@ -73,6 +86,9 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
         <button type="button" class="needs-js" data-theme-button>Dark</button>
       </div>
     </header>
+    <nav class="reel" id="sections" aria-label="Sections" popover style={inside < 0 ? undefined : `--at: ${inside}`} data-reel>
+      {SECTIONS.map((s, i) => <a href={`/#${s.id}`} aria-current={i === inside ? "true" : undefined}>{s.name}</a>)}
+    </nav>
 
     <p class="paper paper--top">
       <b>{profile.name}</b> | {profile.email} | {canonical.replace("https://", "")}
@@ -102,19 +118,43 @@ const inWork = /^\/(projects|stack|analytics-bi|technical-ai-ml)\//.test(here);
     <script>
       const root = document.documentElement;
       const toggle = document.querySelector<HTMLButtonElement>("[data-theme-button]");
-      const system = matchMedia("(prefers-color-scheme: dark)");
-      const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+      const isDark = () => root.dataset.theme === "dark";
       const label = () => toggle && (toggle.textContent = isDark() ? "Light" : "Dark");
       label();
-      system.addEventListener("change", label);
       toggle?.addEventListener("click", () => {
         root.dataset.theme = isDark() ? "light" : "dark";
+        document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = getComputedStyle(document.body).backgroundColor;
         try {
           localStorage.setItem("sheet", root.dataset.theme);
         } catch {
           // Private browsing can refuse storage. The choice still holds for this page.
         }
         label();
+      });
+
+      // The navigator: a tape pulled in from the left. On the front page its marker follows the reader.
+      const reel = document.querySelector<HTMLElement>("[data-reel]")!;
+      const links = [...reel.querySelectorAll("a")];
+      const places = links.map((a) => document.getElementById(a.hash.slice(1))!);
+      if (places.every(Boolean)) {
+        const where = () => {
+          if (!reel.matches(":popover-open")) return;
+          const line = reel.getBoundingClientRect().top + 24;
+          const tops = places.map((p) => p.getBoundingClientRect().top);
+          const i = tops.findLastIndex((top) => top <= line);
+          const end = tops[i + 1] ?? places[i]?.getBoundingClientRect().bottom;
+          if (i < 0) reel.style.removeProperty("--at");
+          else reel.style.setProperty("--at", (i + Math.min(0.9, (line - tops[i]) / (end - tops[i]))).toFixed(3));
+          links.forEach((a, n) => (n === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+        };
+        reel.addEventListener("toggle", where);
+        addEventListener("scroll", where, { passive: true });
+      }
+      reel.addEventListener("click", (e) => (e.target as Element).closest("a") && reel.hidePopover());
+      // Somebody who tabs past its last link is back on the page, so it makes way
+      reel.addEventListener("focusout", (e) => {
+        const to = e.relatedTarget as Element | null;
+        if (to && !reel.contains(to) && !to.matches("[popovertarget]")) reel.hidePopover();
       });
 
       for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]"))

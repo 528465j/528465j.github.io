@@ -388,6 +388,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .bar { display: none; }
 @media screen {
   .present body > *:not(main), .present main > *:not(.stage) { display: none !important; }
+  .present { --menu: 0px; }
   .present .stage { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 16px 0 20px; }
   .present .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px; padding-bottom: 10px; font-size: 16px; }
   .bar__name { font-size: 20px; font-weight: 800; }
