@@ -21,6 +21,8 @@ const TOUCH = 44;
 const MOUSE = 24;
 /** Screens to present on: a large laptop, two common ones, a shared meeting, and a small laptop’s window, plain and then zoomed in a little. */
 const SCREENS = [[1920, 950], [1536, 864], [1440, 900], [1280, 720], [1366, 640], [1200, 640]];
+/** A window too short for one screen. Scrolling is fine there, but nothing may be cut or collapse. */
+const SHORT = [1200, 560];
 
 const files = [];
 (function walk(folder) {
@@ -205,7 +207,7 @@ const strays = (presenting) => {
     if (scrolls(el) || s.position === "absolute" || el.closest(".tag")) continue;
     const at = el.getBoundingClientRect();
     if (!at.width || !at.height) continue;
-    if (presenting && (at.bottom > innerHeight + 1 || at.right > innerWidth + 1)) out.push(`${say(el)} is off the screen`);
+    if (presenting === true && (at.bottom > innerHeight + 1 || at.right > innerWidth + 1)) out.push(`${say(el)} is off the screen`);
     const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell");
     const by = box?.getBoundingClientRect();
     if (by && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
@@ -259,7 +261,7 @@ const wanted = (path) => !asked.length || asked.some((part) => (part === "/" ? p
 const seen = pages.filter(wanted);
 const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
 const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
-const shows = demos.flatMap((d) => SCREENS.map((size) => ["present", d, size]));
+const shows = demos.flatMap((d) => [...SCREENS, ...(html.get(`/projects/${d.slug}/`).includes('class="stage case"') ? [SHORT] : [])].map((size) => ["present", d, size]));
 const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
 /** Pages in several parts have more to press. Contrast and names are checked at two of these widths, in both themes. */
@@ -300,9 +302,9 @@ await pool(jobs, async ([kind, what, how]) => {
       const look = async (name) => {
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
         const by = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-        if (by > 0) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${by}px off the screen`);
+        if (by > 0 && how !== SHORT) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${by}px off the screen`);
         if (how === SCREENS[3]) for (const f of await page.evaluate(faults, ".stage")) barred.push(`${what.id}, presenting, ${name}: ${f}`);
-        for (const t of parts.length ? await page.evaluate(strays, true) : []) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${t}`);
+        for (const t of parts.length ? await page.evaluate(strays, how !== SHORT || "short") : []) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${t}`);
         for (const t of await page.evaluate(small, MOUSE)) tiny.push(`${what.id}, presenting at ${how.join(" × ")}, ${name}: ${t}`);
       };
       for (let step = 1; step <= steps; step++) {

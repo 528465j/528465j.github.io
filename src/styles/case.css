@@ -576,8 +576,8 @@
     .present &.case .bar { padding-bottom: 8px; }
     .present &.case .parts { height: 48px; }
     .present & .parts a { font-size: 18px; }
-    .present & .act__board, .present & #model .act__board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) clamp(300px, 25.5vw, 440px); grid-template-rows: minmax(0, 1fr); gap: 30px; align-items: stretch; }
-    .present & .act__main { container-type: size; min-height: 380px; }
+    .present & .act__board, .present & #model .act__board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) clamp(300px, 25.5vw, 440px); grid-template-rows: minmax(340px, 1fr); gap: 30px; align-items: stretch; }
+    .present & .act__main { container-type: size; }
     .present & .act__side { order: 0; gap: clamp(9px, 1.7vh, 18px); }
     .present & .act__side h3 { font-size: clamp(23px, 3.5vh, 36px); }
     .present & .act__side p { font-size: clamp(17.5px, 2.5vh, 24px); line-height: 1.38; }
