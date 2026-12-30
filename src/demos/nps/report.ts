@@ -128,16 +128,16 @@ function smooth(points: [number, number][]): string {
 }
 export const way = (by: number): "up" | "down" | "level" => (Math.abs(by) < 1e-9 ? "level" : by > 0 ? "up" : "down");
 
-/** One person’s months as a small line, from −100 to 100. Used beside the report too. */
-export function courseSvg(c: Course, months: readonly number[], w = 109, h = 90): string {
+/** One person’s months as a small line. The report runs it from −100 to 100. */
+export function courseSvg(c: Course, months: readonly number[], w = 109, h = 90, low = -100): string {
   const X = (m: number): number => (months.length < 2 ? w / 2 : ((m - months[0]) / (months.length - 1)) * w);
-  const Y = (v: number): number => ((100 - v) / 200) * h;
+  const Y = (v: number): number => ((100 - v) / (100 - low)) * h;
   const points = c.path.map(([m, v]): [number, number] => [X(m), Y(v)]);
   const line = smooth(points);
-  const area = points.length > 1 ? `<path class="fill" d="${line}L${points.at(-1)![0].toFixed(1)} ${h / 2}L${points[0][0].toFixed(1)} ${h / 2}Z"/>` : "";
+  const area = points.length > 1 ? `<path class="fill" d="${line}L${points.at(-1)![0].toFixed(1)} ${Y(0)}L${points[0][0].toFixed(1)} ${Y(0)}Z"/>` : "";
   const grid = months.map((m) => `M${X(m).toFixed(1)} 0V${h}`).join("");
   const dots = points.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join("");
-  return `<svg class="mini" data-way="${way(c.by)}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="${grid}"/><path class="zero" d="M0 ${h / 2}H${w}"/>${area}<path class="line" d="${line}"/><path class="dots" d="${dots}"/></svg>`;
+  return `<svg class="mini" data-way="${way(c.by)}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="${grid}"/><path class="zero" d="M0 ${Y(0)}H${w}"/>${area}<path class="line" d="${line}"/><path class="dots" d="${dots}"/></svg>`;
 }
 function trends(s: State, team: Course[], months: number[]): string {
   const cells = team
@@ -259,5 +259,6 @@ export function reportPage(s: State, page: number): string {
   return head(s, page, months) + (page === 0 ? scores(s, team) + volume(s, team) + counts(s, team) : required(s, team));
 }
 
-/** All three pages. Only the open one shows, unless there is no script to change pages. */
-export const report = (s: State): string => PAGES.map((p, i) => `<div class="rep__page rep__page--${i + 1}" data-k="page${i}"${i === s.page ? "" : " data-off"} role="group" aria-label="${p.name} page">${reportPage(s, i)}</div>`).join("");
+/** The open page. Without a script to change pages, all three. */
+export const report = (s: State): string =>
+  PAGES.map((p, i) => (s.whole || i === s.page ? `<div class="rep__page rep__page--${i + 1}" data-k="page${i}"${i === s.page ? "" : " data-off"} role="group" aria-label="${p.name} page">${reportPage(s, i)}</div>` : "")).join("");

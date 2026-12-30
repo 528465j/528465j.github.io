@@ -2,12 +2,12 @@
 import { esc, num, patch } from "../lib/html.ts";
 import { daxHtml } from "../lib/microsoft.ts";
 import { CHARTS, chartOf } from "./charts.ts";
-import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf } from "./data.ts";
+import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf, type Survey } from "./data.ts";
 import { whole } from "./beside.ts";
 import type { State } from "./demo.ts";
 import { JOINS, MEASURES, NAMES, TABLES, chain, written, type MeasureName, type Table } from "./measures.ts";
-import { course, monthsOf, path, read, score, spanName, tally } from "./model.ts";
-import { arrived } from "./sent.ts";
+import { course, kindOf, monthsOf, path, read, score, spanName, tally } from "./model.ts";
+import { arrived, sentId } from "./sent.ts";
 
 /** The measure on show: the one pressed, or the one behind the chart. */
 export const measureOf = (s: State): MeasureName => (MEASURES[s.measure as MeasureName] ? (s.measure as MeasureName) : chartOf(s.chart).measure);
@@ -63,36 +63,66 @@ export function filters(s: State): string {
   );
 }
 
-function card(t: Table, s: State, on: ReturnType<typeof reads>): string {
+function card(t: Table, s: State, on: ReturnType<typeof reads>, join = ""): string {
   const [rows, all, unit] = left(s)[t.name];
   const lit = on.tables.has(t.name);
+  const id = t.name.split(" ")[0].toLowerCase();
   const columns = t.columns
     .map((c) => {
-      const id = `${t.name}[${c.name}]`;
-      return `<li data-k="${esc(id)}"${on.columns.has(id) ? ' class="on"' : ""}><i class="${c.seen ? "seen" : "made"}"></i><span>${c.name}</span><small>${c.key ? "key" : c.kind}</small></li>`;
+      const path = `${t.name}[${c.name}]`;
+      return `<li data-k="${esc(path)}"${on.columns.has(path) ? ' class="on"' : ""}>${dot(c.seen)}<span>${c.name}</span>${c.key ? "<small>key</small>" : ""}</li>`;
     })
     .join("");
   return (
-    `<section class="tbl tbl--${t.name.split(" ")[0].toLowerCase()}${lit ? " on" : ""}" data-k="t-${t.name}"><h4>${t.name}</h4><ul>${columns}</ul>` +
-    `<p>${lit && rows < all ? `<b>${num(rows)}</b> of ${num(all)} ${unit}` : t.row}<i style="--p:${lit ? ((100 * rows) / all).toFixed(1) : 0}%"></i></p></section>`
+    `<div class="look look--${id}" data-k="d-${id}"><section class="tbl${lit ? " on" : ""}" data-k="t-${id}"><h4>${t.name}</h4><ul>${columns}</ul>${rowsLeft(lit, rows, all, unit, t.row)}</section>${join}</div>`
+  );
+}
+const dot = (seen?: boolean): string => `<i class="${seen ? "seen" : "made"}"></i>`;
+const rowsLeft = (lit: boolean, rows: number, all: number, unit: string, row: string): string =>
+  `<p>${lit && rows < all ? `<b>${num(rows)}</b> of ${num(all)} ${unit}` : row}<i style="--p:${lit ? ((100 * rows) / all).toFixed(1) : 0}%"></i></p>`;
+/** One row above filters many below. */
+const joint = (live: boolean): string => `<div class="join${live ? " on" : ""}" data-k="join"><b>1</b><b>*</b></div>`;
+
+/** The surveys the filters leave in, the newest first. */
+function newest(s: State, most: number): Survey[] {
+  const months = monthsFor(s);
+  const sent = arrived(s);
+  const mine = (x: Survey): boolean => months.includes(x.month) && (s.who < 0 || x.who === s.who);
+  return [...SURVEYS.filter(mine), ...(sent && mine(sent) ? [sent] : [])].slice(-most).reverse();
+}
+/** The surveys as rows, so the filters can be seen at work. */
+function facts(s: State, on: ReturnType<typeof reads>): string {
+  const t = TABLES.find((x) => x.name === "Surveys")!;
+  const lit = on.tables.has("Surveys");
+  const [rows, all, unit] = left(s).Surveys;
+  const cls = (name: string): string => (on.columns.has(`Surveys[${name}]`) ? ' class="on"' : "");
+  const head = t.columns.map((c) => `<th scope="col"${cls(c.name)}>${dot(c.seen)}${c.name}</th>`).join("");
+  const body = newest(s, 4)
+    .map((x) => {
+      const values = [x.id, `${+x.date.slice(8)} ${MONTHS[x.month].slice(0, 3)}`, TEAM[x.who], String(x.score), kindOf(x.score)];
+      return `<tr data-k="${x.id}"${x.id === sentId ? ' class="sent"' : ""}>${values.map((v, i) => `<td${cls(t.columns[i].name)}>${v}</td>`).join("")}</tr>`;
+    })
+    .join("");
+  return (
+    `<section class="tbl tbl--surveys${lit ? " on" : ""}" data-k="t-surveys"><h4>Surveys</h4><table><thead><tr>${head}</tr></thead><tbody>${body || '<tr data-k="none"><td colspan="5">No surveys left</td></tr>'}</tbody></table>` +
+    `${rowsLeft(lit, rows, all, unit, t.row)}</section>`
   );
 }
 
 export function model(s: State): string {
   const on = reads(s);
-  const table = (name: string): string => card(TABLES.find((t) => t.name === name)!, s, on);
-  const live = (one: string): string => (on.tables.has(one) && on.tables.has("Surveys") ? " on" : "");
+  const table = (name: string, join = ""): string => card(TABLES.find((t) => t.name === name)!, s, on, join);
+  const live = on.tables.has("Surveys");
   const open = measureOf(s);
   const list = NAMES.map((m) => {
     const cls = [on.measures.has(m) ? "on" : "", m === open ? "open" : ""].join(" ").trim();
-    return `<button type="button" class="fx${cls ? ` ${cls}` : ""}" data-k="f-${esc(m)}" aria-pressed="${m === open}" data-set="${patch({ measure: m })}"><i class="${MEASURES[m].seen ? "seen" : "made"}"></i>${m}</button>`;
+    return `<button type="button" class="fx${cls ? ` ${cls}` : ""}" data-k="f-${esc(m)}" aria-pressed="${m === open}" data-set="${patch({ measure: m })}">${dot(MEASURES[m].seen)}${m}</button>`;
   }).join("");
   return (
     `<div class="tracer" data-k="tracer"><span>Trace a chart</span>${tags(s.measure ? 0 : s.chart, "Trace a chart")}${filters(s)}</div>` +
-    `<div class="star" data-k="star">${table("Calendar")}<div class="join join--right${live("Calendar")}" data-k="j1"><b>1</b><b>*</b></div>${table("Surveys")}<div class="join join--left${live("Consultants")}" data-k="j2"><b>*</b><b>1</b></div>${table("Consultants")}` +
-    `${table("Star targets")}${table("Refresh")}</div>` +
-    `<div class="fxs" data-k="fxs"><h4>Measures</h4><div>${list}</div></div>` +
-    `<p class="key" data-k="key"><span><i class="seen"></i>Named on the real report</span><span><i class="made"></i>Worked out from what the report does</span></p>`
+    `<div class="model" data-k="model"><div class="star" data-k="star">${table("Calendar", joint(live))}${table("Consultants", joint(live))}${table("Star targets")}${table("Refresh")}${facts(s, on)}</div>` +
+    `<section class="tbl fxs on" data-k="fxs"><h4>Measures</h4><div>${list}</div></section></div>` +
+    `<p class="key" data-k="key"><span>${dot(true)}Named on the real report</span><span>${dot()}Worked out from what the report does</span></p>`
   );
 }
 

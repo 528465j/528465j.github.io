@@ -1,10 +1,12 @@
-import { esc } from "../lib/html.ts";
+import { esc, patch } from "../lib/html.ts";
 import { guide } from "../lib/side.ts";
 import type { BaseState, Demo } from "../lib/types.ts";
 import { dashboardSide } from "./beside.ts";
 import { report } from "./report.ts";
+import { flow, flowSide, flowTape, forms, pullTo } from "./flow.ts";
 import { model, modelSide } from "./semantic.ts";
 import type { Fault } from "./sent.ts";
+import { nine, why, whySide } from "./why.ts";
 
 export type PartId = "dashboard" | "model" | "flow" | "why";
 
@@ -32,25 +34,36 @@ export interface State extends BaseState {
   to: number;
   answer: number;
   fault: Fault;
+  /** The query on show at Fabric, and what running it said. */
+  tab: "clean" | "held";
+  ran: string;
   /** How many clues are out in “Same score, different story”. */
   clue: number;
+  /** Present mode shows the nine questions on a screen of their own. */
+  nine: boolean;
   /** The masked screenshots, in page order. The build fills these in. */
   real: { src: string; alt: string }[];
+  /** Draw every page and every stop, for a page without a script. */
+  whole: boolean;
 }
 
-const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, q: 2, m: 5, tq: 0, tm: -1, who: -1, chart: 1, measure: "", sort: "name", cut: 100, stop: 0, to: 10, answer: 9, fault: "", clue: 0, real: [] };
+const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, q: 2, m: 5, tq: 0, tm: -1, who: -1, chart: 1, measure: "", sort: "name", cut: 100, stop: 0, to: 10, answer: 9, fault: "", tab: "clean", ran: "", clue: 0, nine: false, real: [], whole: false };
 
 /** The working copy, with a line to pull across it that uncovers the real page. */
 function dashboard(s: State): string {
   const real = s.real[s.page];
+  const picture = (r: State["real"][number], cls: string, key: string): string => `<img class="${cls}" data-k="${key}" src="${r.src}" alt="${esc(r.alt)}" width="1920" height="1080">`;
+  const under = s.cut < 100;
   return (
-    `<div class="twin" data-k="twin" style="--cut:${s.cut / 100}"><div class="rep" data-k="rep">${report(s)}</div>` +
-    (real && s.cut < 100 ? `<img class="twin__real" data-k="real${s.page}" src="${real.src}" alt="${esc(real.alt)}" width="1920" height="1080">` : "") +
+    `<div class="twin${under ? " twin--open" : ""}" data-k="twin" style="--cut:${s.cut / 100}"><div class="rep" data-k="rep">${report(s)}${real && under ? picture(real, "twin__real", `real${s.page}`) : ""}</div>` +
     (real
       ? `<input class="twin__pull needs-js" type="range" data-k="pull" data-bind="cut" min="0" max="100" value="${s.cut}" aria-label="Uncover the real page, masked" aria-valuetext="${100 - s.cut}% uncovered">` +
-        `<div class="twin__line needs-js" data-k="line"><span>${s.cut < 100 ? "Real page, masked" : "Pull to see the real page, masked"}</span></div>`
+        `<div class="twin__line needs-js" data-k="line"><span>${under ? "Real page, masked" : "Pull to see the real page, masked"}</span></div>`
       : "") +
-    `</div>`
+    `</div>` +
+    (real ? `<button type="button" class="btn btn--small twin__swap needs-js" data-k="swap" aria-pressed="${under}" data-set="${patch({ cut: under ? 100 : 0 })}">Show the real page, masked</button>` : "") +
+    // Without a script there is no line to pull, so the real pages follow in full.
+    (s.whole && s.real.length ? `<div class="twin__all" data-k="all"><h3>The real pages, masked</h3>${s.real.map((r, i) => picture(r, "", `all${i}`).replace("<img", '<img loading="lazy"')).join("")}</div>` : "")
   );
 }
 
@@ -61,15 +74,30 @@ export const demo: Demo<State> = {
   parts: [
     { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up people and surveys. Press a yellow number to see how that chart works." },
     { id: "model", name: "Semantic model", title: "The semantic model", lede: "One set of tables and measures behind all nine charts, rebuilt from the masked pictures." },
-    { id: "flow", name: "Data flow", title: "The data flow", lede: "" },
-    { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "" },
+    { id: "flow", name: "Data flow", title: "The data flow", lede: "One customer’s answer, from the file it arrives in to the huddle that acts on it. Pull the red line, or send it on." },
+    { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "A score says where someone is. It doesn’t say why, which way they are going, or what to do about it." },
   ],
   view(s) {
     const words = guide(demo, s, "h3");
     const beside = (part: PartId, own: string): string => (s.part === part && words ? words : own);
-    return { parts: { dashboard: dashboard(s), "dashboard-side": beside("dashboard", dashboardSide(s)), model: model(s), "model-side": beside("model", modelSide(s)) } };
+    return {
+      tape: flowTape(s),
+      parts: {
+        dashboard: dashboard(s),
+        "dashboard-side": beside("dashboard", dashboardSide(s)),
+        model: model(s),
+        "model-side": beside("model", modelSide(s)),
+        "flow-tape": "",
+        "flow-over": forms(s),
+        flow: flow(s),
+        "flow-side": beside("flow", flowSide(s)),
+        why: why(s),
+        "why-side": beside("why", whySide(s)),
+        "why-under": nine(s),
+      },
+    };
   },
-  pull: (s) => s,
+  pull: (s, _, stop) => ({ ...pullTo(s, stop), tab: "clean", ran: "" }),
   steps: [],
   breaks: [],
   questions: [],

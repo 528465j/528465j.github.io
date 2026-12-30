@@ -35,7 +35,7 @@ function storeWords(s: State): string {
 }
 
 /** The same page, about one person. */
-function personWords(s: State): string {
+export function personWords(s: State): string {
   const months = monthsOn(s);
   const sent = arrived(s);
   const who = nameOf(s.who);

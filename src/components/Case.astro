@@ -14,7 +14,7 @@ interface Props {
 }
 const { id, name, start = {} } = Astro.props;
 const { demo } = all[id];
-const view = demo.view({ ...demo.initial, ...start }, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
+const view = demo.view({ ...demo.initial, ...start, whole: true }, { w: 820, h: 430, text: 14.5, track: 1396, present: false });
 const drawn = view.parts ?? {};
 ---
 
@@ -49,6 +49,7 @@ const drawn = view.parts ?? {};
           <p>{p.lede}</p>
         </header>
         {drawn[`${p.id}-tape`] !== undefined && view.tape && <div data-r="tape" set:html={tapeHtml(view.tape)} />}
+        {drawn[`${p.id}-over`] !== undefined && <div class="act__over in" data-r={`${p.id}-over`} set:html={drawn[`${p.id}-over`]} />}
         <div class="act__board in">
           <div class="act__main" data-r={p.id} set:html={drawn[p.id] ?? ""} />
           <div class="act__side" data-r={`${p.id}-side`} set:html={drawn[`${p.id}-side`] ?? ""} />

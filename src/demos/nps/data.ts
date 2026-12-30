@@ -5,6 +5,10 @@ export const YEAR = 2026;
 /** The quarter each month falls in: 1 for January to March, 2 for April to June. */
 export const quarterOf = (month: number): number => Math.floor(month / 3) + 1;
 export const TEAM = [..."ABCDEFGHIJKLMNOPQR"];
+/** A for A01, K for K11: the ID each system knows a person by. */
+export const staffId = (who: number): string => `${TEAM[who]}${String(who + 1).padStart(2, "0")}`;
+/** An ID that nobody on the team has. */
+export const STRANGER = "Z26";
 /** Star rating and the score it takes. The cut-offs are made up. */
 export const STARS: [number, number][] = [[3, 40], [4, 55], [5, 70]];
 
