@@ -56,7 +56,7 @@ export function filters(s: State): string {
   const months = monthsFor(s);
   const month = months.length === 1 ? months[0] : -1;
   const inQuarter = [...MONTHS.keys()].filter((m) => !quarter || quarterOf(m) === quarter);
-  const all = quarter ? `All of Q${quarter}` : "All six months";
+  const all = quarter ? `All of Q${quarter}` : "All months";
   return (
     `<label class="needs-js">Month <select data-k="mm" data-bind="${trend ? "tm" : "m"}"><option value="-1"${month < 0 ? " selected" : ""}>${all}</option>${inQuarter.map((m) => `<option value="${m}"${m === month ? " selected" : ""}>${MONTHS[m]}</option>`).join("")}</select></label>` +
     `<label class="needs-js">Person <select data-k="mw" data-bind="who"><option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>${TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("")}</select></label>`

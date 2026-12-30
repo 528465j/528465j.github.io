@@ -624,6 +624,11 @@
     .present &.case .tape { --flag: 27px; margin-top: 3px; }
     .present &.case .tape__flag { font-size: 15px; line-height: 18px; }
   }
+
+  /* A high-contrast theme repaints everything. These keep their colours, because the colour says something. */
+  @media (forced-colors: active) {
+    .rep, .tag, .fx:is(.on, .open), .tbl :is(li, th).on, .seen, .join::before, .join::after, .ed__run::before, .ed__grid .mine td, .twin__line, .parts::after { forced-color-adjust: none; }
+  }
 }
 
 /* ---------- On paper: the open page of the report, across the sheet ---------- */
@@ -638,7 +643,10 @@
     .act__head p { flex: 1 1 0; max-width: none; font-size: 9pt; }
     .act__board, #model .act__board { display: block; margin-top: 1.6mm; }
     .twin { margin: 0; }
-    .rep { zoom: 0.76; box-shadow: none; border: 1px solid #8a8886; }
+    /* A fixed width, because Firefox measures a container a little wide on paper */
+    .rep { width: 186mm; box-shadow: none; border: 1px solid #8a8886; }
+    .rep__page { --u: calc((186mm - 2px) / 1920); --k: 0.72; }
+    .rep__slicer select { appearance: none; text-align: center; }
     .rep__page[data-off] { display: none; }
   }
 }

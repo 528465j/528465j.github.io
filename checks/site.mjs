@@ -1,6 +1,6 @@
 // Checks the built site, first as files and then in a real browser. Build it first.
 //   node checks/site.mjs                 every page
-//   node checks/site.mjs melanoma nps    in the browser, only the addresses that contain one of these
+//   node checks/site.mjs / melanoma nps  in the browser, only the front page and the addresses that contain one of these
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
@@ -255,7 +255,7 @@ let pressed = 0;
 let explored = 0;
 let heaviest = [0, ""];
 const asked = process.argv.slice(2);
-const wanted = (path) => !asked.length || asked.some((part) => path.includes(part));
+const wanted = (path) => !asked.length || asked.some((part) => (part === "/" ? path === "/" : path.includes(part)));
 const seen = pages.filter(wanted);
 const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
 const looks = seen.flatMap((path) => ["light", "dark"].map((colorScheme) => ["look", path, colorScheme]));
