@@ -197,7 +197,7 @@ function words(s: State): [string, string] {
     case REPORT:
       return ["The report has moved", was.n ? `${who} goes from ${whole(was.score!)} to ${whole(now.score!)}, on ${count(now.n, "survey")}.` : `${who} now has a score: ${whole(now.score!)}, on ${count(now.n, "survey")}.`];
     case SHAREPOINT:
-      return ["One click, no log-in", "The report sits inside a SharePoint page. Store leaders and area managers open it in one click, with no Power BI log-in."];
+      return ["One click, no log-in", "The report sits inside a SharePoint page. Store leaders and area managers open it from there."];
     default:
       return ["Someone acts on it", "The report is read in huddles, weekly performance reviews and the performance-management cadence."];
   }
