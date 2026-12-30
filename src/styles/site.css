@@ -72,7 +72,7 @@ html:not(.js) .needs-js { display: none !important; }
 .top { position: sticky; top: 0; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 0 clamp(16px, 2vw, 28px); height: var(--menu); padding: 0 var(--pad); background: var(--ground); box-shadow: 0 1px 0 var(--rule); }
 .top nav, .top__more { display: flex; align-items: center; gap: 0 clamp(16px, 2vw, 28px); }
 .top nav { margin-right: auto; }
-.top a, .top button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; color: var(--ink); text-decoration: none; }
+.top a, .top button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .top a:hover, .top button:hover { color: var(--mark); }
 /* Short words get a full-size area to tap. The menu is always in sight, so reaching it never scrolls the page. */
 .top :is(a, button) { position: relative; scroll-margin-top: -100px; }
@@ -246,7 +246,13 @@ caption { padding: 4px 0 12px; text-align: left; color: var(--quiet); }
 
 .next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 0 56px; }
 
-@media (max-width: 1020px) { .body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1020px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  /* On an inside page the name and Present need the room. Contact leads to the same two. */
+  .top .top__wide { display: none; }
+}
+/* A small tablet: the same words in narrower letters, a little closer together */
+@media (max-width: 760px) { .top, .top nav, .top__more { gap: 0 13px; font-stretch: 78%; } }
 @media (max-width: 640px) {
   /* One row, with every word still there: narrower letters, and each word’s area up against the next */
   .top { gap: 0; padding: 0 4px; font-size: clamp(12.5px, 3.75vw, 16px); font-stretch: 75%; }

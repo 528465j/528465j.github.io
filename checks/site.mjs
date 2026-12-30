@@ -304,7 +304,7 @@ const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/project
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
 /** Pages in several parts have more to press. Contrast and names are checked at two of these widths, in both themes. */
 const tours = demos.filter((d) => html.get(`/projects/${d.slug}/`).includes('class="stage case"')).flatMap((d) => [[1440, "light"], [1440, "dark"], [390, "light"], [390, "dark"], [360, "light"], [768, "light"], [834, "light"], [1024, "light"], [1280, "light"]].map((how) => ["explore", `/projects/${d.slug}/`, how]));
-const jobs = [...tours, ...runs, ...shows, ...walks, ...looks, ...seen.flatMap((path) => [1440, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
+const jobs = [...tours, ...runs, ...shows, ...walks, ...looks, ...seen.flatMap((path) => [1440, 1024, 641, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -428,14 +428,21 @@ await pool(jobs, async ([kind, what, how]) => {
       const reel = page.locator("#sections");
       const top = () => page.evaluate(() => {
         const bar = document.querySelector(".top").getBoundingClientRect();
-        const words = [...document.querySelectorAll(".top :is(a, button)")].filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect());
-        return { at: bar.top, end: bar.bottom, inside: words.every((w) => w.top >= bar.top && w.bottom <= bar.bottom && w.left >= 0 && w.right <= innerWidth), apart: words.every((w, i) => !i || w.left >= words[i - 1].right - 0.5) };
+        const words = [...document.querySelectorAll(".top :is(a, button)")].filter((el) => el.checkVisibility()).map((el) => {
+          const text = document.createRange();
+          text.selectNodeContents(el.querySelector("span") ?? el);
+          return Object.assign(el.getBoundingClientRect(), { wraps: text.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(el).fontSize) });
+        });
+        return { at: bar.top, end: bar.bottom, inside: words.every((w) => !w.wraps && w.top >= bar.top && w.bottom <= bar.bottom && w.left >= 0 && w.right <= innerWidth), apart: words.every((w, i) => !i || w.left >= words[i - 1].right - 0.5) };
       });
       must((await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "light", "a device set to dark doesn’t open it light");
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       const bar = await top();
       must(bar.at === 0, "the menu doesn’t stay as the page scrolls");
       must(bar.inside && bar.apart, "the menu isn’t one row");
+      const words = (await page.locator(".top :is(a, button):visible").allTextContents()).map((w) => w.trim());
+      const missing = ["Milestones", "Experience", "Contact", ...(what === "/" || how > 1020 ? ["Email", "LinkedIn"] : []), "Dark"].filter((w) => !words.includes(w));
+      must(!missing.length, `the menu has no ${missing.join(" or ")}`);
       must(!(await reel.isVisible()), "the navigator is open before anyone asks for it");
       await pull.press("Enter");
       must(await reel.isVisible(), "Enter doesn’t open the navigator");
@@ -524,7 +531,7 @@ const every = seen.length === 1 ? "1 page" : `${seen.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark, and while presenting`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
-report("The menu and the navigator", `on ${every} at 1440, 390 and 360 px: light to begin with, always on top, one row, and four sections a press away`, menu);
+report("The menu and the navigator", `on ${every} at 1440, 1024, 641, 390 and 360 px: light to begin with, always on top, one row, and four sections a press away`, menu);
 report("Works from the keyboard", `${pressed.toLocaleString("en-AU")} presses of Tab on ${every}, and while presenting: every control in order, and always in sight`, [...new Set(stuck)]);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 if (tours.length) report("Every button in every part", `${explored.toLocaleString("en-AU")} looks at ${[...new Set(tours.map(([, , [w]]) => w))].sort((a, b) => a - b).join(", ")} px: nothing cut or out of its box`, cut);

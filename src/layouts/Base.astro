@@ -74,14 +74,8 @@ const inside = SECTIONS.findIndex((s) => s.at?.test(here));
         <a href="/#contact">Contact</a>
       </nav>
       <div class="top__more">
-        {
-          home && (
-            <Fragment>
-              <a href={`mailto:${profile.email}`}>Email</a>
-              <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-            </Fragment>
-          )
-        }
+        <a class:list={[!home && "top__wide"]} href={`mailto:${profile.email}`}>Email</a>
+        <a class:list={[!home && "top__wide"]} href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
         <slot name="more" />
         <button type="button" class="needs-js" data-theme-button>Dark</button>
       </div>
