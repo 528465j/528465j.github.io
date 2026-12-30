@@ -14,7 +14,7 @@ outcomes: ["Managers refresh it themselves, from three inputs", "Safety guards, 
 demo: nps
 real:
   - t: "Real"
-    d: "The report: its three pages, nine charts, names, layout and colours. On screen, pull the red line to see it, masked due to NDA."
+    d: "The report: its three pages, nine charts, names, layout and colours. On screen, the dashboard also shows its real pages, masked due to NDA."
   - t: "Made up"
     d: "The 18 people, all 1,782 surveys, and the star cut-offs of 40, 55 and 70."
   - t: "Worked out from the pictures"
