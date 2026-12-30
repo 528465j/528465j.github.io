@@ -28,10 +28,12 @@ const sqlite = () =>
     (m as any).default({ locateFile: () => wasm.default, useOldExtensionFunctions: false }),
   ));
 
-async function answer(text: string, tables: Table[], params: Record<string, string | number>): Promise<{ columns: string[]; rows: Answer[]; ms: number }> {
+export async function answer(text: string, tables: Table[], params: Record<string, string | number> = {}): Promise<{ columns: string[]; rows: Answer[]; ms: number }> {
   const SQL = await sqlite();
   const db = new SQL.Database();
   try {
+    // A name such as dbo.team_list needs its schema first.
+    for (const schema of new Set(tables.flatMap((t) => (t.name.includes(".") ? [t.name.split(".")[0]] : [])))) db.run(`attach ':memory:' as ${schema}`);
     for (const t of tables) {
       db.run(`create table ${t.name} (${t.columns.join(", ")})`);
       const put = db.prepare(`insert into ${t.name} values (${t.columns.map(() => "?").join(",")})`);

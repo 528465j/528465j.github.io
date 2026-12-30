@@ -13,7 +13,7 @@ const people = (n: number, does: string, do_: string): string => (n === 1 ? `1 p
 const within = (months: number[]): string => (months.length === 1 ? `in ${MONTHS[months[0]]}` : `from ${spanName(months)}`);
 
 /** What the page says about the whole store. */
-function storeWords(s: State): string {
+export function storeWords(s: State): string {
   const months = monthsOn(s);
   const sent = arrived(s);
   const team = [...TEAM.keys()].map((w) => read(months, w, sent)).filter((r) => r.n);

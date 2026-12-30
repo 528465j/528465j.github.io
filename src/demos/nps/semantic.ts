@@ -2,7 +2,7 @@
 import { esc, num, patch } from "../lib/html.ts";
 import { daxHtml } from "../lib/microsoft.ts";
 import { CHARTS, chartOf } from "./charts.ts";
-import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf, type Survey } from "./data.ts";
+import { MONTHS, STARS, SURVEYS, TEAM, YEAR, quarterOf, staffId, type Survey } from "./data.ts";
 import { whole } from "./beside.ts";
 import type { State } from "./demo.ts";
 import { JOINS, MEASURES, NAMES, TABLES, chain, written, type MeasureName, type Table } from "./measures.ts";
@@ -99,7 +99,7 @@ function facts(s: State, on: ReturnType<typeof reads>): string {
   const head = t.columns.map((c) => `<th scope="col"${cls(c.name)}>${dot(c.seen)}${c.name}</th>`).join("");
   const body = newest(s, 4)
     .map((x) => {
-      const values = [x.id, `${+x.date.slice(8)} ${MONTHS[x.month].slice(0, 3)}`, TEAM[x.who], String(x.score), kindOf(x.score)];
+      const values = [x.id, `${+x.date.slice(8)} ${MONTHS[x.month].slice(0, 3)}`, staffId(x.who), String(x.score), kindOf(x.score)];
       return `<tr data-k="${x.id}"${x.id === sentId ? ' class="sent"' : ""}>${values.map((v, i) => `<td${cls(t.columns[i].name)}>${v}</td>`).join("")}</tr>`;
     })
     .join("");

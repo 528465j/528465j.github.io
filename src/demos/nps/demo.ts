@@ -6,6 +6,7 @@ import { report } from "./report.ts";
 import { flow, flowSide, flowTape, forms, pullTo } from "./flow.ts";
 import { model, modelSide } from "./semantic.ts";
 import type { Fault } from "./sent.ts";
+import { questions, steps } from "./steps.ts";
 import { nine, why, whySide } from "./why.ts";
 
 export type PartId = "dashboard" | "model" | "flow" | "why";
@@ -98,7 +99,7 @@ export const demo: Demo<State> = {
     };
   },
   pull: (s, _, stop) => ({ ...pullTo(s, stop), tab: "clean", ran: "" }),
-  steps: [],
+  steps,
   breaks: [],
-  questions: [],
+  questions,
 };
