@@ -19,8 +19,8 @@ const BUDGET = 400;
 /** The smallest side of a control, in pixels: for a thumb on any page, and for a mouse while presenting. */
 const TOUCH = 44;
 const MOUSE = 24;
-/** Screens to present on: a large laptop, two common ones, a shared meeting, and a browser window on a small laptop. */
-const SCREENS = [[1920, 950], [1536, 864], [1440, 900], [1280, 720], [1366, 640]];
+/** Screens to present on: a large laptop, two common ones, a shared meeting, and a small laptop’s window, plain and then zoomed in a little. */
+const SCREENS = [[1920, 950], [1536, 864], [1440, 900], [1280, 720], [1366, 640], [1200, 640]];
 
 const files = [];
 (function walk(folder) {

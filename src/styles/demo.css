@@ -579,6 +579,18 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .meters small { display: none; }
   .present .opts { padding-top: 6px; }
 }
+/* A narrow window: the title, the questions and the next project stay on one line */
+@media screen and (min-width: 1181px) and (max-width: 1269px) {
+  .present .bar { gap: 6px 12px; font-size: 15px; }
+  .present .bar__name { font-size: 18px; }
+  .present .bar .btn { padding-inline: 10px; font-size: 15px; }
+}
+/* The same, and short: so do these */
+@media screen and (max-height: 700px) and (min-width: 1181px) and (max-width: 1269px) {
+  .present .matrix .crit { font-size: 14px; letter-spacing: -0.01em; }
+  .present .matrix th:first-child { width: 35%; }
+  .present .key { gap: 4px 13px; font-size: 14.5px; }
+}
 @media (max-width: 1180px) {
   .tape__ruler text.t-l { font-size: 30px; }
   .tape__ruler .full { display: none; }

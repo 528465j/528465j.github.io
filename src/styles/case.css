@@ -29,6 +29,7 @@
   .rep__title { display: grid; place-content: center; font: 700 calc(39 * var(--u)) / 1.1 Verdana, "DejaVu Sans", Geneva, sans-serif; white-space: nowrap; }
   .rep__page--2 .rep__title { justify-content: end; padding-right: calc(12 * var(--u)); }
   .rep__when { display: grid; place-content: center; background: #f3f2f1; font: 700 max(var(--least), calc(20 * var(--u))) / 1 Consolas, Menlo, "DejaVu Sans Mono", monospace; letter-spacing: -0.04em; white-space: nowrap; }
+  .rep__page--2 .rep__when { justify-content: safe center; }
   .rep__by { display: grid; place-content: center; font: italic 400 max(var(--least), calc(21 * var(--u))) / 1 Verdana, "DejaVu Sans", Geneva, sans-serif; white-space: nowrap; }
   .rep__slicer { display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 0 4px; border: 1px solid #605e5c; border-radius: calc(12 * var(--u)); background: linear-gradient(#ffffff, #f7f7f7 60%, #e6e6e6); font: 400 max(var(--least), calc(23 * var(--u))) / 1 Consolas, Menlo, "DejaVu Sans Mono", monospace; }
   .rep__slicer select { width: 100%; min-height: max(calc(24px * var(--k)), calc(46 * var(--u))); padding: 0 0 0 4px; border: 0; border-radius: 2px; background: #ffffff; color: #252423; font: 400 max(var(--least), calc(20 * var(--u))) / 1 "Segoe UI", system-ui, sans-serif; }
@@ -577,7 +578,7 @@
     .present & .parts a { font-size: 18px; }
     .present & .act__board, .present & #model .act__board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) clamp(300px, 25.5vw, 440px); grid-template-rows: minmax(0, 1fr); gap: 30px; align-items: stretch; }
     .present & .act__main { container-type: size; min-height: 380px; }
-    .present & .act__side { gap: clamp(9px, 1.7vh, 18px); }
+    .present & .act__side { order: 0; gap: clamp(9px, 1.7vh, 18px); }
     .present & .act__side h3 { font-size: clamp(23px, 3.5vh, 36px); }
     .present & .act__side p { font-size: clamp(17.5px, 2.5vh, 24px); line-height: 1.38; }
     .present & .act__side .btn { min-height: 44px; font-size: clamp(16.5px, 2.1vh, 20px); }
@@ -623,6 +624,17 @@
     .present & .act__side .ms { padding-block: 8px; }
     .present &.case .tape { --flag: 27px; margin-top: 3px; }
     .present &.case .tape__flag { font-size: 15px; line-height: 18px; }
+    .present & .breaks { padding-top: 9px; }
+    .present & .breaks h4 { margin-bottom: 7px; }
+    .present & .breaks .btns { gap: 6px; }
+  }
+
+  /* A small laptop’s window, zoomed in a little: the row of choices stays on one line */
+  @media screen and (min-width: 1181px) and (max-width: 1269px) {
+    .present & .tracer { gap: 8px 9px; font-size: 15px; }
+    .present & .tracer .tags { gap: 2px; }
+    .present & .tracer select { padding-inline: 3px; font-size: 15px; }
+    .present & .rep :is(.rep__sample, .rep__fresh) { font-family: Archivo, "Arial Narrow", Arial, sans-serif; font-stretch: 78%; letter-spacing: 0; }
   }
 
   /* A high-contrast theme repaints everything. These keep their colours, because the colour says something. */
