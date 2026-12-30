@@ -33,7 +33,7 @@ const RULES: [string, (c: Case, need: number | null) => boolean][] = [
 
 export const checks: CheckSet = {
   title: "Checks on every target",
-  over: `${num(CASES.length)} cases: every store, product and day of June`,
+  over: `${num(CASES.length)} cases (every store, product and day of June)`,
   bug: "Plant a bug: count today as a day still to come",
   run(bug) {
     const needs = CASES.map((c) => required(c.target, c.sold, bug ? c.left + 1 : c.left));
