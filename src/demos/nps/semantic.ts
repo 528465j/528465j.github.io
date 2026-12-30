@@ -58,8 +58,8 @@ export function filters(s: State): string {
   const inQuarter = [...MONTHS.keys()].filter((m) => !quarter || quarterOf(m) === quarter);
   const all = quarter ? `All of Q${quarter}` : "All months";
   return (
-    `<label class="needs-js">Month <select data-k="mm" data-bind="${trend ? "tm" : "m"}"><option value="-1"${month < 0 ? " selected" : ""}>${all}</option>${inQuarter.map((m) => `<option value="${m}"${m === month ? " selected" : ""}>${MONTHS[m]}</option>`).join("")}</select></label>` +
-    `<label class="needs-js">Person <select data-k="mw" data-bind="who"><option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>${TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("")}</select></label>`
+    `<label class="needs-js"><span>Month</span> <select data-k="mm" data-bind="${trend ? "tm" : "m"}"><option value="-1"${month < 0 ? " selected" : ""}>${all}</option>${inQuarter.map((m) => `<option value="${m}"${m === month ? " selected" : ""}>${MONTHS[m]}</option>`).join("")}</select></label>` +
+    `<label class="needs-js"><span>Person</span> <select data-k="mw" data-bind="who"><option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>${TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("")}</select></label>`
   );
 }
 
@@ -145,7 +145,9 @@ export function worked(name: MeasureName, s: State): string {
     if (!t.n) return "No surveys, so there is nothing to work out.";
     if (gap <= 0) return `${cut} × ${num(t.n)} − 100 × ${minus(net)} is under 0, so ${stars} stars is reached. <b>Blank</b>`;
     const exact = gap / (100 - cut);
-    return `(${cut} × ${num(t.n)} − 100 × ${minus(net)}) ÷ (100 − ${cut}) = ${Number.isInteger(exact) ? `<b>${exact}</b>` : `${one(exact)}, rounded up to <b>${Math.ceil(exact)}</b>`}`;
+    const answer = Number.isInteger(exact) ? `<b>${exact}</b>` : `${one(exact)}, rounded up to <b>${Math.ceil(exact)}</b>`;
+    // The blocks are one for each person, so they add up to more than the store on its own would need.
+    return `(${cut} × ${num(t.n)} − 100 × ${minus(net)}) ÷ (100 − ${cut}) = ${answer}${who === undefined ? " for the store as a whole. The chart does this for each person." : ""}`;
   };
   switch (name) {
     case "Volume":
@@ -194,6 +196,13 @@ export function worked(name: MeasureName, s: State): string {
   }
 }
 
+/** A measure that only wraps another says little on its own, so the one it calls follows it. */
+function code(name: MeasureName): string {
+  const { dax, uses } = MEASURES[name];
+  const inner = uses.length === 1 && !dax.startsWith("VAR") ? `<span class="also">\n\n${daxHtml(written(uses[0] as MeasureName))}</span>` : "";
+  return daxHtml(written(name)) + inner;
+}
+
 /** Which charts a measure ends up in. */
 const feeds = (name: MeasureName): number[] => CHARTS.filter((c) => [c.measure, ...c.also].some((m) => chain(m).includes(name))).map((c) => c.n);
 
@@ -206,7 +215,7 @@ export function modelSide(s: State): string {
     `<h3 data-k="h">${name}${m.guess ? ` ${unsure()}` : ""}</h3>` +
     `<p data-k="to" class="feeds">${to.length ? `In ${to.length === 1 ? "chart" : "charts"} ${to.map(at).join(" ")}` : "In the box at the top of every page"}</p>` +
     (m.note ? `<p data-k="note">${m.note}</p>` : "") +
-    `<pre class="ms ms--dax" data-k="dax" tabindex="0" aria-label="${esc(name)} in DAX"><code>${daxHtml(written(name))}</code></pre>` +
+    `<pre class="ms ms--dax" data-k="dax" tabindex="0" aria-label="${esc(name)} in DAX"><code>${code(name)}</code></pre>` +
     `<p data-k="sum" class="worked"><small>${now}</small>${worked(name, s)}</p>` +
     `<a class="btn btn--small" data-k="go-code" data-go="flow" href="#flow" data-set="${patch({ stop: MODEL, fault: "" })}">All its code</a>`
   );

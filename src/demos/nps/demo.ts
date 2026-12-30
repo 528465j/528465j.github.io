@@ -5,10 +5,10 @@ import { dashboardSide } from "./beside.ts";
 import { report } from "./report.ts";
 import { flow, flowSide, flowTape, forms, pullTo } from "./flow.ts";
 import { model, modelSide } from "./semantic.ts";
-import type { Fault } from "./sent.ts";
+import { FABRIC, type Fault } from "./sent.ts";
 import { questions, steps } from "./steps.ts";
 import { table } from "./table.ts";
-import { nine, why, whySide } from "./why.ts";
+import { ALL, nine, why, whySide } from "./why.ts";
 
 export type PartId = "dashboard" | "model" | "flow" | "why";
 
@@ -49,7 +49,7 @@ export interface State extends BaseState {
   whole: boolean;
 }
 
-const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, q: 2, m: 5, tq: 0, tm: -1, who: -1, chart: 1, measure: "", sort: "name", cut: 100, stop: 0, to: 10, answer: 9, fault: "", tab: "clean", ran: "", clue: 0, nine: false, real: [], whole: false };
+const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, q: 2, m: 5, tq: 0, tm: -1, who: -1, chart: 1, measure: "", sort: "name", cut: 100, stop: FABRIC, to: 10, answer: 9, fault: "", tab: "clean", ran: "", clue: ALL, nine: false, real: [], whole: false };
 
 /** The working copy, with a line to pull across it that uncovers the real page. */
 function dashboard(s: State): string {
@@ -63,7 +63,7 @@ function dashboard(s: State): string {
         `<div class="twin__line needs-js" data-k="line"><span>${under ? "Real page, masked" : "Pull to see the real page, masked"}</span></div>`
       : "") +
     `</div>` +
-    (real ? `<button type="button" class="btn btn--small twin__swap needs-js" data-k="swap" aria-pressed="${under}" data-set="${patch({ cut: under ? 100 : 0 })}">Show the real page, masked</button>` : "") +
+    (real ? `<button type="button" class="btn btn--small twin__swap needs-js" data-k="swap" data-set="${patch({ cut: under ? 100 : 0 })}">${under ? "Back to the working copy" : "Show the real page, masked"}</button>` : "") +
     // Without a script there is no line to pull, so the real pages follow in full.
     (s.whole && s.real.length ? `<div class="twin__all" data-k="all"><h3>The real pages, masked</h3>${s.real.map((r, i) => picture(r, "", `all${i}`).replace("<img", '<img loading="lazy"')).join("")}</div>` : "")
   );

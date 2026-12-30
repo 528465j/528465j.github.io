@@ -19,7 +19,7 @@
   .rep__page > *, .rep__navs > * { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
   .rep__page > .rep__navs { position: static; }
 
-  .rep__sample { display: grid; place-content: center; padding: 0 2px; background: #252423; color: #ffffff; font-size: max(calc(10.5px * var(--k)), calc(18 * var(--u))); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .rep__sample { display: grid; place-content: center; padding: 0 2px; background: #252423; color: #ffffff; font-size: max(calc(10.5px * var(--k)), calc(18 * var(--u))); font-family: Archivo, "Arial Narrow", Arial, sans-serif; font-stretch: 78%; line-height: 1.1; font-weight: 700; text-align: center; }
   .rep__fresh { display: grid; place-content: center; border: 1px solid #252423; font: 400 max(calc(10px * var(--k)), calc(20 * var(--u))) / 1.25 DIN, "DIN Alternate", Bahnschrift, "Segoe UI", sans-serif; letter-spacing: -0.02em; text-align: center; white-space: nowrap; }
   .rep__fresh b { font-weight: 600; font-size: 1.08em; text-decoration: underline; }
   .rep__nav { min-height: calc(24px * var(--k)); padding: 0; border: 1px solid #8a8886; border-radius: 3px; background: #ffffff; color: #252423; box-shadow: 1px 2px 4px rgb(0 0 0 / 0.28); font: 700 max(calc(10px * var(--k)), calc(18 * var(--u))) / 1.1 Verdana, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -0.04em; }
@@ -74,7 +74,7 @@
   .rep .ka { --c: #008e1d; }
   .rep__key { position: absolute; display: flex; gap: calc(28 * var(--u)); font-size: max(var(--least), calc(17 * var(--u))); color: #484644; white-space: nowrap; }
   .rep__key i { display: inline-block; width: 0.85em; height: 0.85em; margin-right: 0.35em; border: 1px solid #605e5c; border-radius: 50%; background: var(--c); vertical-align: -0.08em; }
-  .rep__key--foot { left: 0; right: 0; bottom: calc(18 * var(--u)); justify-content: center; }
+  .rep__key--foot { left: 0; right: 0; bottom: calc(18 * var(--u)); gap: calc(20 * var(--u)); justify-content: center; }
   .rep__key--foot i { border-radius: 0; }
   .rep__key--top { right: calc(16 * var(--u)); top: calc(8 * var(--u)); gap: calc(8 * var(--u)); }
 
@@ -159,10 +159,11 @@
 
   /* 7 to 9. Advocates required */
   .blocks-row { position: absolute; inset: 1px calc(7 * var(--u)); display: flex; gap: 2px; }
-  .block { position: relative; flex: 1 1 0; min-width: 0; background: #296912; color: #ffffff; transition: flex-grow 0.35s; }
+  .block { container-type: inline-size; position: relative; flex: 1 1 0; min-width: 0; background: #296912; color: #ffffff; transition: flex-grow 0.35s; }
   .block.many { background: #e68f96; color: #1b1a19; }
-  .block b { position: absolute; left: 5px; top: 4px; font-size: max(calc(12px * var(--k)), calc(22 * var(--u))); font-weight: 700; }
-  .block span { position: absolute; left: 5px; bottom: 5px; font-size: max(calc(12px * var(--k)), calc(20 * var(--u))); }
+  .block :is(b, span) { left: clamp(0px, 50cqi - 0.36em, 5px); }
+  .block b { position: absolute; top: 4px; font-size: max(calc(12px * var(--k)), calc(22 * var(--u))); font-weight: 700; }
+  .block span { position: absolute; bottom: 5px; font-size: max(calc(12px * var(--k)), calc(20 * var(--u))); }
   .none { position: absolute; inset: 0; display: grid; place-content: center; font-size: 14px; }
 
   /* Beside its words on a small laptop, the page is about 800 px wide */
@@ -213,7 +214,8 @@
   .twin { --flag: 30px; --side: calc(var(--cut) * (100% + 14px)); position: relative; margin-top: var(--flag); }
   .twin .rep { box-shadow: 0 0 0 1px var(--rule); }
   .twin__real { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; clip-path: inset(0 0 0 var(--side)); }
-  .twin--open .rep__nav { z-index: 2; }
+  /* The page buttons and the chart numbers work on the real page too */
+  .twin--open :is(.rep__nav, .rep__head .tag) { z-index: 2; }
   .twin__line { position: absolute; top: calc(-1 * var(--flag)); bottom: -8px; left: var(--side); width: 0; z-index: 2; pointer-events: none; }
   .twin__line::before { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; background: var(--mark); }
   .twin__line span { position: absolute; left: 0; top: 0; padding: 2px 10px; border-radius: 2px; background: var(--mark); color: var(--on-mark); font-size: 15.5px; line-height: 24px; font-weight: 750; white-space: nowrap; transform: translateX(calc(var(--cut) * -100%)); }
@@ -236,7 +238,7 @@
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
   .tags .tag { min-width: 34px; min-height: 34px; font-size: 16px; }
   .model { display: grid; grid-template-columns: minmax(0, 1fr) 18.6em; gap: 20px; align-items: start; font-size: 15px; }
-  .star { container: star / inline-size; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; gap: 0 14px; }
+  .star { container: star / inline-size; display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 16fr) minmax(0, 13.5fr); grid-template-rows: auto auto 1fr auto; gap: 0 10px; }
   .look { display: flex; flex-direction: column; grid-row: 1 / 4; }
   .look--calendar { grid-column: 1; }
   .look--consultants { grid-column: 2; }
@@ -307,6 +309,7 @@
   /* ---------- Code in the colours of Microsoft's own editors ---------- */
   .ms { width: 100%; margin: 0; padding: 12px 14px; overflow-x: auto; border: 1px solid light-dark(#c8c6c4, #484644); background: light-dark(#fffffe, #1e1e1e); color: light-dark(#000000, #d4d4d4); font: 400 13.5px/1.5 Consolas, Menlo, "DejaVu Sans Mono", monospace; tab-size: 4; }
   .ms code { font: inherit; }
+  .act__side .ms { font-size: 13px; }
   /* SQL: Fabric's editor. Its red and its grey are a shade darker here, so they can be read on white. */
   .ms--sql .k { color: light-dark(#0000ff, #569cd6); }
   .ms--sql .f { color: light-dark(#c700c7, #ff00ff); }
@@ -438,6 +441,12 @@
   /* ---------- Smaller screens ---------- */
   @media screen and (max-width: 1399px) {
     .model { font-size: 13.75px; }
+    .ed .ms { font-size: 13px; }
+  }
+  /* “June” and “Everyone” say what they are, so the row of choices stays on one line */
+  @media screen and (min-width: 1270px) and (max-width: 1439px) {
+    html:not(.present) & .tracer label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    html:not(.present) & .tracer .tags { gap: 4px; }
   }
   @media screen and (max-width: 1269px) {
     .act__board, #model .act__board { grid-template-columns: minmax(0, 1fr); }
@@ -498,6 +507,7 @@
     .twin :is(.twin__pull, .twin__line) { display: none; }
     .js & .twin__swap { display: inline-flex; margin-top: 12px; }
     .twin--open .rep__page > *:not(.rep__navs) { display: none; }
+    .nums { display: none; }
     .twin__real { position: static; height: auto; clip-path: none; }
 
     .model { grid-template-columns: minmax(0, 1fr); }
@@ -629,6 +639,10 @@
     .present & .breaks .btns { gap: 6px; }
   }
 
+  /* No room for the second formula. It is still under “All its code” */
+  @media screen and (min-width: 1181px) and (max-height: 700px) {
+    .present & .ms .also { display: none; }
+  }
   /* A small laptop’s window, zoomed in a little: the row of choices stays on one line */
   @media screen and (min-width: 1181px) and (max-width: 1269px) {
     .present & .tracer { gap: 8px 9px; font-size: 15px; }

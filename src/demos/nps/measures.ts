@@ -47,7 +47,7 @@ export const TABLES: Table[] = [
   },
   {
     name: "Star targets",
-    row: "One row per star rating",
+    row: "One row per rating",
     columns: [
       { name: "Stars", kind: "number", seen: true, key: true },
       { name: "Score needed", kind: "number" },

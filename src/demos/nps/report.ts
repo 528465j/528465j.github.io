@@ -235,14 +235,16 @@ function head(s: State, page: number, months: number[]): string {
   const month = months.length === 1 ? months[0] : -1;
   const inQuarter = [...MONTHS.keys()].filter((m) => !quarter || quarterOf(m) === quarter);
   const option = (v: number, name: string, on: boolean): string => `<option value="${v}"${on ? " selected" : ""}>${name}</option>`;
+  // Once the real page covers a slicer, nothing should be able to land on it.
+  const under = (b: Box): string => (s.cut * 19.2 < b[0] ? " inert" : "");
   const nav = PAGES.map((p, i) => `<button type="button" class="rep__nav" data-k="n${i}" style="${at(h.nav[i], h.ny, h.nw, h.nh)}" aria-pressed="${i === page}" data-set="${patch({ page: i, chart: 3 * i + 1, measure: "" })}">${p.name}</button>`).join("");
   return (
     `<p class="rep__sample" style="${at(6, h.fresh[1], h.fresh[0] - 12, h.fresh[3])}">Sample data</p>` +
     `<p class="rep__fresh" style="${box(h.fresh)}"><b>Last Refresh</b> ${TODAY.split("-").reverse().join("/")}</p>` +
     `<div class="rep__navs" role="group" aria-label="Report pages">${nav}</div>` +
     `<h3 class="rep__title" style="${box(h.title)}">${PAGES[page].title}</h3><p class="rep__when" style="${box(h.when)}">${periodName(months)}</p>${page === 0 ? `<p class="rep__by" style="${at(857, 158, 220, 28)}">By Consultant</p>` : ""}` +
-    `<label class="rep__slicer" style="${box(h.qtr)}">Qtr <select data-bind="${qk}">${option(0, "All", !quarter)}${option(1, "Q1", quarter === 1)}${option(2, "Q2", quarter === 2)}</select></label>` +
-    `<label class="rep__slicer" style="${box(h.month)}">${h.monthName} <select data-bind="${mk}">${option(-1, "All", month < 0)}${inQuarter.map((m) => option(m, MONTHS[m], m === month)).join("")}</select></label>`
+    `<label class="rep__slicer" style="${box(h.qtr)}"${under(h.qtr)}>Qtr <select data-bind="${qk}">${option(0, "All", !quarter)}${option(1, "Q1", quarter === 1)}${option(2, "Q2", quarter === 2)}</select></label>` +
+    `<label class="rep__slicer" style="${box(h.month)}"${under(h.month)}>${h.monthName} <select data-bind="${mk}">${option(-1, "All", month < 0)}${inQuarter.map((m) => option(m, MONTHS[m], m === month)).join("")}</select></label>`
   );
 }
 

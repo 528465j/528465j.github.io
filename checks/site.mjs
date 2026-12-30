@@ -192,7 +192,7 @@ const faults = async (inside) => {
   return r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")} (${v.nodes.length}) ${v.nodes[0].failureSummary?.split("\n")[1]?.trim() ?? ""}`);
 };
 
-/** On a page with several parts: words that are cut, and anything outside its own box or off the screen that can’t be scrolled to. */
+/** On a page with several parts: words that are cut or run into others, and anything outside its own box or off the screen that can’t be scrolled to. */
 const strays = (presenting) => {
   const out = [];
   const say = (el) => `${el.tagName.toLowerCase()}${typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : ""} "${el.textContent.trim().slice(0, 28)}"`;
@@ -203,6 +203,7 @@ const strays = (presenting) => {
   for (const el of document.querySelectorAll(presenting ? ".act[data-on] *" : ".case *")) {
     if (!el.checkVisibility() || el.closest("svg, [hidden], .sr") || (presenting && el.closest(".act__head"))) continue;
     const s = getComputedStyle(el);
+    if (s.clipPath === "inset(50%)") continue; // Only read aloud, like .sr
     if (/hidden|clip/.test(s.overflowX) && s.display !== "inline" && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !/INPUT|SELECT/.test(el.tagName)) out.push(`${say(el)} is cut by ${el.scrollWidth - el.clientWidth}px`);
     if (scrolls(el) || s.position === "absolute" || el.closest(".tag")) continue;
     const at = el.getBoundingClientRect();
@@ -211,6 +212,36 @@ const strays = (presenting) => {
     const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell");
     const by = box?.getBoundingClientRect();
     if (by && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
+  }
+  // The letters themselves can run on past the box they were given: over the next words, or over the edge of a card.
+  for (const act of document.querySelectorAll(presenting ? ".act[data-on]" : ".act")) {
+    const lines = [];
+    const text = document.createTreeWalker(act, NodeFilter.SHOW_TEXT);
+    while (text.nextNode()) {
+      const el = text.currentNode.parentElement;
+      if (!text.currentNode.data.trim() || el.closest("[hidden], .sr, select, .twin__line") || getComputedStyle(el).clipPath === "inset(50%)" || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const view = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+      for (let a = el; a !== act; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX === "visible") continue;
+        const r = a.getBoundingClientRect();
+        view.left = Math.max(view.left, r.left), view.right = Math.min(view.right, r.right), view.top = Math.max(view.top, r.top), view.bottom = Math.min(view.bottom, r.bottom);
+      }
+      const card = el.closest(".tbl, .ed, .rep__panel, .rep__slicer, .rep__sample, .rep__fresh, .rep__nav button, .btn, .block, .cell")?.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(text.currentNode);
+      for (const r of range.getClientRects()) {
+        const line = { el, left: Math.max(r.left, view.left), right: Math.min(r.right, view.right), top: Math.max(r.top, view.top), bottom: Math.min(r.bottom, view.bottom) };
+        if (line.right - line.left < 1 || line.bottom - line.top < 1) continue;
+        if (card && (line.right > card.right || line.left < card.left)) out.push(`${say(el)} runs over the edge of its card`);
+        lines.push(line);
+      }
+    }
+    lines.sort((a, b) => a.top - b.top);
+    for (const [i, a] of lines.entries()) for (let n = i + 1; n < lines.length && lines[n].top < a.bottom; n++) {
+      const b = lines[n];
+      const deep = Math.min(a.bottom, b.bottom) - b.top;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && deep > 0.5 * Math.min(a.bottom - a.top, b.bottom - b.top)) out.push(`${say(a.el)} runs into ${say(b.el)}`);
+    }
   }
   return [...new Set(out)];
 };

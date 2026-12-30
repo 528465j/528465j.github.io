@@ -30,10 +30,13 @@ export const CLUES: Clue[] = [
   { n: 9, name: "Target projection", ask: "What would 5 stars take?", show: (w) => `<b>${reading(w).need[2]}</b> more advocates` },
 ];
 
+/** Every clue, and who to coach first. */
+export const ALL = CLUES.length + 1;
+
 const cue = (n: number, name: string, ask: string): string => `<div class="cue"><span class="tag">${n}</span><span>${name}<small>${ask}</small></span></div>`;
 
 function pair(s: State): string {
-  const open = s.whole ? CLUES.length + 1 : s.clue;
+  const open = s.clue;
   const people = PAIR.map((w) => `<th scope="col">${TEAM[w]}</th>`).join("");
   const rows = CLUES.map((c, i) => {
     const on = i < open;
@@ -43,7 +46,7 @@ function pair(s: State): string {
   return (
     `<table class="same" data-k="same"><thead><tr><th scope="col"><span class="sr">What the report shows</span></th>${people}</tr></thead><tbody>` +
     `<tr class="on same__score"><th scope="row">${cue(1, "Score", "A plain NPS report stops here")}</th>${PAIR.map((w) => `<td><b>${whole(reading(w).score!)}</b></td>`).join("")}</tr>${rows}</tbody>` +
-    `<tfoot><tr class="${open > CLUES.length ? "on" : ""}"><th scope="row">Coach first</th>${PAIR.map((w) => `<td${w === PAIR[1] && open > CLUES.length ? ' class="pick"' : ""}>${open > CLUES.length ? (w === PAIR[1] ? "<b>K</b>" : "Give it time") : '<span class="hush" aria-hidden="true">?</span>'}</td>`).join("")}</tr></tfoot></table>`
+    `<tfoot><tr class="${open === ALL ? "on" : ""}"><th scope="row">Coach first</th>${PAIR.map((w) => `<td${w === PAIR[1] && open === ALL ? ' class="pick"' : ""}>${open === ALL ? (w === PAIR[1] ? "<b>K</b>" : "Give it time") : '<span class="hush" aria-hidden="true">?</span>'}</td>`).join("")}</tr></tfoot></table>`
   );
 }
 const falls = (who: number): number => {
@@ -53,20 +56,20 @@ const falls = (who: number): number => {
 
 export function whySide(s: State): string {
   const [d, k] = PAIR;
-  const done = s.clue > CLUES.length;
+  const done = s.clue === ALL;
   const lines = [
     `${TEAM[d]} and ${TEAM[k]} both scored ${whole(reading(d).score!)} in June. A plain NPS report says they need the same help.`,
     `${TEAM[k]}’s score rests on ${reading(k).n} surveys, and ${TEAM[d]}’s on ${reading(d).n}. One more bad answer moves ${TEAM[d]} three times as far.`,
     `${TEAM[k]} has slid every month since January. ${TEAM[d]} has climbed.`,
     `${TEAM[d]}’s score jumps about from month to month. ${TEAM[k]}’s doesn’t, so the slide is real.`,
     `${TEAM[k]} is ${count(reading(k).need[2]!, "advocate")} from 5 stars, and ${TEAM[d]} is ${reading(d).need[2]}. That is a target each of them can picture.`,
-    `${TEAM[k]} first: ${reading(k).n} surveys and ${falls(k)} falls in a row. ${TEAM[d]} is on ${reading(d).n} surveys and rising.`,
+    `${TEAM[k]} has ${reading(k).n} surveys behind the score, and ${falls(k)} falls in a row. ${TEAM[d]} has ${reading(d).n}, and is rising.`,
   ];
   return (
-    `<h3 data-k="h">${done ? `Coach ${TEAM[k]} first` : "Same score. Who do you coach first?"}</h3><p data-k="p">${lines[Math.min(s.clue, lines.length - 1)]}</p>` +
+    `<h3 data-k="h">${done ? `Same score. Coach ${TEAM[k]} first.` : "Same score. Who do you coach first?"}</h3><p data-k="p">${lines[Math.min(s.clue, lines.length - 1)]}</p>` +
     `<div class="btns needs-js" data-k="b">` +
     (done
-      ? `<button type="button" class="btn" data-k="next" data-set="${patch({ clue: 0 })}">Ask it again</button>`
+      ? `<button type="button" class="btn" data-k="next" data-set="${patch({ clue: 0 })}">Hide the clues</button>`
       : `<button type="button" class="btn btn--main" data-k="next" data-set="${patch({ clue: s.clue + 1 })}">${s.clue < CLUES.length ? (s.clue ? "Next clue" : "Show a clue") : "So, who first?"}</button>`) +
     `</div>`
   );

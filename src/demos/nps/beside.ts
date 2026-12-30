@@ -57,13 +57,17 @@ export function personWords(s: State): string {
 export function dashboardSide(s: State): string {
   const c = chartOf(s.chart);
   const sent = arrived(s);
+  // Mostly the real page on show: its numbers are masked, so the made-up ones stay out of the words beside it.
+  const real = s.cut < 50 && s.real.length > 0;
   const options = `<option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>` + TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("");
   return (
-    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store">${storeWords(s)}</p>` +
-    (sent ? `<p data-k="sent" class="note">This includes the ${sent.score} you sent ${nameOf(sent.who)}. <button type="button" class="undo" data-set="${patch({ stop: INPUTS })}">Take it out</button></p>` : "") +
+    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store">${real ? "This is the page as I built it, with its names and numbers masked.<span class=\"nums\"> The yellow numbers explain its charts too.</span>" : storeWords(s)}</p>` +
+    (sent && !real ? `<p data-k="sent" class="note">This includes the ${sent.score} you sent ${nameOf(sent.who)}. <button type="button" class="undo" data-set="${patch({ stop: INPUTS })}">Take it out</button></p>` : "") +
     `<div class="btns needs-js" data-k="walk"><button type="button" class="btn btn--main" data-k="b-walk" data-step="1">Walk through it</button></div>` +
-    `<label class="pick needs-js" data-k="pick">Follow one person <select data-bind="who">${options}</select></label>` +
-    `<p data-k="who" class="follow needs-js">${s.who < 0 ? "Or press any bar, slice, line or block." : personWords(s)}</p>` +
+    (real
+      ? ""
+      : `<label class="pick needs-js" data-k="pick">Follow one person <select data-bind="who">${options}</select></label>` +
+        `<p data-k="who" class="follow needs-js">${s.who < 0 ? "Or press any bar, slice, line or block." : personWords(s)}</p>`) +
     `<div class="behind" data-k="behind"><p class="behind__ask"><span class="tag">${c.n}</span> ${esc(c.ask)}</p><p>${esc(c.how)}${c.guess ? ` ${esc(c.guess)} ${unsure()}` : ""}</p>` +
     `<div class="btns"><a class="btn btn--small" data-k="go-model" data-go="model" href="#model">Its tables</a><a class="btn btn--small" data-k="go-flow" data-go="flow" href="#flow" data-set="${patch({ stop: MODEL, fault: "" })}">Its code</a></div></div>`
   );
