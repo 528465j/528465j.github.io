@@ -1,4 +1,5 @@
-// Made-up sales for eight garden centres, eight products and six months. Nothing here comes from Telstra.
+// Made-up sales for eight made-up stores over six months. The products are ones anyone can see for sale on telstra.com.au.
+// The report’s own product list is confidential, so it is not used here, and no figure comes from Telstra.
 import { random } from "../lib/random.ts";
 
 export const MONTHS = ["January", "February", "March", "April", "May", "June"] as const;
@@ -20,16 +21,18 @@ const SIZE = [1.2, 0.7, 1, 0.6, 1.3, 0.5, 1.1, 0.8];
 
 /** Each product in name order, as the report sorts them: its points, Corner’s target for each month, and how much of its target each store tends to sell. */
 const RANGE: [string, number, number[], number[]][] = [
-  ["Compost bins", 10, [28, 28, 30, 34, 34, 34], [1.01, 0.9, 1.02, 0.8, 1.13, 0.99, 0.98, 1.12]],
-  ["Fruit trees", 15, [30, 32, 34, 40, 40, 40], [1.09, 1.12, 1.12, 0.92, 1.1, 1.02, 1.08, 1.16]],
-  ["Garden forks", 10, [26, 26, 28, 30, 30, 30], [0.98, 1.13, 1.2, 1.14, 1.11, 0.8, 1.13, 1.11]],
-  ["Gift cards", 10, [60, 64, 60, 70, 70, 70], [1.11, 0.95, 1.1, 0.97, 1.16, 1.13, 1.02, 1.12]],
-  ["Herb pots", 15, [70, 72, 74, 80, 80, 80], [1.11, 1.11, 1.16, 0.9, 1.13, 1.15, 1.1, 1.11]],
-  ["Hoses", 10, [56, 54, 50, 50, 50, 50], [1.12, 0.85, 1.28, 1.15, 1.12, 0.95, 1.2, 1.12]],
-  ["Planters", 20, [52, 52, 54, 60, 60, 60], [1.12, 0.92, 0.945, 0.75, 1.14, 1.12, 1.1, 1.12]],
-  ["Raised beds", 10, [7, 7, 7, 8, 8, 8], [0.6, 0.7, 0.62, 1.2, 0.7, 0.9, 0.55, 1.12]],
+  ["Accessories", 10, [70, 72, 74, 80, 80, 80], [1.11, 1.11, 1.16, 0.9, 1.13, 1.15, 1.1, 1.11]],
+  ["Mobile plans", 20, [52, 52, 54, 60, 60, 60], [1.12, 0.92, 0.945, 0.75, 1.14, 1.12, 1.1, 1.12]],
+  ["nbn plans", 15, [30, 32, 34, 40, 40, 40], [1.09, 1.12, 1.12, 0.92, 1.1, 1.02, 1.08, 1.16]],
+  ["Phones", 15, [56, 54, 50, 50, 50, 50], [1.12, 0.85, 1.28, 1.15, 1.12, 0.95, 1.2, 1.12]],
+  ["Pre-Paid plans", 10, [60, 64, 60, 70, 70, 70], [1.11, 0.95, 1.12, 0.97, 1.16, 1.13, 1.02, 1.12]],
+  ["Satellite plans", 10, [7, 7, 7, 8, 8, 8], [0.6, 0.7, 0.62, 1.2, 0.7, 0.9, 0.55, 1.12]],
+  ["Smartwatches", 10, [26, 26, 28, 30, 30, 30], [0.98, 1.13, 1.2, 1.14, 1.11, 0.8, 1.13, 1.11]],
+  ["Tablets", 10, [28, 28, 30, 34, 34, 34], [1.01, 0.9, 1.02, 0.8, 1.13, 0.99, 0.98, 1.12]],
 ];
 export const PRODUCTS = RANGE.map(([name]) => name);
+/** A name with a place to break its longest word, for a narrow column. */
+export const soft = (name: string): string => name.replace(/^(Acces)(?=sories)|^(Smart)(?=watches)/, "$&\u00ad");
 export const POINTS = RANGE.map(([, points]) => points);
 /** Star rating and the points it takes. The cut-offs are made up. */
 export const STARS: [number, number][] = [[1, 20], [2, 40], [3, 60], [4, 85], [5, 100]];

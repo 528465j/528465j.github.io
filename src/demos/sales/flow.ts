@@ -2,9 +2,9 @@
 import { editor, play, sheet } from "../lib/editor.ts";
 import { count, esc, num, patch } from "../lib/html.ts";
 import { daxHtml, sqlHtml } from "../lib/microsoft.ts";
-import { lower, pick, productWords, several, some, starsName } from "./beside.ts";
+import { pick, productWords, several, some, starsName } from "./beside.ts";
 import { PAGES, chartOf, unsure } from "./charts.ts";
-import { DAYS, JUNE, MONTHS, POINTS, PRODUCTS, SOLD, STORES, TARGETS, storeId } from "./data.ts";
+import { DAYS, JUNE, MONTHS, POINTS, PRODUCTS, SOLD, STORES, TARGETS, soft, storeId } from "./data.ts";
 import type { State } from "./demo.ts";
 import { MEASURES, down, written as typed } from "./measures.ts";
 import { monthsName, monthsOf, pointsOf, read, readAll, span, starsOf, type Reading, type Span } from "./model.ts";
@@ -85,7 +85,7 @@ function sourceWindow(id: string, app: string, name: string, columns: string[], 
 function threeSources(s: State): string {
   const own = mine(s);
   const all = upTo(s.day);
-  const orders: Row[] = [...all.slice(own.length - 8), ...own].map((o) => ({ cells: [o.id, storeId(o.store), o.product, o.units, o.status], mine: own.includes(o) }));
+  const orders: Row[] = [...all.slice(own.length - 8), ...own].map((o) => ({ cells: [o.id, storeId(o.store), soft(o.product), o.units, o.status], mine: own.includes(o) }));
   const core = s.fault !== "other";
   // The sheet is scrolled to this product. Its three months of the quarter add up to the target on the map.
   const asked: Row[] = PRODUCTS.flatMap((name, p) => MONTHS.map((month, m) => ({ cells: [month.slice(0, 3), STORES[s.store], name, TARGETS[s.store][p][m]], lit: core && p === s.to && quarter(s).months.includes(m) })));
@@ -159,7 +159,7 @@ function daxWindow(s: State): string {
     }),
     right: [1, 2],
     empty: "",
-    status: `${STORES[s.store]}, ${product === undefined ? "all eight products" : PRODUCTS[product]}, ${monthsName(time.months)}. Red marks what this sale changed.`,
+    status: `${STORES[s.store]}, ${product === undefined ? "all eight products" : PRODUCTS[product]}, ${monthsName(time.months)}. Blue marks what this sale changed.`,
   });
 }
 

@@ -13,7 +13,7 @@ export const PAGES: Page[] = [
 ];
 
 export interface Chart {
-  /** Its yellow number. */
+  /** Its blue number. */
   n: number;
   /** The page it is on. The star rating is on all three. */
   page: number | null;

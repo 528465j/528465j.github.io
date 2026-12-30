@@ -13,7 +13,7 @@ export interface Order {
   loaded: string;
 }
 /** Something the stores sell that has no target. */
-export const OTHER = "Buckets";
+export const OTHER = "Speakers";
 const two = (n: number): string => String(n).padStart(2, "0");
 const orderId = (n: number): string => `SO-${20000 + n}`;
 export const dateOf = (day: number, month = JUNE): string => `${YEAR}-${two(month + 1)}-${two(day)}`;

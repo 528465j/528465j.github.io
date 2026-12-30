@@ -16,8 +16,13 @@ demo: sales
 real:
   - t: "Real"
     d: "The report: its three pages, eight charts, names, layout and colours, and the route through Microsoft Fabric. On screen, the dashboard also shows its real pages, masked due to NDA."
+  - t: "Public"
+    d: "The product names. They come from Telstra’s public website, because the report’s own list is confidential."
+    paper: false
+    links:
+      - { t: "telstra.com.au", url: "https://www.telstra.com.au/" }
   - t: "Made up"
-    d: "The garden centres, their products, and every order, target, cohort, point and star cut-off."
+    d: "The stores, and every order, target, cohort, point and star cut-off."
   - t: "Worked out from the pictures"
     d: "The semantic model and the DAX. They give what the charts show, but the original may be written another way."
   - t: "Written for this page"

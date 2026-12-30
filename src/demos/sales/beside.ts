@@ -9,9 +9,11 @@ import { MODEL, SOURCES, arrived } from "./sent.ts";
 import { percent } from "./values.ts";
 
 export const list = (names: string[]): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
-export const lower = (product: number): string => PRODUCTS[product].toLowerCase();
-/** “2 planters”, or “1 planter”. */
-export const several = (n: number, name: string): string => `${num(n)} ${name.toLowerCase().replace(n === 1 ? /s$/ : "", "")}`;
+/** “2 mobile plans”, “1 smartwatch” or “1 accessory”. Pre-Paid keeps the capitals that Telstra gives it. */
+export function several(n: number, name: string): string {
+  const many = name.replace(/^[A-Z](?=[a-z]+\b(?!-))/, (first) => first.toLowerCase());
+  return `${num(n)} ${n === 1 ? many.replace(/ies$/, "y").replace(/(?<=ch)es$|s$/, "") : many}`;
+}
 export const some = (n: number, product: number): string => several(n, PRODUCTS[product]);
 export const starsName = (n: number): string => (n ? count(n, "star") : "no stars");
 const names = (rows: Reading[]): string => list(rows.map((r) => r.name));
@@ -69,7 +71,7 @@ export function dashboardSide(s: State): string {
   // Mostly the real page on show: its numbers are masked, so the made-up ones stay out of the words beside it.
   const real = s.cut < 50 && s.real.length > 0;
   return (
-    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store"${s.product < 0 || real ? "" : ' class="yields"'}>${real ? 'This is the page as I built it, with its names and numbers masked.<span class="nums"> The yellow numbers explain its charts too.</span>' : storeWords(s)}</p>` +
+    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store"${s.product < 0 || real ? "" : ' class="yields"'}>${real ? 'This is the page as I built it, with its names and numbers masked.<span class="nums"> The blue numbers explain its charts too.</span>' : storeWords(s)}</p>` +
     (sale && !real ? `<p data-k="sent" class="note">This includes the ${some(sale.units, sale.product)} you sold. <button type="button" class="undo" data-set="${patch({ stop: SOURCES })}">Take ${sale.units === 1 ? "it" : "them"} out</button></p>` : "") +
     `<div class="btns needs-js" data-k="walk"><button type="button" class="btn btn--main" data-k="b-walk" data-step="1">Walk through it</button><button type="button" class="btn" data-k="b-play" data-play>${s.play ? "Stop" : "Play June"}</button></div>` +
     (real

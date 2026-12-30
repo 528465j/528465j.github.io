@@ -20,42 +20,42 @@ import { DAY, STORE, TRIO, points, reading, sold, tallies, times } from "./why.t
 await trial("sales");
 
 const QUARTER = span(monthsOf(2, -1), DAY);
-const [RAISED, PLANTERS, COMPOST] = TRIO;
+const [SATELLITE, MOBILE, TABLETS] = TRIO;
 const text = (html: string): string => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const at = (set: object) => ({ ...demo.initial, ...set });
 
 test("sales: the made-up stores tell the story the page tells", () => {
-  assert.deepEqual([STORES[STORE], ...TRIO.map((p) => PRODUCTS[p])], ["Corner", "Raised beds", "Planters", "Compost bins"]);
-  assert.deepEqual([demo.initial.store, demo.initial.day, demo.initial.to], [STORE, DAY, PLANTERS]);
-  // These three are the only ones behind, and Raised beds are the furthest
+  assert.deepEqual([STORES[STORE], ...TRIO.map((p) => PRODUCTS[p])], ["Corner", "Satellite plans", "Mobile plans", "Tablets"]);
+  assert.deepEqual([demo.initial.store, demo.initial.day, demo.initial.to], [STORE, DAY, MOBILE]);
+  // These three are the only ones behind, and Satellite plans are the furthest
   const behind = readAll(STORE, QUARTER).filter((r) => !r.reached).sort((a, b) => a.reach - b.reach);
   assert.deepEqual(behind.map((r) => r.product), [...TRIO]);
   // One is out of reach, one takes about twice its rate, and one gets there alone
-  assert.ok(times(RAISED) > 9 && times(PLANTERS) > 1.8 && times(PLANTERS) < 2.2 && times(COMPOST) < 1);
-  assert.ok(reading(RAISED).pace < 0.7 && reading(PLANTERS).pace > 0.9 && reading(PLANTERS).pace < 1 && reading(COMPOST).pace > 1);
-  // Everyone is behind on Raised beds. Stores like Corner reach their target for Planters.
-  assert.ok(Math.abs(reading(RAISED).cohort - reading(RAISED).reach) < 0.02 && reading(PLANTERS).cohort >= 1);
-  // Planters have sold more every month since January, and Raised beds still sell one of two numbers
-  assert.ok(sold(PLANTERS).length === JUNE && sold(PLANTERS).every((n, i, all) => !i || n > all[i - 1]));
-  assert.equal(Math.max(...sold(RAISED)) - Math.min(...sold(RAISED)), 1);
-  // Only Planters bring another star
-  assert.deepEqual([undefined, RAISED, PLANTERS].map((p) => starsOf(points(p))), [3, 3, 4]);
-  assert.equal(POINTS[PLANTERS], 2 * POINTS[RAISED]);
+  assert.ok(times(SATELLITE) > 9 && times(MOBILE) > 1.8 && times(MOBILE) < 2.2 && times(TABLETS) < 1);
+  assert.ok(reading(SATELLITE).pace < 0.7 && reading(MOBILE).pace > 0.9 && reading(MOBILE).pace < 1 && reading(TABLETS).pace > 1);
+  // Everyone is behind on Satellite plans. Stores like Corner reach their target for Mobile plans.
+  assert.ok(Math.abs(reading(SATELLITE).cohort - reading(SATELLITE).reach) < 0.02 && reading(MOBILE).cohort >= 1);
+  // Mobile plans have sold more every month since January, and Satellite plans still sell one of two numbers
+  assert.ok(sold(MOBILE).length === JUNE && sold(MOBILE).every((n, i, all) => !i || n > all[i - 1]));
+  assert.equal(Math.max(...sold(SATELLITE)) - Math.min(...sold(SATELLITE)), 1);
+  // Only Mobile plans bring another star
+  assert.deepEqual([undefined, SATELLITE, MOBILE].map((p) => starsOf(points(p))), [3, 3, 4]);
+  assert.equal(POINTS[MOBILE], 2 * POINTS[SATELLITE]);
   assert.equal(starsOf(pointsOf(readAll(STORE, QUARTER))), 3);
   const n = tallies(at({}));
   assert.equal(n.met + n.close + n.short, STORES.length * PRODUCTS.length);
 });
 
 test("sales: what the questions say about June is true", () => {
-  assert.deepEqual([called(3), called(7)], [24, 53]);
+  assert.deepEqual([called(3), called(7)], [35, 57]);
   assert.ok(![1, 2, 3].some((d) => [0, 6].includes(weekday(JUNE, d))), "June has to start on weekdays");
   const average = (day: number): number => {
     const days = Array.from({ length: DAYS[JUNE] }, (_, i) => i + 1).filter((d) => weekday(JUNE, d) === day);
     return days.reduce((n, d) => n + SOLD.flat().reduce((m, months) => m + months[JUNE][d] - months[JUNE][d - 1], 0), 0) / days.length;
   };
   assert.ok(Math.abs(average(6) / average(2) - 2) < 0.2, "a Saturday sells about twice as much as a Tuesday");
-  // The rate Planters need went up in a week, because too few were sold in it
-  const need = (day: number): number => read(STORE, PLANTERS, span(monthsOf(2, -1), day)).need!;
+  // The rate Mobile plans need went up in a week, because too few were sold in it
+  const need = (day: number): number => read(STORE, MOBILE, span(monthsOf(2, -1), day)).need!;
   assert.ok(need(DAY) > need(DAY - 7) + 0.5);
   assert.equal(required(180, 169, 0), 11);
 });
@@ -134,8 +134,8 @@ test("sales: an order that shouldn’t count stops at Fabric, and a good one rea
   }
   for (const fault of ["", "twice"] as const) {
     const s = at({ fault, stop: sendTo(at({ fault }), HUDDLE).stop });
-    assert.deepEqual(arrived(s), { store: STORE, product: PLANTERS, units: 2 });
-    assert.equal(read(STORE, PLANTERS, QUARTER, arrived(s)).sold - read(STORE, PLANTERS, QUARTER).sold, 2);
+    assert.deepEqual(arrived(s), { store: STORE, product: MOBILE, units: 2 });
+    assert.equal(read(STORE, MOBILE, QUARTER, arrived(s)).sold - read(STORE, MOBILE, QUARTER).sold, 2);
   }
   // Loaded twice, the older copy is left out and the units stay as they were
   assert.deepEqual(expected("daily", at({ fault: "twice" })), expected("daily", at({})));

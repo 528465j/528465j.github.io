@@ -2,7 +2,7 @@
 import { at, smooth, spread, tiles } from "../lib/drawing.ts";
 import { esc, patch } from "../lib/html.ts";
 import { CHARTS, PAGES, chartOf } from "./charts.ts";
-import { JUNE, MONTHS, POINTS, PRODUCTS, STARS, STORES, quarterOf } from "./data.ts";
+import { JUNE, MONTHS, POINTS, PRODUCTS, STARS, STORES, quarterOf, soft } from "./data.ts";
 import type { State } from "./demo.ts";
 import { course, monthsName, monthsOf, pointsOf, readAll, span, starsOf, type Month, type Reading, type Span } from "./model.ts";
 import { arrived } from "./sent.ts";
@@ -63,7 +63,7 @@ function daily(s: State, all: Reading[]): string {
       const colour = `color-mix(in srgb, #de6a73 ${((100 * r.need!) / list[0].need!).toFixed(0)}%, #ffffff)`;
       return (
         `<div class="tile${dim(s, r.product)}" data-k="d${r.product}" style="left:${wide(x / 663)};top:${wide(y / 365)};width:${wide(w / 663)};height:${wide(h / 365)}"${mark(s, r.product, `${r.name}: ${r.need!.toFixed(1)} a day|${r.target - r.sold} still to sell`)}>` +
-        `<div style="background:${colour}"><b>${r.name}</b><span>${r.need!.toFixed(2)}</span></div></div>`
+        `<div style="background:${colour}"><b>${soft(r.name)}</b><span>${r.need!.toFixed(2)}</span></div></div>`
       );
     })
     .join("");

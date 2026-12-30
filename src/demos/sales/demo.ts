@@ -2,7 +2,7 @@ import { esc, patch } from "../lib/html.ts";
 import { guide } from "../lib/side.ts";
 import type { BaseState, Demo } from "../lib/types.ts";
 import { dashboardSide } from "./beside.ts";
-import { STORES } from "./data.ts";
+import { PRODUCTS, STORES } from "./data.ts";
 import { dayTape } from "./day.ts";
 import { flow, flowSide, map } from "./flow.ts";
 import { report } from "./report.ts";
@@ -53,8 +53,8 @@ export interface State extends BaseState {
   whole: boolean;
 }
 
-const [CORNER, PLANTERS] = [STORES.indexOf("Corner"), 6];
-const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, store: CORNER, q: 2, m: -1, tq: 0, tm: -1, day: 24, play: false, product: -1, chart: 1, measure: "", cut: 100, stop: FABRIC, to: PLANTERS, units: 2, fault: "", tab: "daily", ran: "", clue: ALL, board: false, real: [], whole: false };
+const [CORNER, MOBILE] = [STORES.indexOf("Corner"), PRODUCTS.indexOf("Mobile plans")];
+const initial: State = { step: 0, chip: "", ask: 0, part: "dashboard", page: 0, store: CORNER, q: 2, m: -1, tq: 0, tm: -1, day: 24, play: false, product: -1, chart: 1, measure: "", cut: 100, stop: FABRIC, to: MOBILE, units: 2, fault: "", tab: "daily", ran: "", clue: ALL, board: false, real: [], whole: false };
 
 /** The working copy, with a line to pull across it that uncovers the real page. */
 function dashboard(s: State): string {
@@ -77,9 +77,9 @@ function dashboard(s: State): string {
 export const demo: Demo<State> = {
   id: "sales",
   initial,
-  data: "eight made-up garden centres, eight made-up products and made-up star cut-offs. None of the figures are Telstra’s.",
+  data: "eight made-up stores, and eight products from Telstra’s public website. Every sale, target and star cut-off is made up.",
   parts: [
-    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up stores, products and sales.", how: "It refreshed every day, so the tape moves it one morning at a time. Press a yellow number to see how that chart works." },
+    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up stores and made-up sales.", how: "It refreshed every day, so the tape moves it one morning at a time. Press a blue number to see how that chart works." },
     { id: "model", name: "Semantic model", title: "The semantic model", lede: "Sales and targets sit in two tables that never touch. They meet in the three tables they share, rebuilt from the masked pictures." },
     { id: "flow", name: "Data flow", title: "The data flow", lede: "One sale, from Salesforce to the huddle that plans the next one.", how: "Make a sale, and send it on." },
     { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "A percentage says how far behind a product is. It doesn’t say whether to push it today." },

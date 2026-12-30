@@ -11,10 +11,13 @@ import { held, saleOf } from "./sent.ts";
 /** Why an order stays out of the report, or nothing. `later` is the next row in the export. */
 const reason = (o: Order, later?: Order): string => (later?.id === o.id ? "An older copy" : o.status === "Cancelled" ? "Cancelled" : o.product === OTHER ? "Not a core product" : "");
 
+/** The products in the order SQL sorts them: capitals first, so nbn comes last. */
+const SORTED = PRODUCTS.map((name, p) => ({ name, p })).sort((a, b) => (a.name < b.name ? -1 : 1));
+
 /** What each query should give, worked out from the report’s own numbers and without any SQL. */
 export function expected(tab: Query, s: State): Answer[] {
   if (tab === "targets")
-    return [...MONTHS.keys()].reverse().flatMap((m) => STORES.flatMap((_, store) => PRODUCTS.map((CoreProduct, p) => ({ MonthStart: dateOf(1, m), StoreID: storeId(store), CoreProduct, Units: TARGETS[store][p][m] }))));
+    return [...MONTHS.keys()].reverse().flatMap((m) => STORES.flatMap((_, store) => SORTED.map(({ name, p }) => ({ MonthStart: dateOf(1, m), StoreID: storeId(store), CoreProduct: name, Units: TARGETS[store][p][m] }))));
   if (tab === "out") {
     const all = [...upTo(s.day), ...mine(s)];
     return all.flatMap((o, i) => (reason(o, all[i + 1]) ? [{ OrderID: o.id, StoreID: storeId(o.store), Product: o.product, Units: o.units, Reason: reason(o, all[i + 1]) }] : [])).reverse();
@@ -22,9 +25,9 @@ export function expected(tab: Query, s: State): Answer[] {
   const sale = held(s) ? undefined : saleOf(s);
   return Array.from({ length: Math.min(s.day, DAYS[JUNE]) }, (_, i) => s.day - i).flatMap((day) =>
     STORES.flatMap((_, store) =>
-      PRODUCTS.flatMap((CoreProduct, p) => {
+      SORTED.flatMap(({ name, p }) => {
         const Units = SOLD[store][p][JUNE][day] - SOLD[store][p][JUNE][day - 1] + (sale && day === s.day && sale.store === store && sale.product === p ? sale.units : 0);
-        return Units ? [{ OrderDate: dateOf(day), StoreID: storeId(store), CoreProduct, Units }] : [];
+        return Units ? [{ OrderDate: dateOf(day), StoreID: storeId(store), CoreProduct: name, Units }] : [];
       }),
     ),
   );
