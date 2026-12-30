@@ -82,7 +82,7 @@ function path(s: State, size: Size, lift: number): string {
   const told = points.map((v, n) => `${n ? order(s)[n - 1].name : "Raw"}: ${signed(v)}`).join(". ");
   return (
     `<div class="path-up" data-k="path" role="img" aria-label="June against May after each fix. ${told}.">` +
-    // Near the left end, the words step clear of the red line.
+    // Near the left end, the words step clear of the marker.
     `<div class="level" data-k="level" style="top:${y(0).toFixed(1)}px"><span${s.n < 2 ? ` style="left:calc(${((100 * s.n) / END).toFixed(3)}% + 9px)"` : ""}>Level with May</span></div>` +
     `<svg data-k="line" viewBox="0 0 ${size.track} ${lift}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${line(s.n, ALL, "later")}${line(0, s.n, "done")}</svg>${spots}</div>`
   );

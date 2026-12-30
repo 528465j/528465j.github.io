@@ -1,5 +1,6 @@
-/* Tape measure. Black type on a white sheet and a grey stage.
-   Yellow marks what you can move. Red marks where you are. Nothing else is coloured. */
+/* Tape measure, in blue: blue on white in the light theme, blue on black in the dark one. Nothing else is coloured.
+   Blue marks what you can press or move, and what a picture points at.
+   The marker on the tape is black in the light theme and white in the dark one, so it always stands out from the blue. */
 
 @font-face {
   font-family: Archivo;
@@ -11,18 +12,18 @@
 
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#ffffff, #151514);
-  --stage: light-dark(#e3e3dd, #242422);
-  --sheet: light-dark(#ffffff, #1b1b19);
-  --ink: light-dark(#141412, #f4f3ee);
-  --quiet: light-dark(#54544e, #bdbcb4);
-  --rule: light-dark(#cfcfc8, #474743);
-  --mark: light-dark(#cf1020, #ff6a5c);
-  --on-mark: light-dark(#ffffff, #151514);
-  --tape: #ffd21e;
-  --on-tape: #141412;
-  --mid: light-dark(#6d6d66, #a3a29a);
-  --low: light-dark(#a9a9a1, #6a6964);
+  --ground: light-dark(#ffffff, #0a0b0d);
+  --stage: light-dark(#e9edf6, #17191e);
+  --sheet: light-dark(#ffffff, #0f1114);
+  --ink: light-dark(#0d1017, #f3f5fa);
+  --quiet: light-dark(#4a5162, #b4bac8);
+  --rule: light-dark(#cbd2e0, #3c4250);
+  --blue: light-dark(#0a4dff, #2a64ff);
+  --on-blue: #ffffff;
+  --mark: light-dark(#0a4dff, #6493ff);
+  --lit: light-dark(#c8d7ff, #1c3170);
+  --mid: light-dark(#666e80, #9aa2b3);
+  --low: light-dark(#a3abbb, #636b7b);
   --pad: max(clamp(18px, 4.45vw, 72px), env(safe-area-inset-left, 0px));
   --gap: clamp(28px, 4vw, 56px);
 }
@@ -60,7 +61,7 @@ html:not(.js) .needs-js { display: none !important; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 9px 20px; border: 2px solid var(--ink); border-radius: 3px; background: none; color: var(--ink); font-weight: 750; line-height: 1.2; text-decoration: none; }
 .btn:hover { background: var(--ink); color: var(--ground); }
 .btn--main { background: var(--ink); color: var(--ground); }
-.btn--main:hover { background: var(--mark); border-color: var(--mark); color: var(--on-mark); }
+.btn--main:hover { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .btn[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
 .btn--small { min-height: 44px; padding: 6px 14px; }
 .btn:disabled { opacity: 0.38; cursor: default; background: none; color: inherit; }
@@ -93,7 +94,7 @@ html:not(.js) .needs-js { display: none !important; }
 .routes p { font-weight: 700; margin-right: 6px; }
 .routes__own { display: inline-flex; align-items: center; min-height: 48px; margin-left: 8px; font-weight: 700; }
 .first { display: flex; flex-wrap: wrap; gap: 20px 56px; align-items: stretch; margin-top: 44px; }
-.first__fig { flex: 1 1 460px; padding: 32px; background: var(--tape); border-radius: 3px; display: flex; justify-content: center; align-items: center; }
+.first__fig { flex: 1 1 460px; padding: 32px; background: var(--blue); border-radius: 3px; display: flex; justify-content: center; align-items: center; }
 .first__list { flex: 1 1 480px; }
 .first h3 { font-size: clamp(31px, 2.9vw, 42px); line-height: 1.05; font-weight: 830; letter-spacing: -0.016em; }
 .kind__line { margin: 8px 0 12px; font-size: 17px; line-height: 1.45; color: var(--quiet); max-width: 50ch; }
@@ -138,15 +139,14 @@ html:not(.js) .needs-js { display: none !important; }
 .edu li span { display: block; color: var(--quiet); font-size: 15.5px; }
 
 /* Footer */
-.foot { margin-top: clamp(56px, 6vw, 88px); background: var(--tape); color: var(--on-tape); padding: 40px var(--pad) 40px; }
+.foot { margin-top: clamp(56px, 6vw, 88px); background: var(--blue); color: var(--on-blue); padding: 40px var(--pad) 40px; }
 .foot__ask { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 48px; }
 .foot h2 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.04; font-weight: 840; letter-spacing: -0.02em; }
-.foot .btn { border-color: var(--on-tape); color: var(--on-tape); }
-.foot .btn:hover { background: var(--on-tape); color: var(--tape); }
-.foot .btn--main { background: var(--on-tape); color: #ffffff; }
-.foot .btn--main:hover { background: #ffffff; border-color: #ffffff; color: var(--on-tape); }
-.foot :focus-visible { outline-color: var(--on-tape); }
-.foot__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--on-tape); line-height: 1.45; }
+.foot .btn { border-color: var(--on-blue); color: var(--on-blue); }
+.foot .btn:hover, .foot .btn--main { background: var(--on-blue); color: var(--blue); }
+.foot .btn--main:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.foot :focus-visible { outline-color: var(--on-blue); }
+.foot__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--on-blue); line-height: 1.45; }
 .foot a:not(.btn) { color: inherit; }
 
 /* Inside pages */

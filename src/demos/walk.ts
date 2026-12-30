@@ -58,7 +58,7 @@ function view(s: WalkState, size: Size): View {
   const rows = s.order.map((id, i) => row(s, id, i));
   return {
     say: `In ${mark(`${minutes} minutes`)}: ${ids.map((id) => esc(demoFor(id)!.name)).join(", then ")}.`,
-    work: `${count(s.n, "demo")}, with ${EACH} minutes for each. Pull the red line to change how long you have.`,
+    work: `${count(s.n, "demo")}, with ${EACH} minutes for each. Pull the marker to change how long you have.`,
     tape: {
       ticks,
       handles: [{ key: "time", at: minutes / span, flag: `${minutes} minutes`, name: "Time you have, in minutes", value: minutes, min: 0, max: span, step: EACH }],

@@ -74,9 +74,9 @@ export const demo: Demo<State> = {
   initial,
   data: "18 made-up people, 1,782 made-up surveys and made-up star cut-offs. None of the figures are Telstra’s.",
   parts: [
-    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up people and surveys.", how: "Press a yellow number to see how that chart works." },
+    { id: "dashboard", name: "Dashboard", title: "The dashboard", lede: "A working copy of the real report, on made-up people and surveys.", how: "Press a blue number to see how that chart works." },
     { id: "model", name: "Semantic model", title: "The semantic model", lede: "One set of tables and measures behind all nine charts, rebuilt from the masked pictures." },
-    { id: "flow", name: "Data flow", title: "The data flow", lede: "One customer’s answer, from the file it arrives in to the huddle that acts on it.", how: "Pull the red line, or send it on." },
+    { id: "flow", name: "Data flow", title: "The data flow", lede: "One customer’s answer, from the file it arrives in to the huddle that acts on it.", how: "Pull the marker, or send it on." },
     { id: "why", name: "Why it’s useful", title: "Why it’s useful", lede: "A score says where someone is. It doesn’t say why, which way they are going, or what to do about it." },
   ],
   view(s) {

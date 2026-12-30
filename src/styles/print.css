@@ -4,7 +4,7 @@
 .paper { display: none; }
 
 @media print {
-  :root, :root[data-theme] { color-scheme: light; --pad: 0px; --gap: 9mm; --ink: #000000; --quiet: #3d3d39; --stage: #ffffff; }
+  :root, :root[data-theme] { color-scheme: light; --pad: 0px; --gap: 9mm; --ink: #000000; --quiet: #3a3f4c; --stage: #ffffff; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
   /* Nested in html so these win over the screen styles, whichever file loads last. */
@@ -38,7 +38,6 @@
     .tape__ruler text.brief { display: inline; }
     .tape__ruler text.t-l { font-size: 14pt; }
     .tape__ruler text.t-m { font-size: 7.6pt; }
-    .tape__off { background: #ffffff; }
     .heap b { font-size: 7.8pt; }
     .board { display: block; }
     .sheet { display: block; margin: 0; padding: 0 0.6mm; }
@@ -49,7 +48,7 @@
     .sheet .asked__map svg.book[data-chart] { position: static; height: auto; }
     .strip { height: 4.6mm; }
     .cap { margin-bottom: 1mm; font-size: 9pt; }
-    .zone { fill: #ececea; opacity: 1; }
+    .zone { fill: #e9edf6; opacity: 1; }
     .sheet table { font-size: 9pt; }
     .sheet :is(tbody, tfoot, thead) tr { height: auto; }
     .sheet table :is(th, td) { height: auto; padding-block: 0.5mm; font-size: 8.8pt; }

@@ -45,10 +45,10 @@
   .rep__panel--6 .rep__head { padding-right: 28px; }
   .rep__plot { position: relative; flex: 1 1 0; min-height: 0; }
 
-  /* Yellow marks what the visitor can press that the real report doesn't have */
-  .tag { position: relative; display: inline-grid; place-content: center; min-width: 24px; min-height: 24px; padding: 0 6px; border: 2px solid #141412; border-radius: 2px; background: var(--tape); color: var(--on-tape); font: 800 14px/1 Archivo, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
-  .tag:hover { background: #ffffff; }
-  .tag[aria-pressed="true"] { background: var(--mark); color: var(--on-mark); }
+  /* Blue marks what the visitor can press that the real report doesn't have */
+  .tag { position: relative; display: inline-grid; place-content: center; min-width: 24px; min-height: 24px; padding: 0 6px; border: 2px solid var(--blue); border-radius: 2px; background: var(--blue); color: var(--on-blue); font: 800 14px/1 Archivo, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  .tag:hover { background: var(--on-blue); color: var(--blue); }
+  .tag[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--ground); }
   .rep__head .tag { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); min-width: max(calc(24px * var(--k)), calc(38 * var(--u))); min-height: 24px; height: max(calc(24px * var(--k)), calc(36 * var(--u))); border-color: #ffffff; font-size: max(calc(13px * var(--k)), calc(22 * var(--u))); }
   .rep__head .tag::after { content: ""; position: absolute; inset: -3px; }
 
@@ -174,12 +174,12 @@
 
   /* ---------- The page: parts that share one selection, and a tape that moves between them ---------- */
   &.case { position: relative; padding: 0 0 clamp(48px, 5vw, 76px); }
-  .parts { --at: 0; position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 54px; padding-inline: var(--pad); background: var(--tape); color: var(--on-tape); }
-  .parts a { display: flex; align-items: center; padding: 0 12px 8px; border-left: 3px solid #141412; background: repeating-linear-gradient(90deg, #141412 0 2px, transparent 2px 14px) -3px 100% / 100% 9px no-repeat; color: inherit; font-weight: 750; font-size: 17px; line-height: 1.15; text-decoration: none; }
+  .parts { --at: 0; position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 54px; padding-inline: var(--pad); background: var(--blue); color: var(--on-blue); }
+  .parts a { display: flex; align-items: center; padding: 0 12px 8px; border-left: 3px solid var(--on-blue); background: repeating-linear-gradient(90deg, var(--on-blue) 0 2px, transparent 2px 14px) -3px 100% / 100% 9px no-repeat; color: inherit; font-weight: 750; font-size: 17px; line-height: 1.15; text-decoration: none; }
   .parts a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .parts a[aria-current] { font-weight: 850; }
-  .parts::after { content: ""; position: absolute; top: 0; bottom: -7px; left: calc(var(--pad) + var(--at) * (100% - 2 * var(--pad))); width: 4px; margin-left: -2px; background: var(--mark); pointer-events: none; }
-  .parts :focus-visible { outline-color: var(--on-tape); outline-offset: -4px; }
+  .parts::after { content: ""; position: absolute; top: 0; bottom: -7px; left: calc(var(--pad) + var(--at) * (100% - 2 * var(--pad))); width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ground); pointer-events: none; }
+  .parts :focus-visible { outline-color: var(--on-blue); outline-offset: -4px; }
   .act { padding-top: clamp(36px, 3.8vw, 58px); padding-bottom: 14px; scroll-margin-top: 44px; }
   .act__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 56px; }
   .act__head h2 { flex: 1 1 340px; font-size: clamp(32px, 3.3vw, 48px); }
@@ -217,8 +217,8 @@
   /* The page buttons and the chart numbers work on the real page too */
   .twin--open :is(.rep__nav, .rep__head .tag) { z-index: 2; }
   .twin__line { position: absolute; top: calc(-1 * var(--flag)); bottom: -8px; left: var(--side); width: 0; z-index: 2; pointer-events: none; }
-  .twin__line::before { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; background: var(--mark); }
-  .twin__line span { position: absolute; left: 0; top: 0; padding: 2px 10px; border-radius: 2px; background: var(--mark); color: var(--on-mark); font-size: 15.5px; line-height: 24px; font-weight: 750; white-space: nowrap; transform: translateX(calc(var(--cut) * -100%)); }
+  .twin__line::before { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; background: var(--blue); }
+  .twin__line span { position: absolute; left: 0; top: 0; padding: 2px 10px; border-radius: 2px; background: var(--blue); color: var(--on-blue); font-size: 15.5px; line-height: 24px; font-weight: 750; white-space: nowrap; transform: translateX(calc(var(--cut) * -100%)); }
   .twin__pull { position: absolute; left: -18px; top: calc(-1 * var(--flag)); z-index: 3; width: calc(100% + 50px); max-width: none; height: calc(100% + var(--flag)); margin: 0; overflow: hidden; background: none; appearance: none; -webkit-appearance: none; pointer-events: none; }
   .twin__pull::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 2000px; border: 0; background: transparent; pointer-events: auto; cursor: ew-resize; }
   .twin__pull::-moz-range-thumb { width: 36px; height: 100%; border: 0; border-radius: 0; background: transparent; pointer-events: auto; cursor: ew-resize; }
@@ -253,7 +253,7 @@
   .tbl li span { flex: 1 1 auto; white-space: nowrap; }
   .tbl small { font-size: 0.87em; }
   .tbl :is(li, th, td) { transition: background 0.2s; }
-  .tbl :is(li, th).on { background: var(--tape); color: var(--on-tape); font-weight: 700; }
+  .tbl :is(li, th).on { background: var(--lit); font-weight: 700; }
   .tbl li.on small { font-weight: 400; }
   .act .tbl p { position: relative; margin: 0 0.66em; padding-top: 10px; font-size: 0.97em; line-height: 1.3; white-space: nowrap; }
   .tbl p i { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(var(--ink) 0 0) 0 0 / var(--p) 100% no-repeat, var(--rule); transition: background-size 0.4s; }
@@ -262,8 +262,8 @@
   .tbl--surveys :is(th, td) { padding: 0.13em 4px 0.13em 0.66em; border: 0; font-size: inherit; text-align: left; vertical-align: middle; white-space: nowrap; overflow: hidden; }
   .tbl--surveys th { padding-block: 0.27em; border-bottom: 1px solid var(--low); font-weight: 600; }
   .tbl--surveys th i { margin-right: 0.4em; }
-  .tbl--surveys td.on { background: color-mix(in srgb, var(--tape) 26%, var(--sheet)); }
-  .tbl--surveys .sent td { background: var(--mark); color: var(--on-mark); font-weight: 700; }
+  .tbl--surveys td.on { background: color-mix(in srgb, var(--lit) 50%, var(--sheet)); }
+  .tbl--surveys .sent td { background: var(--blue); color: var(--on-blue); font-weight: 700; }
   .tbl--surveys th:nth-child(1) { width: 18%; }
   .tbl--surveys th:nth-child(2) { width: 21%; }
   .tbl--surveys th:nth-child(3) { width: 24%; }
@@ -296,8 +296,8 @@
   .fxs > div { padding: 4px 0; }
   .fx { display: flex; align-items: center; gap: 0.53em; width: 100%; min-height: max(24px, 1.79em); padding: 0.13em 0.66em; border: 0; background: none; color: var(--quiet); font-size: 0.97em; line-height: 1.2; text-align: left; white-space: nowrap; }
   .fx:hover { background: var(--stage); color: var(--ink); }
-  .fx.on { background: var(--tape); color: var(--on-tape); font-weight: 650; }
-  .fx.open { background: var(--mark); color: var(--on-mark); }
+  .fx.on { background: var(--lit); color: var(--ink); font-weight: 650; }
+  .fx.open { background: var(--blue); color: var(--on-blue); }
   .fx:focus-visible { outline-offset: -3px; outline-color: currentColor; }
   .act .key { margin-top: 12px; padding: 0; font-size: 15px; }
   .act .key i:is(.seen, .made) { width: 10px; height: 10px; margin-right: 8px; border: 2px solid var(--quiet); background: none; vertical-align: 0; }
@@ -346,7 +346,7 @@
   .forms .ahead button { color: var(--quiet); }
   .forms .ahead b { font-weight: 600; }
   .forms .here { border-color: var(--mark); }
-  .forms .here b { color: color-mix(in srgb, var(--mark) 86%, var(--ink)); }
+  .forms .here b { color: var(--mark); }
   .forms button:not(:disabled):hover { background: var(--sheet); color: var(--ink); }
   .forms button:disabled { cursor: default; }
   .js & :is(.stop[data-off], .stop__name) { display: none; }
@@ -358,8 +358,8 @@
   .file table { width: 100%; margin-bottom: 8px; font-size: inherit; border-collapse: collapse; line-height: 1.4; font-variant-numeric: tabular-nums; }
   .file :is(th, td) { padding: 0.27em 0.4em 0.27em 0.66em; border: 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; white-space: nowrap; }
   .file th { font-size: 0.93em; font-weight: 700; }
-  .file .lit td { background: var(--tape); color: var(--on-tape); font-weight: 700; }
-  .file .mine td { background: var(--mark); color: var(--on-mark); font-weight: 700; }
+  .file .lit td { background: var(--lit); font-weight: 700; }
+  .file .mine td { background: var(--blue); color: var(--on-blue); font-weight: 700; }
   .act .file p { padding-top: 0; }
 
   /* A code window laid out like Microsoft's own: Fabric's query editor for the SQL, Power BI's DAX query view for the DAX */
@@ -394,7 +394,7 @@
   .ed__grid th { font-weight: 400; }
   .ed__grid .no { width: 1%; text-align: center; }
   .ed__grid .n { text-align: right; }
-  .ed__grid :is(.mine td:not(.no), .moved td:last-child) { background: var(--mark); color: var(--on-mark); font-weight: 600; }
+  .ed__grid :is(.mine td:not(.no), .moved td:last-child) { background: var(--blue); color: var(--on-blue); font-weight: 600; }
   .ed__none { padding: 14px 10px; }
   .ed__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 7px 10px; border-top: 1px solid var(--line); background: light-dark(#f7f7f7, #292929); }
   .act .ed__foot p { font-size: 0.96em; line-height: 1.4; }
@@ -444,7 +444,7 @@
   .same .mini { display: block; width: 100%; max-width: 13.5em; height: 2.7em; margin: 0.55em 0 0.15em; overflow: visible; }
   .same tfoot :is(th, td) { border-top: 3px solid var(--ink); font-size: 1.12em; font-weight: 780; }
   .same tfoot td { font-weight: 400; }
-  .same tfoot .pick { background: var(--mark); color: var(--on-mark); display: table-cell; }
+  .same tfoot .pick { background: var(--blue); color: var(--on-blue); display: table-cell; }
   .nine { font-size: 16.5px; }
   .nine h3 { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.12; font-weight: 820; letter-spacing: -0.012em; }
   .nine__pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 20px; }

@@ -70,7 +70,7 @@ export function chart(all: Answer[][], y: Published, q: number, me: number, bare
       `<text x="${w}" y="${f(0.35 * t)}" text-anchor="end"><tspan class="nm">${figure(q, a.value)}</tspan><tspan class="ax">${margin}</tspan></text></g>`
     );
   });
-  // The place in red is drawn last, so nothing covers it.
+  // The place in blue is drawn last, so nothing covers it.
   const on = rows.splice(me, 1);
   const told = line.map((i) => `${PLACES[i].name} ${figure(q, list[i].value)}${bare ? "" : give(q, list[i].margin)}`).join(", ");
   return `<p class="cap" data-k="cap">${CAPS[q]}</p><svg data-chart data-k="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${CAPS[q]}. In order: ${told}.">${axes}${[...rows, ...on].join("")}</svg>`;

@@ -155,6 +155,7 @@
       .feet { top: calc(840 * var(--u)); line-height: 1; }
     }
     @container (max-width: 660px) {
+      .ring span { font-stretch: 70%; letter-spacing: -0.03em; }
       .ring i { display: none; }
     }
   }
@@ -227,8 +228,8 @@
   .tbl--fact th { padding-block: 0.27em; border-bottom: 1px solid var(--low); font-weight: 600; }
   .tbl--fact th i { margin-right: 0.4em; }
   .tbl--fact th:nth-child(3) { width: 32%; }
-  .tbl--fact td.on { background: color-mix(in srgb, var(--tape) 26%, var(--sheet)); }
-  .tbl--fact .sent td { background: var(--mark); color: var(--on-mark); font-weight: 700; }
+  .tbl--fact td.on { background: color-mix(in srgb, var(--lit) 50%, var(--sheet)); }
+  .tbl--fact .sent td { background: var(--blue); color: var(--on-blue); font-weight: 700; }
   .star--two .join { --x: 50%; flex: 1 0 var(--gap); }
   .star--two { --gap: 40px; }
   .star--two .join--up { flex: none; height: var(--gap); }
@@ -274,7 +275,7 @@
 /* ---------- The data flow: a map with one road, and the way back to the next day's sales ---------- */
 :where(.case) {
   .map { --gap: clamp(18px, 2.5vw, 38px); --back: 34px; position: relative; margin: 20px var(--pad) 0; padding-top: var(--back); font-size: 15.5px; line-height: 1.25; }
-  .map ol { display: grid; grid-template-columns: minmax(0, 1.22fr) repeat(5, minmax(0, 1fr)); gap: var(--gap); align-items: center; }
+  .map ol { display: grid; grid-template-columns: minmax(max-content, 1.22fr) repeat(5, minmax(0, 1fr)); gap: var(--gap); align-items: center; }
   .map li { --line: var(--low); position: relative; }
   .map li:is(.here, .done) { --line: var(--ink); }
   .map button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
@@ -285,15 +286,15 @@
   .map .ahead .map__name { background: var(--rule); color: var(--ink); }
   .map .ahead .map__form { color: var(--quiet); }
   .map .ahead b { font-weight: 600; }
-  .map li.here { --line: var(--mark); }
-  .map .here .map__name { background: var(--mark); color: var(--on-mark); }
+  .map li.here { --line: var(--blue); }
+  .map .here .map__name { background: var(--blue); color: var(--on-blue); }
   .map button:not(:disabled):hover .map__name, .map__from:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
   .map .brief { display: none; }
 
   .map__box { position: relative; display: block; padding: 0.32em 0.6em; border: 2px solid var(--ink); border-radius: 4px; background: var(--sheet); white-space: nowrap; }
   .map__box + .map__box { margin-top: 7px; }
   .map__box b { font-weight: 780; }
-  .map .here .map__box:first-child { border-color: var(--mark); background: var(--mark); color: var(--on-mark); }
+  .map .here .map__box:first-child { border-color: var(--blue); background: var(--blue); color: var(--on-blue); }
   /* The three sources run together, then one road goes on */
   .map__box::after { content: ""; position: absolute; left: calc(100% + 2px); top: 50%; width: calc(var(--gap) * 0.4); height: 3px; margin-top: -1.5px; background: var(--road); }
   .map__from::after { content: ""; position: absolute; left: calc(100% + var(--gap) * 0.4 - 1px); top: 16.6%; bottom: 16.6%; width: 3px; background: var(--road); }
@@ -330,8 +331,8 @@
   .win :is(th, td) { padding: 0.3em 0.3em 0.3em 0.8em; border: 0; border-bottom: 1px solid light-dark(#e6e6e6, #3d3d3d); font-size: inherit; text-align: left; vertical-align: middle; white-space: nowrap; }
   .win th { font-size: 0.93em; font-weight: 600; }
   .win .n { padding-right: 0.8em; text-align: right; }
-  .win .lit td { background: var(--tape); color: var(--on-tape); font-weight: 700; }
-  .win .mine td { background: var(--mark); color: var(--on-mark); font-weight: 700; }
+  .win .lit td { background: var(--lit); font-weight: 700; }
+  .win .mine td { background: var(--blue); color: var(--on-blue); font-weight: 700; }
   .act .win p { padding: 0.5em 0.8em; font-size: 0.93em; line-height: 1.35; }
   @container wins (max-width: 900px) {
     .wins { gap: 12px; font-size: 13px; }
@@ -365,9 +366,9 @@
   .all64 :is(th, td) { padding: 0; border: 0; font-size: inherit; text-align: center; vertical-align: middle; }
   .all64 thead th { padding: 0 0 4px; vertical-align: bottom; font-size: 0.86em; font-weight: 650; }
   .all64 th:first-child { width: 14%; text-align: left; }
-  .all64 tbody th a { position: relative; display: block; padding: 0.55em 0.5em; border-radius: 2px; background: var(--tape); color: var(--on-tape); font-weight: 750; text-decoration: none; }
+  .all64 tbody th a { position: relative; display: block; padding: 0.55em 0.5em; border-radius: 2px; background: var(--blue); color: var(--on-blue); font-weight: 750; text-decoration: none; }
   .all64 tbody th a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .all64 .here th a { background: var(--mark); color: var(--on-mark); }
+  .all64 .here th a { background: var(--ink); color: var(--ground); }
   .all64 td span:not(.stars) { display: block; padding: 0.5em 0; }
   .all64 :is(td, i).met { background: var(--ink); color: var(--ground); }
   .all64 :is(td, i).close { background: color-mix(in srgb, var(--ink) 24%, var(--sheet)); color: var(--ink); }
@@ -508,10 +509,15 @@
     .stars { flex-wrap: wrap; justify-content: center; gap: 0; }
     .stars svg { width: 12px; height: 12px; }
   }
+  @media screen and (max-width: 400px) {
+    .map__box { padding-inline: 0.4em; }
+    .wins, .stop:has(> .wins) .wins { font-size: 12.5px; }
+    .win :is(th, td) { padding: 0.3em 0.05em 0.3em 0.45em; }
+    .win--salesforce td:nth-child(3) { white-space: normal; }
+  }
   @media screen and (max-width: 385px) {
     .star--two { grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.26fr); }
     .tbl--fact th i { display: none; }
-    .win :is(th, td) { padding-left: 0.55em; }
     .all64 th:first-child { width: 26%; }
     .all64 tbody th a { padding: 0 0.25em; }
   }

@@ -13,7 +13,7 @@ export interface Tick {
   off?: boolean;
 }
 
-/** A red line the visitor pulls. Behind it sits a native slider, so the keyboard works too. */
+/** A marker the visitor pulls. Behind it sits a native slider, so the keyboard works too. */
 export interface Handle {
   key: string;
   at: number;
@@ -30,7 +30,7 @@ export interface Handle {
 export interface Tape {
   ticks: Tick[];
   handles: Handle[];
-  /** Two handles select a stretch: dim what lies outside it, and let the stretch be dragged. */
+  /** Two handles select a stretch: pale tape and darker lettering outside it, and the stretch can be dragged. */
   stretch?: boolean;
   /** Every label is a word, so they all take one small size on a phone. */
   wordy?: boolean;
@@ -60,9 +60,15 @@ export function tapeHtml(t: Tape): string {
   }
   const [a, b] = t.handles;
   let on = "";
+  let off = "";
   if (t.stretch && b) {
-    on += `<div class="tape__off" data-k="off-a" style="left:calc(-1 * var(--edge));right:calc(100% - ${p(a.at)})"></div>`;
-    on += `<div class="tape__off" data-k="off-b" style="left:${p(b.at)};right:calc(-1 * var(--edge))"></div>`;
+    const from = (at: number): string => `calc(var(--edge) + ${at.toFixed(5)} * (100% - 2 * var(--edge)))`;
+    off = `<div class="tape__off" data-k="off-a" style="left:0;width:${from(a.at)}"></div><div class="tape__off" data-k="off-b" style="left:${from(b.at)};right:0"></div>`;
+    // One hard-edged gradient letters the whole ruler, so a word that a marker cuts through stays readable on both sides
+    const stop = (at: number, side: string): string => `<stop class="${side}" offset="${p(at)}"/>`;
+    ruler =
+      `<defs><linearGradient id="tape-ink" gradientUnits="userSpaceOnUse" x1="0" x2="100%" y1="0" y2="0">${stop(a.at, "out")}${stop(a.at, "in")}${stop(b.at, "in")}${stop(b.at, "out")}</linearGradient></defs>` +
+      `<g fill="url(#tape-ink)">${ruler}</g>`;
     on += `<div class="tape__grab" data-k="grab" data-grab style="left:${p(a.at)};width:${p(b.at - a.at)}"></div>`;
   }
   t.handles.forEach((h, i) => {
@@ -73,7 +79,7 @@ export function tapeHtml(t: Tape): string {
   return (
     `<div class="tape${t.stretch ? " tape--two" : ""}${t.wordy ? " tape--wordy" : ""}${t.pins === undefined ? "" : " tape--pins"}${a ? "" : " tape--bare"}"${t.lift ? ` style="--pins:${t.lift}px"` : ""}>` +
     (t.pins === undefined ? "" : `<div class="tape__pins">${t.pins}</div>`) +
-    `<div class="tape__strip"><svg class="tape__ruler" aria-hidden="true" focusable="false">${ruler}</svg></div>` +
+    `<div class="tape__strip">${off}<svg class="tape__ruler" aria-hidden="true" focusable="false">${ruler}</svg></div>` +
     `<div class="tape__track">${on}</div></div>`
   );
 }

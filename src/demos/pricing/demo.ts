@@ -58,7 +58,7 @@ function work(s: State, d: Deal): string {
     return line(fit.length === 1 ? `${plan.name} is the only plan with ${WANTS[s.want]}: ${money(plan.monthly)} a month.` : `${fit.length} plans have ${WANTS[s.want]}: ${fit.map((p) => `${p.name} at ${money(p.monthly)}`).join(", ")}.`);
   }
   if (d.best < 0) return line(`${months(s.stay)} costs ${money(fullPrice(plan, s.stay))}, including ${money(JOINING)} to join.`);
-  if (s.chip === "stay") return line(`At full price: ${money(JOINING)} to join + ${s.stay} × ${money(plan.monthly)} = ${money(fullPrice(plan, s.stay))}. Pull the red line to change the stay.`);
+  if (s.chip === "stay") return line(`At full price: ${money(JOINING)} to join + ${s.stay} × ${money(plan.monthly)} = ${money(fullPrice(plan, s.stay))}. Pull the marker to change the stay.`);
   if (s.chip === "offer") return line(`Its last day is ${date(OFFERS[d.best].ends)}: ${left(OFFERS[d.best], s.today)}.`);
   return line(sum(OFFERS[d.best], plan, s.stay));
 }

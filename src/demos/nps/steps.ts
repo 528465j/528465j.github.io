@@ -18,7 +18,7 @@ export const steps: Step<State>[] = [
   { title: "Where are we?", set: { part: "dashboard", page: 0, chart: 1 }, text: storeWords },
   { title: "Where are we heading?", set: { part: "dashboard", page: 1, chart: 4 }, text: storeWords },
   { title: "What do we do next?", set: { part: "dashboard", page: 2, chart: 7 }, text: storeWords },
-  { title: "This is the real one", set: { part: "dashboard", page: 0, chart: 1, cut: 46 }, text: () => "Right of the red line is the page as I built it, masked. The working copy follows it chart for chart, and the yellow numbers work on both." },
+  { title: "This is the real one", set: { part: "dashboard", page: 0, chart: 1, cut: 46 }, text: () => "Right of the blue line is the page as I built it, masked. The working copy follows it chart for chart, and the blue numbers work on both." },
   { title: "One model, nine charts", set: { part: "model", chart: 1 }, text: () => `Nine charts, ${NAMES.length} measures and one table of surveys. Each number is defined once, so two charts can’t disagree.` },
   {
     title: "Follow one number",

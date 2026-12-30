@@ -61,7 +61,7 @@ export function dashboardSide(s: State): string {
   const real = s.cut < 50 && s.real.length > 0;
   const options = `<option value="-1"${s.who < 0 ? " selected" : ""}>Everyone</option>` + TEAM.map((t, w) => `<option value="${w}"${w === s.who ? " selected" : ""}>${t}</option>`).join("");
   return (
-    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store">${real ? "This is the page as I built it, with its names and numbers masked.<span class=\"nums\"> The yellow numbers explain its charts too.</span>" : storeWords(s)}</p>` +
+    `<h3 data-k="h">${PAGES[s.page].asks}</h3><p data-k="store">${real ? "This is the page as I built it, with its names and numbers masked.<span class=\"nums\"> The blue numbers explain its charts too.</span>" : storeWords(s)}</p>` +
     (sent && !real ? `<p data-k="sent" class="note">This includes the ${sent.score} you sent ${nameOf(sent.who)}. <button type="button" class="undo" data-set="${patch({ stop: INPUTS })}">Take it out</button></p>` : "") +
     `<div class="btns needs-js" data-k="walk"><button type="button" class="btn btn--main" data-k="b-walk" data-step="1">Walk through it</button></div>` +
     (real

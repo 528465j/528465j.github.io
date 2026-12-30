@@ -14,7 +14,7 @@ export const PAGES: Page[] = [
 ];
 
 export interface Chart {
-  /** Its yellow number. */
+  /** Its blue number. */
   n: number;
   page: number;
   title: string;

@@ -156,7 +156,7 @@ function daxWindow(s: State): string {
     }),
     right: [1, 2],
     empty: "",
-    status: `${TEAM[s.to]}, ${months.length > 1 ? "January to June" : "June"}. Red marks what this survey changed.`,
+    status: `${TEAM[s.to]}, ${months.length > 1 ? "January to June" : "June"}. Blue marks what this survey changed.`,
   });
 }
 

@@ -1,10 +1,10 @@
 /* One frame for every demo: a sentence with live numbers, a tape to pull, a sheet, and words beside it. */
 .stage { background: var(--stage); padding: 26px 0 40px; overflow-x: clip; }
 .say { font-size: clamp(22px, 2.36vw, 36px); line-height: 1.42; font-weight: 680; letter-spacing: -0.008em; text-wrap: pretty; }
-.chip { display: inline-block; margin: 0; padding: 0 0.22em; border: 0; border-radius: 2px; font: inherit; font-weight: 800; line-height: 1.28; color: var(--on-tape); background: repeating-linear-gradient(90deg, #141412 0 1.5px, transparent 1.5px 9px) 4px 100% / calc(100% - 8px) 5px no-repeat, var(--tape); font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; margin: 0; padding: 0 0.22em; border: 0; border-radius: 2px; font: inherit; font-weight: 800; line-height: 1.28; color: var(--on-blue); background: repeating-linear-gradient(90deg, var(--on-blue) 0 1.5px, transparent 1.5px 9px) 4px 100% / calc(100% - 8px) 5px no-repeat, var(--blue); font-variant-numeric: tabular-nums; }
 button.chip { position: relative; min-width: 1.5em; text-align: center; }
 button.chip::after { content: ""; position: absolute; inset: -8px -6px; }
-button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--on-tape); }
+button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--on-blue); }
 .tie { white-space: nowrap; }
 .tie .chip { white-space: normal; }
 .work-line { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 6px; min-height: 48px; font-size: 17px; }
@@ -22,25 +22,29 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 
 /* The tape */
 .tape { --th: 112px; --flag: 38px; --edge: 22px; position: relative; margin: 14px 0 22px; padding-top: var(--flag); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.tape__strip { height: var(--th); padding-inline: var(--edge); background: var(--tape); overflow: hidden; }
-.tape__ruler { display: block; width: 100%; height: 100%; overflow: visible; }
-.tape__ruler rect { fill: #141412; }
+.tape__strip { position: relative; height: var(--th); padding-inline: var(--edge); background: var(--blue); overflow: hidden; }
+.tape__ruler { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.tape__ruler rect { fill: var(--on-blue); }
 .tape__ruler rect.t-s { width: 1.5px; height: 17%; }
 .tape__ruler rect.t-m { width: 2px; height: 34%; }
 .tape__ruler rect.t-l { width: 3px; height: 100%; }
-.tape__ruler text { fill: #141412; font-weight: 800; font-stretch: 75%; }
+.tape__ruler text { fill: var(--on-blue); font-weight: 800; font-stretch: 75%; }
 .tape__ruler text.t-l { font-size: 38px; }
 .tape__ruler text.t-m { font-size: 19px; font-weight: 700; }
 .tape__ruler rect.off { opacity: 0.45; }
 .tape__ruler text.off { opacity: 0.62; text-decoration: line-through; }
 .tape__ruler .brief { display: none; }
 .tape__track { position: absolute; inset: 0 var(--edge); }
-.tape__off { position: absolute; top: var(--flag); height: var(--th); background: var(--stage); opacity: 0.76; pointer-events: none; }
+/* Outside the stretch between two markers: pale tape, lettered in a darker blue */
+.tape__off { position: absolute; top: 0; bottom: 0; background: light-dark(#b9cbff, #1c3170); }
+.tape--two .tape__ruler :is(rect, text) { fill: inherit; }
+.tape__ruler .out { stop-color: light-dark(#33406b, #aebfec); }
+.tape__ruler .in { stop-color: var(--on-blue); }
 .tape__grab { position: absolute; top: var(--flag); height: var(--th); cursor: grab; }
 .tape__grab:active { cursor: grabbing; }
 .tape__end { position: absolute; top: 0; height: calc(var(--th) + var(--flag)); width: 0; pointer-events: none; }
-.tape__end::before { content: ""; position: absolute; left: -2px; top: 24px; bottom: -8px; width: 4px; background: var(--mark); }
-.tape__flag { position: absolute; left: 0; top: 0; padding: 4px 12px; border-radius: 2px; background: var(--mark); color: var(--on-mark); font-size: 18px; line-height: 26px; font-weight: 750; white-space: nowrap; transform: translateX(calc(var(--at) * -100%)); }
+.tape__end::before { content: ""; position: absolute; left: -2px; top: 24px; bottom: -8px; width: 4px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ground); }
+.tape__flag { position: absolute; left: 0; top: 0; padding: 4px 12px; border-radius: 2px; background: var(--ink); color: var(--ground); font-size: 18px; line-height: 26px; font-weight: 750; white-space: nowrap; transform: translateX(calc(var(--at) * -100%)); }
 .tape input { position: absolute; left: -22px; top: 0; width: calc(100% + 44px); max-width: none; height: calc(var(--th) + var(--flag)); margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: ew-resize; }
 .tape--two input { pointer-events: none; }
 .tape input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: calc(var(--th) + var(--flag)); border: 0; background: transparent; pointer-events: auto; cursor: ew-resize; }
@@ -49,7 +53,7 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .tape input::-moz-range-track { background: none; }
 .tape input:focus-visible { outline: 0; }
 .tape input:focus-visible + .tape__end::before { width: 8px; left: -4px; }
-.tape input:focus-visible + .tape__end .tape__flag { outline: 3px solid var(--ink); }
+.tape input:focus-visible + .tape__end .tape__flag { outline: 3px solid var(--mark); outline-offset: 2px; }
 
 /* Marks above the tape */
 .tape--pins { --pins: 30px; padding-top: calc(var(--flag) + var(--pins)); }
@@ -114,7 +118,7 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .positions polyline.me { stroke: var(--mark); stroke-width: 4; }
 .positions b { position: absolute; margin-left: 9px; padding: 0 5px; transform: translateY(-50%); border-radius: 2px; background: var(--stage); color: var(--quiet); font-size: 15px; line-height: 17px; font-weight: 550; }
 .positions b.now { color: var(--ink); font-weight: 780; }
-.positions b.me { background: var(--mark); color: var(--on-mark); font-weight: 780; }
+.positions b.me { background: var(--blue); color: var(--on-blue); font-weight: 780; }
 
 /* What applies along each stretch of the tape */
 .along { position: absolute; inset: 4px 0 10px; }
@@ -291,17 +295,17 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .mid text { fill: var(--sheet); font-weight: 800; }
 .mid rect { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
 .mid .nm { fill: var(--ink); font-weight: 700; }
-.mid.on circle { fill: var(--mark); }
-.mid.on text:not(.nm) { fill: var(--on-mark); }
+.mid.on circle { fill: var(--blue); }
+.mid.on text:not(.nm) { fill: var(--on-blue); }
 .ruler path { fill: none; stroke: var(--ink); stroke-width: 3; }
 .ruler text { fill: var(--ink); font-weight: 750; paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round; }
 .part rect { fill: var(--ink); }
 .part path { fill: var(--rule); stroke: var(--sheet); stroke-width: 2; }
 .part text { fill: var(--sheet); font-weight: 700; }
 .part .no { fill: var(--ink); font-weight: 800; }
-.part.on rect { fill: var(--mark); }
-.part.on path { fill: var(--mark); fill-opacity: 0.32; }
-.part.on text:not(.no) { fill: var(--on-mark); }
+.part.on rect { fill: var(--blue); }
+.part.on path { fill: var(--blue); fill-opacity: 0.32; }
+.part.on text:not(.no) { fill: var(--on-blue); }
 
 /* Every image as a dot, flagged or left alone, and the usual measures of the split */
 .piles path { fill: none; stroke-linecap: round; }

@@ -6,7 +6,7 @@ export function wireParts(stage: HTMLElement, live: Mounted): void {
   const links = [...bar.querySelectorAll<HTMLAnchorElement>("a")];
   const acts = [...stage.querySelectorAll<HTMLElement>(".act")];
 
-  /** Moves the red line to where the reader is, and names that part. */
+  /** Moves the marker to where the reader is, and names that part. */
   const where = (): void => {
     const line = bar.getBoundingClientRect().bottom + 1;
     let i = 0;

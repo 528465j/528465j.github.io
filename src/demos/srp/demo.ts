@@ -160,7 +160,7 @@ export const demo: Demo<State> = {
       set: { ...plain, chip: "kept" },
       text: (s) => {
         const mix = look(0).mix[keptOf(s) - 1];
-        return `Each made-up scan is 20 by 20 pixels, so ${num(pixels(0))} numbers. Each new number adds a few pixels picked at random and takes away a few others. The red squares show the last one: ${mix.length} pixels out of ${num(pixels(0))}.`;
+        return `Each made-up scan is 20 by 20 pixels, so ${num(pixels(0))} numbers. Each new number adds a few pixels picked at random and takes away a few others. The blue squares show the last one: ${mix.length} pixels out of ${num(pixels(0))}.`;
       },
     },
     {

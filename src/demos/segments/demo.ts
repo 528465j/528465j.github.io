@@ -15,7 +15,7 @@ export interface State extends BaseState {
   which: Which;
   /** 1 leaves years and dollars on their own scales. */
   raw: number;
-  /** A customer, by position in the list. Their group is the one in red. -1 is none. */
+  /** A customer, by position in the list. Their group is the one in blue. -1 is none. */
   pick: number;
 }
 
@@ -32,7 +32,7 @@ const points = (x: number): string => {
 };
 const adds = (fits: Fit[], k: number): number => fits[k - 1].explained - fits[k - 2].explained;
 const listOf = (s: State) => ({ fits: fitted(s.which, !s.raw), all: groups(s.which, !s.raw, s.k) });
-const redOf = (s: State): number => (s.pick < 0 ? -1 : fitted(s.which, !s.raw)[s.k - 1].group[s.pick]);
+const litOf = (s: State): number => (s.pick < 0 ? -1 : fitted(s.which, !s.raw)[s.k - 1].group[s.pick]);
 
 /** What is wrong with these groups, if anything, before asking how many there should be. */
 type Fault = "scale" | "tiny" | "chance" | "";
@@ -182,7 +182,7 @@ function words(s: State, fault: Fault): { title: string; text: string[] } {
     const wide = all.reduce((a, b) => (b.incomes[1] - b.incomes[0] > a.incomes[1] - a.incomes[0] ? b : a));
     return { title: "Still too mixed", text: [`Most of group ${all.indexOf(wide) + 1} are ${range(wide.ages, years)}, and earn ${range(wide.incomes, thousands)} a year. One message won’t suit them all.`] };
   }
-  const i = redOf(s);
+  const i = litOf(s);
   if (i < 0) return { title: `${s.k} groups`, text: ["Press a group to read it in plain English."] };
   const g = all[i];
   return {
@@ -196,16 +196,16 @@ function words(s: State, fault: Fault): { title: string; text: string[] } {
 
 function options(s: State): string {
   const { all } = listOf(s);
-  const red = redOf(s);
-  return `<label data-k="pick">Group <select data-bind="pick"><option value="-1"${red < 0 ? " selected" : ""}>None</option>${all.map((g, i) => `<option value="${i === red ? s.pick : g.heart}"${i === red ? " selected" : ""}>${i + 1}. ${nameOf(g)}</option>`).join("")}</select></label>`;
+  const lit = litOf(s);
+  return `<label data-k="pick">Group <select data-bind="pick"><option value="-1"${lit < 0 ? " selected" : ""}>None</option>${all.map((g, i) => `<option value="${i === lit ? s.pick : g.heart}"${i === lit ? " selected" : ""}>${i + 1}. ${nameOf(g)}</option>`).join("")}</select></label>`;
 }
 
 function table(s: State): string {
   const { all } = listOf(s);
-  const red = redOf(s);
+  const lit = litOf(s);
   return (
     `<thead><tr><th scope="col">Group</th><th scope="col" class="n">Customers</th><th scope="col">Most are aged</th><th scope="col">Most earn</th><th scope="col" class="n">Weekly spend</th><th scope="col" class="n">Share of spending</th></tr></thead><tbody>` +
-    `${all.map((g, i) => `<tr${i === red ? ' class="on"' : ""}><th scope="row">${i + 1}. ${esc(nameOf(g))}</th><td class="n">${num(g.n)}</td><td>${range(g.ages, years)}</td><td>${range(g.incomes, thousands)}</td><td class="n">$${num(g.spend)}</td><td class="n">${pct(g.money, 0)}</td></tr>`).join("")}</tbody>`
+    `${all.map((g, i) => `<tr${i === lit ? ' class="on"' : ""}><th scope="row">${i + 1}. ${esc(nameOf(g))}</th><td class="n">${num(g.n)}</td><td>${range(g.ages, years)}</td><td>${range(g.incomes, thousands)}</td><td class="n">$${num(g.spend)}</td><td class="n">${pct(g.money, 0)}</td></tr>`).join("")}</tbody>`
   );
 }
 
@@ -219,7 +219,7 @@ export const demo: Demo<State> = {
   tableName: "Every group in plain English",
   view(s, size) {
     const fault = faultOf(s);
-    return { say: say(s, fault), work: work(s, fault), tape: tape(s, size), sheet: chart(s.which, !s.raw, s.k, redOf(s), size), key: KEY, opts: options(s), table: table(s), ...words(s, fault) };
+    return { say: say(s, fault), work: work(s, fault), tape: tape(s, size), sheet: chart(s.which, !s.raw, s.k, litOf(s), size), key: KEY, opts: options(s), table: table(s), ...words(s, fault) };
   },
   pull: (_s, _handle, value) => ({ k: Math.min(MOST, Math.max(1, Math.round(value))) }),
   steps: [

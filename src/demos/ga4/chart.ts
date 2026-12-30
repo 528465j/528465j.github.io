@@ -13,7 +13,7 @@ export interface Look {
   groups?: boolean;
   /** Show the lucky page against its true rate. */
   truth?: boolean;
-  /** Pages drawn in red. */
+  /** Pages drawn in blue. */
   hot: number[];
   pick: number;
   ranges: boolean;
