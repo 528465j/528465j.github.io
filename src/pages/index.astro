@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import type { ImageMetadata } from "astro";
 import Base from "../layouts/Base.astro";
 import Demo from "../components/Demo.astro";
 import Figure from "../components/Figure.astro";
@@ -14,6 +15,15 @@ const projects = (await getCollection("projects", (p) => p.data.home)).sort((a, 
 const [first, ...kinds] = KINDS.map((k) => ({ ...k, projects: projects.filter((p) => p.data.kind === k.id) }));
 /** The live rule opens on August, so both ends of the tape can be pulled. */
 const august = { from: 31, to: 61 };
+
+/** The logo beside each degree and certificate, by the name profile.json gives it. Saved three times as large as it shows, so it stays sharp on a phone. */
+const files = import.meta.glob<{ default: ImageMetadata }>("../images/logos/*.webp", { eager: true });
+const logo = (name: string) => {
+  const { src, width, height } = files[`../images/logos/${name}.webp`]!.default;
+  return { src, width: width / 3, height: height / 3 };
+};
+/** A date or an ID stays on one line. */
+const together = (words: string) => words.replaceAll(" ", "\u00a0");
 ---
 
 <Base title="Jatin Jassi | Data and analytics, Sydney" home>
@@ -127,10 +137,13 @@ const august = { from: 31, to: 61 };
           {
             profile.education.map((e) => (
               <li>
-                <b>{e.qualification}</b>
-                <span>
-                  {e.institution}, {e.date}
-                </span>
+                <i><img {...logo(e.logo)} alt="" loading="lazy" decoding="async" /></i>
+                <div>
+                  <b>{e.qualification}</b>
+                  <span>
+                    {e.institution}, {together(e.date)}
+                  </span>
+                </div>
               </li>
             ))
           }
@@ -143,10 +156,13 @@ const august = { from: 31, to: 61 };
           {
             profile.certifications.map((c) => (
               <li>
-                <b>{c.name}</b>
-                <span>
-                  {c.issuer}, {c.date}. ID: {c.id}
-                </span>
+                <i><img {...logo(c.logo)} alt="" loading="lazy" decoding="async" /></i>
+                <div>
+                  <b>{c.name}</b>
+                  <span>
+                    {c.issuer}, {together(c.date)}. {together(`ID: ${c.id}`)}
+                  </span>
+                </div>
               </li>
             ))
           }

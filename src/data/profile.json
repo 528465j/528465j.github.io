@@ -9,12 +9,14 @@
     {
       "qualification": "Master of Business Analytics",
       "institution": "Macquarie University, Sydney",
-      "date": "Dec 2024"
+      "date": "Dec 2024",
+      "logo": "macquarie"
     },
     {
       "qualification": "Bachelor of Arts, Economics",
       "institution": "University of Delhi, New Delhi",
-      "date": "May 2019"
+      "date": "May 2019",
+      "logo": "delhi"
     }
   ],
   "certifications": [
@@ -22,25 +24,29 @@
       "name": "Google Data Analytics Professional Certificate",
       "issuer": "Google",
       "date": "Jan 2022",
-      "id": "XDE4XZ8FRN6G"
+      "id": "XDE4XZ8FRN6G",
+      "logo": "google"
     },
     {
       "name": "Data Analytics Job Simulation",
       "issuer": "Deloitte",
       "date": "Mar 2025",
-      "id": "AdLA2stQyaL42xv8u"
+      "id": "AdLA2stQyaL42xv8u",
+      "logo": "deloitte"
     },
     {
       "name": "Advanced Excel",
       "issuer": "Nucleus Computers Ltd",
       "date": "Jan 2020",
-      "id": "TECH/012182"
+      "id": "TECH/012182",
+      "logo": "excel"
     },
     {
       "name": "Introduction to Psychology",
       "issuer": "Yale University",
       "date": "Mar 2020",
-      "id": "RUWGZDN8A46R"
+      "id": "RUWGZDN8A46R",
+      "logo": "yale"
     }
   ],
   "experience": [

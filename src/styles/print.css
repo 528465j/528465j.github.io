@@ -139,7 +139,8 @@
     :is(.jobs__line, .jobs__dates) { margin: 0; font-size: 8.8pt; }
     .edu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm 9mm; }
     .rows dd { font-size: 8.8pt; }
-    .edu li { padding: 0.8mm 0; }
+    .edu li { display: block; padding: 0.8mm 0; }
+    .edu li i { display: none; }
     .edu li span, .edu .edu__more { margin-top: 0; font-size: 8.4pt; line-height: 1.33; }
   }
 }

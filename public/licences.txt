@@ -47,6 +47,10 @@ The NSW Government logo, on the dashboard of the mental health page
   It belongs to the State of New South Wales and is used with permission. The government doesn't endorse this site.
   Source: https://www.npmjs.com/package/nsw-ds-react, version 1.0.1
 
+The logos under Education belong to Macquarie University, the University of Delhi, Google, Deloitte, Microsoft and
+Yale University. Each one stands beside the degree or certificate that it names, and none of them endorses this site.
+
+
 sql.js: MIT licence
 -------------------
 
