@@ -12,9 +12,6 @@ import * as cloud from "../src/demos/cloud/model.ts";
 import { lab as cloudLab } from "../src/demos/cloud/lab.ts";
 import { DAYS, iso, rate } from "../src/demos/ga4/model.ts";
 import { lab as ga4Lab } from "../src/demos/ga4/lab.ts";
-import { demo as healthDemo } from "../src/demos/health/demo.ts";
-import { lab as healthLab } from "../src/demos/health/lab.ts";
-import { PLACES as REGIONS } from "../src/demos/health/model.ts";
 import { demo as melanomaDemo } from "../src/demos/melanoma/demo.ts";
 import { lab as melanomaLab } from "../src/demos/melanoma/lab.ts";
 import * as melanoma from "../src/demos/melanoma/model.ts";
@@ -282,14 +279,6 @@ const RULES = {
     for (const { which, scaled } of cases) for (let k = 1; k <= segments.MOST; k++) states.push({ ...segmentsDemo.initial, which, raw: scaled ? 0 : 1, k });
     agree("Segmentation", "segments", segmentsLab, states);
     report("Segmentation, Python against the demo", states.length, await python);
-  },
-
-  health() {
-    // Every question and place, in both surveys, with the blanks counted and left out.
-    const questions = healthDemo.view(healthDemo.initial, { w: 820, h: 430, text: 14.5, track: 1396, present: false }).tape.ticks.length;
-    const states = [];
-    for (let q = 0; q < questions; q++) for (const pick of REGIONS.keys()) for (const before of [0, 1]) for (const drop of [0, 1]) states.push({ ...healthDemo.initial, q, pick, before, drop });
-    agree("Mental health", "health", healthLab, states);
   },
 
   async melanoma() {

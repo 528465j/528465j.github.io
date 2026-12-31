@@ -3,8 +3,15 @@
 // In a blank report, open TMDL view, paste the script, press Apply, then Refresh now.
 // Back in Report view, tick the four measures in the Check table. Each says how many answers match the page.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import * as health from "../src/demos/health/model.ts";
+import { CHARTS, chartOf } from "../src/demos/health/charts.ts";
+import { CASES } from "../src/demos/health/checks.ts";
+import { filterOf } from "../src/demos/health/context.ts";
+import { PLACES, SEXES, SPLIT_FROM, WINDOWS } from "../src/demos/health/data.ts";
+import { demo as health } from "../src/demos/health/demo.ts";
+import { MEASURES as HEALTH_MEASURES } from "../src/demos/health/measures.ts";
+import { axisOf } from "../src/demos/health/results.ts";
+import { JOINS, SHARED, TABLES } from "../src/demos/health/tables.ts";
+import { valueOf as healthValue } from "../src/demos/health/values.ts";
 import { MONTHS, STARS, SURVEYS, TEAM, TODAY as REFRESHED, YEAR, staffId } from "../src/demos/nps/data.ts";
 import { MEASURES } from "../src/demos/nps/measures.ts";
 import { valueOf } from "../src/demos/nps/values.ts";
@@ -18,9 +25,10 @@ import { MEASURES as SALES_MEASURES } from "../src/demos/sales/measures.ts";
 import { span } from "../src/demos/sales/model.ts";
 import { valueOf as salesValue } from "../src/demos/sales/values.ts";
 
-const [TEXT, WHOLE, NUMBER, YES_NO] = ["STRING", "INTEGER", "DOUBLE", "BOOLEAN"];
+const [TEXT, WHOLE, NUMBER] = ["STRING", "INTEGER", "DOUBLE"];
+const quote = (name) => (/^\w+$/.test(name) ? name : `'${name}'`);
 const indent = (text, by) => text.replace(/^(?=.)/gm, by);
-const value = (v) => (v === null ? "BLANK ()" : typeof v === "string" ? `"${v}"` : typeof v === "boolean" ? String(v).toUpperCase() : String(+v.toFixed(6)));
+const value = (v) => (v === null ? "BLANK ()" : typeof v === "string" ? `"${v}"` : String(+v.toFixed(6)));
 
 /** A table typed out in DAX, several rows to a line. */
 function typed(types, rows) {
@@ -33,14 +41,6 @@ function typed(types, rows) {
   const names = Object.entries(types).map(([name, type]) => `"${name}", ${type}`);
   const body = lines.map((l) => l.trimEnd()).join("\n").replace(/,$/, "");
   return { columns: Object.keys(types), dax: `DATATABLE (\n    ${names.join(", ")},\n    {\n${indent(body, "        ")}\n    }\n)` };
-}
-const list = (column, values) => typed({ [column]: TEXT }, values.map((v) => [v]));
-
-/** The measures on a page, word for word. */
-function measures(id) {
-  const text = readFileSync(new URL(`../src/demos/${id}/rule.dax`, import.meta.url), "utf8");
-  const blocks = text.trim().split(/\n\n+/).map((b) => b.replace(/^(--.*\n)+/, ""));
-  return Object.fromEntries(blocks.map((b) => [b.slice(0, b.indexOf(" =")), b.slice(b.indexOf(" =") + 2).trim()]));
 }
 
 /** The NPS page is asked about every month, each quarter and the whole half, for each person and for everyone. */
@@ -55,8 +55,28 @@ const PERIODS = [[2, 2], [sales.JUNE, sales.JUNE], [3, 5], [0, 5]];
 const LAST_DAYS = [24, 3, 30];
 /** The days of the quarter the Pricing page can open on: the day it opens at, one that a lot of offers end on, and the day after it. */
 const OPENED = [55, 62, 63];
-const QUESTIONS = [["How many need help", "Most"], ["What share need help", "Most"], ["Who care reaches", "Least"], ["Who missed out", "Most"]];
-const PLACES = health.PLACES.map((p) => p.name);
+
+/** Every question the Mental health page puts to its model: each published figure, each mark on each chart, and each measure on its own. */
+function healthAsked() {
+  const asked = new Map();
+  const ask = (measure, filter) => {
+    const row = [measure, ...SHARED.map((t) => filter[t.name]?.[0] ?? null)];
+    const [answer, shown] = [measure, "Place shown"].map((name) => healthValue(name, filter));
+    asked.set(row.join("|"), [...row, measure === "Place shown" ? null : answer, shown]);
+  };
+  for (const c of CASES) ask(c.measure, c.filter);
+  for (const place of PLACES.keys())
+    for (const sex of SEXES.keys())
+      for (let years = 0; years < WINDOWS.length - SPLIT_FROM; years++) {
+        const s = { ...health.initial, place, sex, years };
+        for (const { n } of CHARTS) {
+          for (const measure of Object.keys(HEALTH_MEASURES)) ask(measure, filterOf({ ...s, chart: n, measure }));
+          const { measure, also } = chartOf(n);
+          for (const { filter } of axisOf(n, s)?.[1] ?? []) for (const m of [measure, ...also]) ask(m, filter);
+        }
+      }
+  return [...asked.values()];
+}
 
 /** One row for each month, store and product, with two digits for each day. A row for every sale would be ten times as long. */
 const typedSales = typed(
@@ -227,25 +247,27 @@ RETURN
   {
     id: "health",
     name: "Health",
-    home: "Question",
+    home: "Health measures",
     tables: {
-      Answer: typed(
-        { Survey: TEXT, Question: TEXT, Place: TEXT, Answer: NUMBER, Margin: NUMBER },
-        health.SURVEYS.flatMap((y) => QUESTIONS.flatMap(([question], q) => health.answers(y, false)[q].map((a, i) => [y.year, question, PLACES[i], a.value, a.margin]))),
+      ...Object.fromEntries(
+        TABLES.map(({ name, columns, rows }) => [name, typed(Object.fromEntries(columns.map((c, i) => [c.name, c.kind === "text" ? TEXT : rows.every((r) => Number.isInteger(r[i] ?? 0)) ? WHOLE : NUMBER])), rows)]),
       ),
-      Question: typed({ Question: TEXT, Leads: TEXT }, QUESTIONS),
-      Place: list("Place", PLACES),
-      Beside: list("Place", PLACES),
+      "Health measures": typed({ Row: WHOLE }, [[1]]),
     },
-    links: [["Answer.Question", "Question.Question"], ["Answer.Place", "Place.Place"]],
-    keys: { "In survey": [TEXT, "Answer[Survey]"], "To question": [TEXT, "Question[Question]"], "In place": [TEXT, "Place[Place]"], "Next to": [TEXT, "Beside[Place]"] },
-    ask: { Figure: [NUMBER, 0, 1, 2], "Margin of error": [NUMBER, 0, 1, 2], Comes: [WHOLE, 0, 1, 2], "Average position": [NUMBER, 0, 2], "Too close to call": [YES_NO, 0, 1, 2, 3] },
-    answers: health.SURVEYS.flatMap((y) => {
-      const all = health.answers(y, false);
-      return QUESTIONS.flatMap(([question], q) =>
-        all[q].flatMap((a, i) => all[q].map((b, j) => [y.year, question, PLACES[i], PLACES[j], a.value, a.margin, a.comes, all[health.AVERAGE][i].value, i !== j && health.tooClose(a, b)])),
-      );
-    }),
+    own: {
+      ...Object.fromEntries(Object.entries(HEALTH_MEASURES).map(([name, m]) => [name, m.dax])),
+      // Each row of the answers is about one measure, and this one stands for whichever it is.
+      "The measure asked": `SWITCH (
+    SELECTEDVALUE ( 'Expected Health'[Asked of] ),
+${Object.keys(HEALTH_MEASURES).filter((name) => name !== "Place shown").map((name) => `    "${name}", [${name}]`).join(",\n")}
+)`,
+    },
+    links: JOINS.map(({ many, one }) => [many, one].map((c) => c.replace(/^(.+)\[(.+)\]$/, (_, name, column) => `${quote(name)}.${quote(column)}`))),
+    keys: { "Asked of": [TEXT], "In period": [TEXT], "In place": [TEXT], "Of people": [WHOLE], "In group": [TEXT], "To answer": [WHOLE] },
+    // A question that leaves a table alone has a blank for it.
+    filters: ["TRUE", "Periods[Period]", "Places[Place]", "People[People ID]", "Groups[Group]", "Answers[Answer ID]"].map((column, i) => `${column} = Key${i + 1} || ISBLANK ( Key${i + 1} )`),
+    ask: { "The measure asked": [NUMBER, 1, 2, 3, 4, 5], "Place shown": [TEXT, 1, 2, 3, 4, 5] },
+    answers: healthAsked(),
   },
 ];
 
@@ -254,7 +276,7 @@ function compare({ name, keys, ask, filters = Object.values(keys).map(([, column
   const at = (column) => `SELECTEDVALUE ( 'Expected ${name}'[${column}] )`;
   const tests = Object.values(ask).map(([type], i) => {
     const [got, want] = [`Got${i + 1}`, `Want${i + 1}`];
-    return type === TEXT || type === YES_NO ? `${got} = ${want}` : `ISBLANK ( ${got} ) = ISBLANK ( ${want} ) && ABS ( ${got} - ${want} ) < 0.0001`;
+    return type === TEXT ? `${got} = ${want}` : `ISBLANK ( ${got} ) = ISBLANK ( ${want} ) && ABS ( ${got} - ${want} ) < 0.0001`;
   });
   return [
     ...Object.keys(keys).map((key, i) => `VAR Key${i + 1} = ${at(key)}`),
@@ -266,7 +288,6 @@ function compare({ name, keys, ask, filters = Object.values(keys).map(([, column
   ].join("\n");
 }
 
-const quote = (name) => (/^\w+$/.test(name) ? name : `'${name}'`);
 /** One table in Power BI's own language, where every level is a tab. */
 const table = (name, { columns, calculated = {}, dax }, own = {}, hidden = false) =>
   [
@@ -285,7 +306,7 @@ function page(p) {
   const expected = typed(Object.fromEntries(Object.entries(types).map(([column, [type]]) => [column, type])), p.answers);
   if (p.only) expected.dax = `FILTER (\n${indent(expected.dax, "    ")},\n    ${p.only}\n)`;
   return [
-    ...Object.entries(p.tables).map(([name, t]) => table(name, t, name === p.home ? (p.own ?? measures(p.id)) : {})),
+    ...Object.entries(p.tables).map(([name, t]) => table(name, t, name === p.home ? p.own : {})),
     table(`Expected ${p.name}`, expected, { [`${p.name} matches`]: compare(p) }),
     // The table a link goes to filters the one it comes from, whether each of its values is there once or many times.
     ...p.links.map(([from, to, ends]) => `\trelationship ${longId(from + to)}${ends ? `\n\t\ttoCardinality: ${ends}\n\t\tcrossFilteringBehavior: oneDirection` : ""}\n\t\tfromColumn: ${from}\n\t\ttoColumn: ${to}`),

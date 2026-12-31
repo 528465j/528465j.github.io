@@ -36,9 +36,16 @@ all-MiniLM-L6-v2, an open embedding model
   The Azure OpenAI assistant page shows scores it worked out once. The model itself is not on this site.
   Source: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
 
-The figures on the mental health page are from the Productivity Commission, the Australian Bureau of Statistics
-and the Australian Institute of Health and Welfare, under Creative Commons Attribution 4.0. That page links to each source.
+The figures on the mental health page are from the Productivity Commission's Closing the Gap Information Repository
+(October 2024), under Creative Commons Attribution 4.0. That page links to the source.
 
+Natural Earth, the outlines of the states and territories on the map of the mental health page
+  Public domain: https://www.naturalearthdata.com/about/terms-of-use/
+  Source: https://www.naturalearthdata.com/
+
+The NSW Government logo, on the dashboard of the mental health page
+  It belongs to the State of New South Wales and is used with permission. The government doesn't endorse this site.
+  Source: https://www.npmjs.com/package/nsw-ds-react, version 1.0.1
 
 sql.js: MIT licence
 -------------------
