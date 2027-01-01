@@ -1,0 +1,155 @@
+---
+// The first thing after the name: what this site is, and one milestone told as a question, a catch and an answer.
+import { beats, picture } from "../demos/ga4/intro.ts";
+import { DEMOS } from "../demos/registry.ts";
+
+const { slug } = DEMOS.find((d) => d.id === "ga4")!;
+---
+
+<section class="start" id="start" data-start-here>
+  <div class="start__say">
+    <h2>New here? Start with this one</h2>
+    <p class="start__lede">
+      Every milestone on this site is a piece of my work that you can open and test. This one is the GA4-to-Power BI pipeline from my current role at Destination NSW. I built it on my own initiative, so managers can see how the team’s published insights perform.
+    </p>
+    <p class="start__hint needs-js">Press 1, 2 and 3, and watch the pages move.</p>
+    <ol class="beats" data-beats set:html={beats(0, false)} />
+    <div class="btns">
+      <a class="btn btn--main" href={`/milestones/${slug}/`}>Open the full demo</a>
+    </div>
+  </div>
+  <figure class="sorted is-new" data-sorted aria-label="36 web pages sorted into five groups" set:html={picture(0)} />
+</section>
+
+<script>
+  import { beats, picture } from "../demos/ga4/intro.ts";
+  import { lift, moves } from "../demos/lib/fly.ts";
+  import { morph } from "../demos/lib/morph.ts";
+
+  const list = document.querySelector<HTMLElement>("[data-beats]")!;
+  const card = document.querySelector<HTMLElement>("[data-sorted]")!;
+  list.innerHTML = beats(0, true);
+
+  // The dots wait where they are until somebody can see them sort themselves
+  new IntersectionObserver((seen, watch) => {
+    if (!seen.some((s) => s.isIntersecting)) return;
+    card.dataset.seen = "";
+    watch.disconnect();
+  }, { threshold: 0.45 }).observe(card);
+
+  const figure = (text: string): number => +text.replace(/[^\d.]/g, "");
+  let rolling = 0;
+  /** The pass marks run from their old values to their new ones. */
+  function roll(was: string[]): void {
+    const all = [...card.querySelectorAll<HTMLElement>("[data-roll]")].map((el, i) => ({ el, to: el.textContent!, from: figure(was[i]) }));
+    const show = (along: number): void => {
+      for (const { el, to, from } of all) {
+        const n = from + (figure(to) - from) * along;
+        el.textContent = along === 1 ? to : to.endsWith("%") ? `${n.toFixed(1)}%` : Math.round(n).toLocaleString("en-AU");
+      }
+    };
+    let began = 0;
+    const step = (now: number): void => {
+      began ||= now;
+      const t = Math.min(1, (now - began) / 620);
+      show(1 - (1 - t) ** 3);
+      if (t < 1) rolling = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(rolling);
+    show(0);
+    rolling = requestAnimationFrame(step);
+  }
+
+  list.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest<HTMLElement>("[data-beat]");
+    if (!button) return;
+    const on = +button.dataset.beat!;
+    const was = [...card.querySelectorAll("[data-roll]")].map((el) => el.textContent!);
+    card.classList.remove("is-new");
+    const land = lift(card);
+    morph(list, beats(on, true));
+    morph(card, picture(on));
+    land();
+    if (moves()) roll(was);
+  });
+</script>
+
+<style is:global>
+  .start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding: clamp(34px, 3.4vw, 54px) var(--pad) clamp(38px, 3.8vw, 60px); background: var(--stage); }
+  .start h2 { font-size: clamp(34px, 3.6vw, 52px); line-height: 1; font-weight: 840; letter-spacing: -0.02em; }
+  .start__say { display: flex; flex-direction: column; align-items: flex-start; }
+  .start__lede { margin: 16px var(--gap) 22px 0; font-size: 18px; line-height: 1.48; }
+  .start .btns { margin-top: 22px; }
+  .start__hint { margin-bottom: 8px; color: var(--quiet); font-size: 16px; }
+  .beats { width: 100%; }
+  .beats li { position: relative; padding: 13px 22px 15px 16px; border-radius: 3px 0 0 3px; }
+  .beats p { padding-left: 41px; font-size: 17px; line-height: 1.42; }
+  .beat { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; font-size: 19px; line-height: 27px; }
+  .beat::after { content: ""; position: absolute; inset: 0; }
+  .beat i { flex: none; width: 27px; border-radius: 2px; background: var(--ink); color: var(--ground); font-size: 15px; font-style: normal; font-weight: 800; text-align: center; }
+  .beat b { font-weight: 800; }
+  /* The statement that is showing runs into its picture */
+  .js .beats .is-on { background: var(--sheet); }
+  .js .is-on .beat i { background: var(--blue); color: var(--on-blue); }
+  button.beat:hover b { color: var(--mark); }
+  .sorted { display: flex; flex-direction: column; padding: 20px 26px 18px; border-radius: 3px; background: var(--sheet); }
+  .sorted__on { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; }
+  .sorted__on b { font-size: 21px; line-height: 1.25; font-weight: 820; letter-spacing: -0.008em; }
+  .sorted__on span { font-size: 15.5px; color: var(--quiet); }
+  .days { position: relative; height: 34px; margin-top: 9px; border-top: 8px solid var(--rule); font-size: 14.5px; line-height: 24px; color: var(--quiet); }
+  .days i { position: absolute; top: -8px; height: 8px; background: var(--ink); }
+  .days span { position: absolute; left: 0; }
+  .marks__of { margin-top: 6px; padding-top: 11px; border-top: 1px solid var(--rule); font-size: 16px; }
+  .marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; margin-top: 3px; }
+  .marks dt { font-size: 15px; line-height: 1.35; color: var(--quiet); }
+  .marks dd { font-size: 16px; line-height: 1.2; }
+  .marks dd b { font-size: clamp(24px, 2vw, 30px); font-weight: 830; letter-spacing: -0.014em; font-variant-numeric: tabular-nums; }
+  .pens { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 3px; margin-top: 16px; }
+  .pen { padding: 12px 14px 14px; background: var(--stage); }
+  .pen p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; font-size: 15px; line-height: 1.35; }
+  .pen :is(b, em) { font-size: 17.5px; font-style: normal; font-weight: 800; }
+  .pen em { font-variant-numeric: tabular-nums; }
+  .pen span { color: var(--quiet); }
+  .pen > div { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 19px; margin-top: 11px; }
+  .pen > div i { width: 19px; height: 19px; border: 3px solid var(--ink); border-radius: 50%; background: var(--ink); }
+  .pen[data-none] { grid-column: 1 / -1; }
+  .pen[data-none] i { border-color: var(--quiet); background: var(--sheet); }
+  .pen i.wrong { border-color: var(--blue); }
+  .pen:not([data-none]) i.wrong { background: var(--blue); }
+  .sorted__say { min-height: 2.9em; margin-top: 14px; font-size: 18px; line-height: 1.45; font-weight: 650; }
+  @media (max-width: 1020px) {
+    .start { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .start__say { display: contents; }
+    .start__lede { margin-right: 0; }
+    .beats .is-on { border-radius: 3px 3px 0 0; }
+    .sorted { order: 1; }
+    .start .btns { order: 2; }
+  }
+  @media (max-width: 640px) {
+    /* The three names side by side, with one statement under them, so the picture is always in sight */
+    .js .beats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .js .beats li { display: contents; }
+    .js .beat { position: relative; grid-row: 1; flex-direction: column; justify-content: center; gap: 5px; min-height: 66px; border-radius: 3px 3px 0 0; font-size: 15.5px; line-height: 20px; }
+    .js .is-on .beat { background: var(--sheet); }
+    .js .beats p { display: none; grid-area: 2 / 1 / auto / -1; min-height: 5.6em; padding: 12px 14px 0; background: var(--sheet); font-size: 16.5px; }
+    .js .beats .is-on p { display: block; }
+    .beat i { width: 24px; line-height: 24px; }
+    .sorted { padding: 16px 14px 14px; }
+    .js .sorted { border-radius: 0 0 3px 3px; }
+    .marks { gap: 0 10px; }
+    .marks dd { font-size: 14.5px; }
+    .marks dd b { display: block; font-size: 23px; }
+    .pen { padding: 8px 10px 11px; }
+    .pen > div { gap: 5px; min-height: 37px; }
+    .pen > div i { width: 16px; height: 16px; border-width: 2.5px; }
+    .sorted__say { min-height: 4.4em; font-size: 16.5px; }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .days i { transition: left 0.6s cubic-bezier(0.25, 0.7, 0.2, 1), right 0.6s cubic-bezier(0.25, 0.7, 0.2, 1); }
+    .is-new .pen > div i { animation: settle 0.9s calc(0.25s + 14ms * var(--i)) cubic-bezier(0.25, 0.7, 0.2, 1) both; }
+    .js .is-new:not([data-seen]) .pen > div i { animation-play-state: paused; }
+  }
+  @keyframes settle { from { translate: var(--x) var(--y); opacity: 0.35; } }
+  @media print { .start { display: none; } }
+  @media (forced-colors: active) { .pen > div i { forced-color-adjust: none; } .beats .is-on b { text-decoration: underline; } }
+</style>

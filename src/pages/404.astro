@@ -2,11 +2,13 @@
 // GitHub Pages serves this for any address it doesn't know.
 import { getCollection } from "astro:content";
 import "../styles/demo.css";
+import type { Stop } from "../config/stops.ts";
 import Base from "../layouts/Base.astro";
-import ProjectList from "../components/ProjectList.astro";
+import MilestoneList from "../components/MilestoneList.astro";
 import { tapeHtml, type Tick } from "../demos/lib/tape.ts";
 
-const projects = (await getCollection("projects", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
+const milestones = (await getCollection("milestones", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
+const stops: Stop[] = [{ id: "milestones", name: "Milestones", note: `All ${milestones.length}, each with something to try` }];
 const ticks: Tick[] = [];
 for (let i = 0; i <= 100; i++) {
   const whole = i % 10 === 0;
@@ -16,25 +18,27 @@ for (let i = 0; i <= 100; i++) {
 }
 ---
 
-<Base title="No page at this address | Jatin Jassi" description="No page at this address. Every project is listed here." noindex>
+<Base title="No page at this address | Jatin Jassi" description="No page at this address. Every milestone is listed here." name="No page at this address" stops={stops} noindex>
   <section class="head">
     <div class="head__name"><h1>No page at this address</h1></div>
-    <div class="head__say"><p>The link may be out of date, or a letter may be missing. Every project is listed below.</p></div>
+    <div class="head__say"><p>The link may be out of date, or a letter may be missing. Every milestone is listed below.</p></div>
   </section>
   <section class="stage lost" aria-hidden="true">
     <Fragment set:html={tapeHtml({ ticks, handles: [] })} />
     <div class="lost__at"><span>You are here</span></div>
   </section>
   <div class="body">
-    <section class="wide">
-      <h2>Projects</h2>
-      <ProjectList projects={projects} level={3} row />
+    <section class="wide" id="milestones">
+      <h2>Milestones</h2>
+      <MilestoneList milestones={milestones} level={3} row />
     </section>
   </div>
 </Base>
 
 <style>
-  .lost { position: relative; padding: 46px 0 20px; }
-  .lost__at { position: absolute; top: 24px; bottom: 34px; left: calc(22px + 0.4 * (100% - 44px)); width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ground); }
+  /* Where the scale of the tape starts, as demo.css has it */
+  .lost { --from: max(22px, var(--pad)); --to: var(--from); position: relative; padding: 46px 0 20px; }
+  .lost__at { position: absolute; top: 24px; bottom: 34px; left: calc(var(--from) + 0.4 * (100% - var(--from) - var(--to))); width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--ground); }
   .lost__at span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 4px 12px; border-radius: 2px; background: var(--ink); color: var(--ground); font-size: 18px; line-height: 26px; font-weight: 750; white-space: nowrap; }
+  @media (max-width: 640px) { .lost { --from: 24px; --to: 16px; } }
 </style>

@@ -1,9 +1,8 @@
 // Draws the pages as dots: sessions across, engagement rate up. Returns SVG as text.
 import { esc, num, pct } from "../lib/html.ts";
 import type { Size } from "../lib/types.ts";
-import { PAGES, wilson, type Group, type Rated } from "./model.ts";
+import { GROUP, PAGES, wilson, type Group, type Rated } from "./model.ts";
 
-export const GROUP: Record<Group, string> = { keep: "Keep", promote: "Promote", fix: "Fix", review: "Review", none: "Not rated" };
 export const idOf = (name: string): number => PAGES.findIndex((p) => p[0] === name);
 
 export interface Look {

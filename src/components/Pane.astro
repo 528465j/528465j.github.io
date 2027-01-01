@@ -1,0 +1,110 @@
+---
+// The navigator of a page: its own sections, as stops along a path. It waits behind a tab at the middle of the left edge.
+import type { Stop } from "../config/stops.ts";
+
+interface Props {
+  /** What the page is called. */
+  name: string;
+  stops: Stop[];
+}
+const { name, stops } = Astro.props;
+---
+
+<button type="button" class="pull" popovertarget="on-this-page">
+  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 1 8.5 6l-5 5"></path></svg>
+  <span>On this page</span>
+</button>
+<nav class="pane" id="on-this-page" aria-label="On this page" popover data-pane>
+  <p class="pane__name">{name}</p>
+  <ol>
+    {
+      stops.map((s) => (
+        <li>
+          <a href={`#${s.id}`}>
+            <b>{s.name}</b>
+            {s.live && <i>Try it</i>}
+            {s.note && <span>{s.note}</span>}
+          </a>
+          {s.parts && (
+            <ul>
+              {s.parts.map((p) => (
+                <li>
+                  <a href={`#${p.id}`}>
+                    <span>{p.name}</span>
+                    {p.count && <small>{p.count}</small>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const pane = document.querySelector<HTMLElement>("[data-pane]")!;
+  const spot = (a: HTMLAnchorElement) => document.getElementById(a.hash.slice(1))!;
+  const stops = [...pane.querySelectorAll<HTMLElement>("ol > li")].map((li) => {
+    const [own, ...parts] = [...li.querySelectorAll("a")];
+    return { li, own, parts };
+  });
+  /** How far up a section must come before the reader counts as being in it: just under whatever stays on top. */
+  const line = () => [...document.querySelectorAll<HTMLElement>(".top, nav.parts")].reduce((y, bar) => y + bar.offsetHeight, 40);
+  const high = (a: HTMLAnchorElement) => spot(a).getBoundingClientRect().top;
+  /** Which of these has come up to the line last. Two can start side by side: then the one that was asked for counts, or else the first. */
+  function reached(all: HTMLAnchorElement[], y: number): number {
+    const tops = all.map(high);
+    const at = tops.findLastIndex((top) => top <= y);
+    const level = [...all.keys()].filter((i) => Math.abs(tops[i] - tops[at]) < 4);
+    return level.find((i) => all[i].hash === location.hash) ?? level[0] ?? at;
+  }
+
+  let open = false;
+  /** Shows where the reader is: the stops behind them, the one they are at, and how far along it they have come. */
+  function where(): void {
+    if (!open) return;
+    const y = line();
+    const own = stops.map((s) => s.own);
+    const tops = own.map(high);
+    let at = Math.max(0, reached(own, y));
+    // The last few stops can share the end of the page. There, the one that was asked for counts, or else the last.
+    const ended = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const asked = (a: HTMLAnchorElement) => a.hash === location.hash;
+    if (ended) {
+      const to = stops.findIndex((s) => asked(s.own) || s.parts.some(asked));
+      at = to < at ? stops.length - 1 : to;
+    }
+    const end = tops.find((top, i) => i > at && top > tops[at] + 4) ?? Infinity;
+    stops.forEach(({ li, own, parts }, i) => {
+      li.classList.toggle("is-past", i < at);
+      li.classList.toggle("is-here", i === at);
+      li.style.setProperty("--far", i < at ? "1" : i > at ? "0" : Math.min(1, Math.max(0, (y - tops[at]) / (end - tops[at]))).toFixed(3));
+      const part = i === at ? ((ended && [own, ...parts].find(asked)) || parts[reached(parts, y)]) : undefined;
+      for (const a of [own, ...parts]) a === (part ?? (i === at ? own : null)) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+    });
+  }
+  addEventListener("scroll", where, { passive: true });
+  addEventListener("resize", where);
+  // Before it slides in, so it never arrives with the place the reader was at the last time
+  pane.addEventListener("beforetoggle", (e) => {
+    open = (e as ToggleEvent).newState === "open";
+    where();
+  });
+  pane.addEventListener("toggle", () => open && pane.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }));
+
+  pane.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest("a");
+    if (!a) return;
+    pane.hidePopover();
+    // The heading that was asked for lights up for a moment, because two can be on the screen together
+    const heading = spot(a).matches("h1, h2, h3") ? spot(a) : spot(a).querySelector("h1, h2, h3");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) heading?.animate({ backgroundColor: ["color-mix(in srgb, currentColor 22%, transparent)", "transparent"] }, { duration: 1500, easing: "ease-in" });
+  });
+  // Somebody who tabs past its last link is back on the page, so it makes way
+  pane.addEventListener("focusout", (e) => {
+    const to = e.relatedTarget as Element | null;
+    if (to && !pane.contains(to) && !to.matches("[popovertarget]")) pane.hidePopover();
+  });
+</script>

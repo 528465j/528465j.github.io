@@ -21,8 +21,8 @@ button.chip:hover, .chip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var
 html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { display: none; }
 
 /* The tape */
-.tape { --th: 112px; --flag: 38px; --edge: 22px; position: relative; margin: 14px 0 22px; padding-top: var(--flag); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.tape__strip { position: relative; height: var(--th); padding-inline: var(--edge); background: var(--blue); overflow: hidden; }
+.tape { --th: 112px; --flag: 38px; --edge: 22px; --end: var(--edge); position: relative; margin: 14px 0 22px; padding-top: var(--flag); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tape__strip { position: relative; height: var(--th); padding-inline: var(--edge) var(--end); background: var(--blue); overflow: hidden; }
 .tape__ruler { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 .tape__ruler rect { fill: var(--on-blue); }
 .tape__ruler rect.t-s { width: 1.5px; height: 17%; }
@@ -34,7 +34,14 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .tape__ruler rect.off { opacity: 0.45; }
 .tape__ruler text.off { opacity: 0.62; text-decoration: line-through; }
 .tape__ruler .brief { display: none; }
-.tape__track { position: absolute; inset: 0 var(--edge); }
+.tape__track { position: absolute; inset: 0 var(--end) 0 var(--edge); }
+/* The scale starts clear of the navigator’s tab, which sits in the margin. There is no tab while presenting. */
+@media screen {
+  html:not(.present) .tape { --edge: max(22px, var(--pad)); }
+  /* A marker near the left end comes before the room for a thumb beside the tab, but never before the tab itself */
+  html:not(.present) .tape input { z-index: 3; clip-path: inset(0 0 0 calc(var(--tab) + 22px - var(--edge))); }
+}
+@media screen and (max-width: 640px) { html:not(.present) .tape { --edge: 24px; --end: 16px; } }
 /* Outside the stretch between two markers: pale tape, lettered in a darker blue */
 .tape__off { position: absolute; top: 0; bottom: 0; background: light-dark(#b9cbff, #1c3170); }
 .tape--two .tape__ruler :is(rect, text) { fill: inherit; }
@@ -59,7 +66,7 @@ html:not(.js) :is(.side .btn, .side h3, .opts, .work-line label, .tape input) { 
 .tape--pins { --pins: 30px; padding-top: calc(var(--flag) + var(--pins)); }
 /* No line on the tape yet, so no room is kept for its flag */
 .tape.tape--bare { --flag: 8px; }
-.tape__pins { position: absolute; left: var(--edge); right: var(--edge); top: var(--flag); height: var(--pins, 0px); z-index: 1; pointer-events: none; }
+.tape__pins { position: absolute; left: var(--edge); right: var(--end); top: var(--flag); height: var(--pins, 0px); z-index: 1; pointer-events: none; }
 .tape--pins .tape__end { height: calc(var(--th) + var(--flag) + var(--pins)); }
 .tape--pins input, .tape--pins input::-webkit-slider-thumb { height: calc(var(--th) + var(--flag) + var(--pins)); }
 .tape--pins input::-moz-range-thumb { height: calc(var(--th) + var(--flag) + var(--pins)); }
@@ -511,7 +518,7 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .meters small { display: none; }
   .present .opts { padding-top: 6px; }
 }
-/* A narrow window: the title, the questions and the next project stay on one line */
+/* A narrow window: the title, the questions and the next milestone stay on one line */
 @media screen and (min-width: 1181px) and (max-width: 1269px) {
   .present .bar { gap: 6px 12px; font-size: 15px; }
   .present .bar__name { font-size: 18px; }

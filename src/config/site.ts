@@ -12,7 +12,7 @@ export const KINDS = [
   { id: "models", name: "Models and experiments", line: "Where to draw the line, and what each choice costs.", figure: "cut", alt: "Plates of rising height split by one taller divider" },
 ] as const;
 
-/** The four stack pages. Every claim traces to a project or role on this site. */
+/** The four stack pages. Every claim traces to a milestone or role on this site. */
 export const STACKS = [
   {
     id: "microsoft-bi-fabric",

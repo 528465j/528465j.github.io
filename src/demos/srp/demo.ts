@@ -85,7 +85,7 @@ function words(s: State, k: number, r: Result): { title: string; text: string[] 
       title: "One bad pixel drowns out the rest",
       text: [
         `One pixel in each scan is stuck at ${STUCK}. The rest stay under 100, so distance now measures the stuck pixels. Even with no shrinking, only ${all.right} of ${SCANS} match.`,
-        "Clean the images first. The project cropped them and removed noise with OpenCV.",
+        "Clean the images first. The real pipeline cropped them and removed noise with OpenCV.",
       ],
     };
   if (s.which === 2)
@@ -193,7 +193,7 @@ export const demo: Demo<State> = {
     { id: "stuck", label: "Break a pixel", set: { which: 3, chip: "match" } },
   ],
   questions: [
-    { q: "Why not PCA?", a: `PCA has to study every image first, and then uses every pixel for every number. A random mix is picked once and skips most pixels: ${num(used(BEST, 0))} sums a scan here, not ${num(BEST * pixels(0))}. On the project, feature extraction took 35% less time than with PCA.`, set: { ...plain, chip: "kept" } },
+    { q: "Why not PCA?", a: `PCA has to study every image first, and then uses every pixel for every number. A random mix is picked once and skips most pixels: ${num(used(BEST, 0))} sums a scan here, not ${num(BEST * pixels(0))}. In the real pipeline, feature extraction took 35% less time than with PCA.`, set: { ...plain, chip: "kept" } },
     { q: "How can random mixes work?", a: `One mix is a poor guess at how far apart two scans are. Average ${BEST} of them and the errors mostly cancel. The Johnson-Lindenstrauss lemma says how many you need, and image size isn’t in it.`, set: { ...plain, chip: "moved" } },
     { q: "What do you give up?", a: "Nobody can look at a mixed number and see a spot. So I’d keep the original slice beside the short version and show clinicians the slice. When images share strong patterns, PCA can also do the same job with fewer numbers.", set: { ...plain, chip: "match" } },
     { q: "What if the draw is unlucky?", a: `Some are. Of ${DRAWS.tried} mixes I drew for these scans, the middle one needed about ${DRAWS.middle} numbers, and nine in ten needed ${DRAWS.most} or fewer. So I’d test a mix on a sample of pairs before using it.`, set: { ...plain, which: 2, chip: "moved" } },

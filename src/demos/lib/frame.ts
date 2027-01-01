@@ -1,4 +1,5 @@
 // Runs a demo that the build has already drawn. The page is complete before this loads.
+import { lift } from "./fly.ts";
 import { tie } from "./html.ts";
 import { morph } from "./morph.ts";
 import { sideHtml } from "./side.ts";
@@ -13,7 +14,10 @@ const PAPER: Size = { w: 820, h: 250, text: 14.5, track: 857, present: false };
 
 export interface Mounted<S = any> {
   get: () => S;
-  toStep: (n: number) => void;
+  /** Opens a step and brings its part into view, unless told to leave the page where it is. */
+  toStep: (n: number, still?: boolean) => void;
+  /** Brings the part that is on show into view. */
+  show: () => void;
   /** Changes the state as a visitor would. It leaves the guided steps unless told not to. */
   change: (set: Partial<S>, leave?: boolean) => void;
   redraw: () => void;
@@ -43,6 +47,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   }
 
   function render(room: Size): void {
+    const land = demo.flies && !stage.classList.contains("is-paper") ? lift(stage) : null;
     const v = demo.view(state, room);
     const put = (name: string, text: string | undefined) => {
       const el = part(name);
@@ -60,6 +65,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     if (v.table) put("table", v.table);
     stage.classList.toggle("is-held", holding);
     placeFlags();
+    land?.();
   }
 
   /** Any change made by hand leaves the guided steps but keeps what is on screen. */
@@ -81,13 +87,22 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     }
   }
 
-  function toStep(n: number): void {
+  function toStep(n: number, still = false): void {
     const step = demo.steps[n - 1];
     state = step ? { ...first, ...step.set, step: n, ask: 0 } : { ...first, step: 0, ask: 0 };
     address(step ? n : 0);
     draw();
-    // On a page with several parts, a step brings its own part into view.
-    if (step && demo.parts && !presenting()) stage.querySelector(`#${state.part}`)?.scrollIntoView();
+    if (step && !still) show();
+  }
+
+  /** On a page with several parts, brings the one on show into view, from its controls down if it marks them. */
+  function show(): void {
+    const seat = demo.parts && !presenting() && stage.querySelector(`#${state.part}`);
+    if (!seat) return;
+    const top = seat.querySelector("[data-top]") ?? seat;
+    // Nothing moves when all of it can be seen already
+    const under = parseFloat(getComputedStyle(html).getPropertyValue("--menu")) || 0;
+    if (top.getBoundingClientRect().top < under || seat.getBoundingClientRect().bottom > innerHeight) top.scrollIntoView();
   }
 
   /** A question the panel is likely to ask, with the demo set to show the answer. */
@@ -102,7 +117,9 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     const flags = [...stage.querySelectorAll<HTMLElement>(".tape__flag")];
     if (!track || !flags.length) return;
     const box = track.getBoundingClientRect();
-    const lowest = 4 - box.left;
+    // The navigator's tab has the left margin, so a flag stops beside it
+    const tab = document.querySelector<HTMLElement>(".pull")?.offsetWidth ?? 0;
+    const lowest = tab + 4 - box.left;
     const highest = html.clientWidth - 4 - box.left;
     const at = flags.map((f) => +f.style.getPropertyValue("--at") * box.width);
     const wide = flags.map((f) => f.offsetWidth);
@@ -256,7 +273,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   }).observe(stage);
 
   if (guided) keys(stage, demo, { get: () => state, toStep, change, ask, reset: () => toStep(presenting() ? 1 : 0) });
-  return { get: () => state, toStep, change, redraw: draw };
+  return { get: () => state, toStep, show, change, redraw: draw };
 }
 
 interface Reach<S> {

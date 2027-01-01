@@ -5,6 +5,7 @@ import { count, esc } from "../lib/html.ts";
 import browser from "./browser.py?raw";
 import type { State } from "./demo.ts";
 import { GATE, type RunName } from "./model.ts";
+import { play } from "./player.ts";
 import data from "./runs.json" with { type: "json" };
 import scenarios from "./scenarios.py?raw";
 
@@ -34,6 +35,7 @@ async function load(): Promise<any> {
 }
 
 export function wire(live: Mounted<State>): void {
+  play(document.querySelector<HTMLElement>("[data-demo]")!, live);
   const root = document.querySelector<HTMLElement>("[data-gate]");
   if (!root) return;
   const part = <T extends HTMLElement = HTMLElement>(name: string): T => root.querySelector<T>(`[data-g="${name}"]`)!;

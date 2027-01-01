@@ -1,4 +1,4 @@
-// The code section of a project page: language tabs, a query that runs here, and the checks.
+// The code section of a milestone page: language tabs, a query that runs here, and the checks.
 import type { Mounted } from "./frame.ts";
 import { checksHtml, type CheckSet } from "./checks.ts";
 import { esc, num } from "./html.ts";

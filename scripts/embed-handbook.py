@@ -7,7 +7,7 @@ It writes src/demos/rag/scores.json in under a minute. The site only reads that 
 site is built. Run it again after any change to src/demos/rag/handbook.json.
 
 The model is all-MiniLM-L6-v2 (Apache 2.0), in the copy that the Chroma database publishes. The first run downloads it,
-83 MB, and checks it against the checksum in Chroma's own code. The project itself used Azure OpenAI.
+83 MB, and checks it against the checksum in Chroma's own code. The real assistant used Azure OpenAI.
 """
 
 import base64

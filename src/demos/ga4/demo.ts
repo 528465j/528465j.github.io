@@ -1,8 +1,8 @@
 import { chip, esc, mark, num, patch, pct } from "../lib/html.ts";
 import type { Tape, Tick } from "../lib/tape.ts";
 import type { BaseState, Demo } from "../lib/types.ts";
-import { chart, GROUP, idOf, tally, type Look } from "./chart.ts";
-import { DAYS, PAGES, date, dayName, monthName, rate, span, wilson, type Rated, type Spike } from "./model.ts";
+import { chart, idOf, tally, type Look } from "./chart.ts";
+import { DAYS, GROUP, PAGES, date, dayName, monthName, rate, span, wilson, type Rated, type Spike } from "./model.ts";
 
 const LAST = DAYS - 1;
 /** Fewer rated pages than this is too thin to act on. */

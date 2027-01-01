@@ -6,7 +6,7 @@ interface Props {
 const { set } = Astro.props;
 ---
 
-<section class="checks" data-checks>
+<section class="checks" id="checks" data-checks>
   <h2>{set.title}</h2>
   <p data-say>They ran over {set.over} when this page was built.</p>
   <ul data-list set:html={checksHtml(set.run(false))} />

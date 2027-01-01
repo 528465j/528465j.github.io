@@ -22,18 +22,6 @@ real:
   - t: "Not built"
     d: "Reading figures from PDFs and drafting explanations are designed but not built. There is no database and no interface, and the model step is a stand-in that returns fixed proposals."
 evidence: { type: "repo", url: "https://github.com/528465j/vergence", note: "Public repository, MIT licence." }
-screens:
-  title: "How it fits together"
-  images:
-    - { src: "../../images/vergence/vergence-01.png", alt: "Two financial records enter Vergence, which outputs a grid marking where they disagree" }
-    - { src: "../../images/vergence/vergence-02.png", alt: "Two lines that do not meet, with the gap between them labelled as the measured distance" }
-    - { src: "../../images/vergence/vergence-03.png", alt: "The same field arrives as Nominal Code, GL_Acct and Account_No, and one script per provider does not scale" }
-    - { src: "../../images/vergence/vergence-04.png", alt: "Two files pass through one pipeline, which writes a run summary and a register of disagreements" }
-    - { src: "../../images/vergence/vergence-05.png", alt: "Stages 0 to 7. Stage 1 is highlighted, and stages 5 and 6 are marked as deliberately unbuilt" }
-    - { src: "../../images/vergence/vergence-06.png", alt: "Only stage 1 may call a language model. Every other stage is rules and arithmetic" }
-    - { src: "../../images/vergence/vergence-07.png", alt: "Mapping tries an exact match, then synonyms, then a model proposal, and stops for a person’s approval" }
-    - { src: "../../images/vergence/vergence-08.png", alt: "Four rules: exact decimals for money, nothing deleted, failing rows set aside intact, checks run on data as delivered" }
-    - { src: "../../images/vergence/vergence-09.png", alt: "Scope: a prototype on synthetic data, stages 5 and 6 unbuilt, not production ready" }
 ---
 
 I designed, built and published this on my own. A general ledger and a trial balance arrive from providers whose files name their columns differently. The pipeline works out which column means what, checks every row, then measures where the two disagree.

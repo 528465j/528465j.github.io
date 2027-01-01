@@ -15,7 +15,7 @@ outcomes: ["Training time cut by 40%", "15% stability improvement over baseline 
 demo: wgan
 code:
   py: "Checked before this page is published: on every set of points the demo can show, the Python gives the same score, the same count in each group and the same place to stop."
-  torch: "The training step behind this demo, not the project’s own code. It ran once, before this page was built, and the demo replays what the models made."
+  torch: "The training step behind this demo, not the original code. It ran once, before this page was built, and the demo replays what the models made."
 real:
   - t: "Real"
     d: "The Wasserstein GAN in PyTorch, the CelebA faces, the FID evaluation, the Bash jobs on NCI Gadi, and the results above."

@@ -62,7 +62,7 @@ export function tapeHtml(t: Tape): string {
   let on = "";
   let off = "";
   if (t.stretch && b) {
-    const from = (at: number): string => `calc(var(--edge) + ${at.toFixed(5)} * (100% - 2 * var(--edge)))`;
+    const from = (at: number): string => `calc(var(--edge) + ${at.toFixed(5)} * (100% - var(--edge) - var(--end)))`;
     off = `<div class="tape__off" data-k="off-a" style="left:0;width:${from(a.at)}"></div><div class="tape__off" data-k="off-b" style="left:${from(b.at)};right:0"></div>`;
     // One hard-edged gradient letters the whole ruler, so a word that a marker cuts through stays readable on both sides
     const stop = (at: number, side: string): string => `<stop class="${side}" offset="${p(at)}"/>`;

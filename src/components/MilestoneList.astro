@@ -1,23 +1,25 @@
 ---
 import type { CollectionEntry } from "astro:content";
 interface Props {
-  projects: CollectionEntry<"projects">[];
+  milestones: CollectionEntry<"milestones">[];
   big?: boolean;
   /** Side by side, for a short list across the page. */
   row?: boolean;
   /** Heading level of each title, so the page outline stays in order. */
   level?: 3 | 4;
+  /** Each one can be gone to by its own name, from the page’s navigator. */
+  named?: boolean;
 }
-const { projects, big = false, row = false, level = 4 } = Astro.props;
+const { milestones, big = false, row = false, level = 4, named = false } = Astro.props;
 const Title = `h${level}` as "h3" | "h4";
 ---
 
 <ul class:list={["plist", { "plist--big": big, "plist--row": row }]}>
   {
-    projects.map(({ id, data }) => (
-      <li>
+    milestones.map(({ id, data }) => (
+      <li id={named ? id : undefined}>
         <Title>
-          <a href={`/projects/${id}/`}>{data.title}</a>
+          <a href={`/milestones/${id}/`}>{data.title}</a>
         </Title>
         <p class="plist__line">{data.line}</p>
         <p class="plist__where">

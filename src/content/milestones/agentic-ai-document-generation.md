@@ -31,11 +31,11 @@ real:
   - t: "Real"
     d: "The nine-agent workflow, its figures, and the rule that strips out any claim it can’t trace to verified data."
   - t: "Made up"
-    d: "The garden, its records and its report. The project’s own documents and data aren’t here."
+    d: "The garden, its records and its report. The workflow’s own documents and data aren’t here."
   - t: "Written for this page"
     d: "The SQL, the Python and the list of claims."
   - t: "What the demo leaves out"
-    d: "The other agents. In the project, a wrong claim goes back to be rewritten. Here its new words were written in advance."
+    d: "The other agents. In the real workflow, a wrong claim goes back to be rewritten. Here its new words were written in advance."
     paper: false
 evidence: { type: "none", note: "No public repository." }
 home: false

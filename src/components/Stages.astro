@@ -9,7 +9,7 @@ interface Props {
 const { title, list, back } = Astro.props;
 ---
 
-<section class="wide stages screen-only" style={`--n:${list.length}`}>
+<section class="wide stages screen-only" id="stages" style={`--n:${list.length}`}>
   <h2>{title}</h2>
   <ol>
     {

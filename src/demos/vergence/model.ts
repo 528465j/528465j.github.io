@@ -1,5 +1,5 @@
 // What Vergence reported, recorded by checks/vergence.py. Nothing here works out a difference:
-// the page only counts them, places them on the tape and sorts them either side of the line.
+// the page only counts them, places them on a scale of dollars and sorts them either side of the line.
 import data from "./runs.json" with { type: "json" };
 
 export type RunName = keyof typeof data.runs;
@@ -9,6 +9,8 @@ export interface Found {
   value: number;
   /** The mistake that set it off. */
   cause: string;
+  /** The journal or account it is in. Empty when it is about the whole file. */
+  at: string;
   /** Vergence's own words. */
   says: string;
 }
@@ -86,7 +88,7 @@ export function split(run: Run, line: number): { above: Found[]; below: Found[] 
   return { above: run.found.filter((x) => above(x, line)), below: run.found.filter((x) => !above(x, line)) };
 }
 
-// The tape: each tenfold rise in dollars is the same length.
+// The scale: each tenfold rise in dollars is the same length.
 export const LOW = 100;
 export const HIGH = 200_000;
 const LENGTH = Math.log10(HIGH / LOW);
@@ -96,7 +98,7 @@ export const at = (value: number): number => Math.min(1, Math.max(0, Math.log10(
 export const STOPS: number[] = [100, 1000, 10_000].flatMap((unit) => Array.from({ length: 90 }, (_, i) => ((i + 10) * unit) / 10));
 for (let v = 100_000; v <= HIGH; v += 10_000) STOPS.push(v);
 
-/** The slider counts evenly along the tape, from 0 to this. */
+/** The slider counts evenly along the scale, from 0 to this. */
 export const SLIDE = 1000;
 export const slot = (line: number): number => Math.round(at(line) * SLIDE);
 

@@ -3,11 +3,20 @@ import type { CheckSet } from "../lib/checks.ts";
 import { num } from "../lib/html.ts";
 import data from "./runs.json" with { type: "json" };
 import { LINE, RUNS, STOPS, split, type Found, type RunName } from "./model.ts";
+import { ACCOUNTS, JOURNALS, LINES } from "./trace.ts";
 
 const NAMES: Record<RunName, string> = { asis: "the ledgers as delivered", journal: "a whole journal copied", garble: "an amount garbled", both: "the same mistake in both" };
 const names = Object.keys(RUNS) as RunName[];
 const every = names.flatMap((run) => STOPS.map((line) => ({ run, line })));
 const only = names.map((run) => ({ run, line: LINE }));
+
+/** The rows drawn in the pictures, added up again: each journal's debits less its credits, and each account's rows less its balance. */
+const cents = (n: number): number => Math.round(n * 100);
+const sum = (of: (l: (typeof LINES)[number]) => boolean, side: "debit" | "credit"): number => LINES.reduce((n, l) => n + (of(l) ? cents(l[side]) : 0), 0);
+const gaps = [
+  ...JOURNALS.map((j) => ({ check: "C1", at: j.id, size: Math.abs(sum((l) => l.journal === j.id, "debit") - sum((l) => l.journal === j.id, "credit")) })),
+  ...ACCOUNTS.filter((a) => a.lines).map((a) => ({ check: "C2", at: a.code, size: Math.abs(cents(a.opening) + sum((l) => l.account === a.code, "debit") - sum((l) => l.account === a.code, "credit") - cents(a.balance)) })),
+];
 
 export const checks: CheckSet = {
   title: "Checks on what this page shows",
@@ -45,6 +54,10 @@ export const checks: CheckSet = {
         },
         ["run", "runs"],
       ),
+      (() => {
+        const bad = gaps.filter((g) => g.size !== cents(RUNS.asis.found.find((x) => x.check === g.check && x.at === g.at)?.value ?? 0));
+        return { name: `The rows in the pictures add up to the gaps Vergence reported, in ${JOURNALS.length} journals and ${gaps.length - JOURNALS.length} accounts`, bad: bad.length, first: bad.length ? `First failure: ${bad[0].at}.` : "", unit: ["gap", "gaps"] };
+      })(),
     ];
   },
 };

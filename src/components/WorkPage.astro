@@ -1,20 +1,22 @@
 ---
-// A list of projects by theme or by stack. These addresses are linked from elsewhere, so they stay.
+// A list of milestones by theme or by stack. These addresses are linked from elsewhere, so they stay.
 import type { CollectionEntry } from "astro:content";
+import type { Stop } from "../config/stops.ts";
 import Base from "../layouts/Base.astro";
-import ProjectList from "./ProjectList.astro";
+import MilestoneList from "./MilestoneList.astro";
 interface Props {
   label: string;
   line: string;
-  projects: CollectionEntry<"projects">[];
+  milestones: CollectionEntry<"milestones">[];
 }
-const { label, line, projects } = Astro.props;
+const { label, line, milestones } = Astro.props;
+const stops: Stop[] = milestones.map((p) => ({ id: p.id, name: p.data.title, note: p.data.where }));
 ---
 
-<Base title={`${label} | Jatin Jassi`} description={line}>
+<Base title={`${label} | Jatin Jassi`} description={line} name={label} stops={stops}>
   <section class="head">
     <div class="head__name"><h1>{label}</h1></div>
     <div class="head__say"><p>{line}</p></div>
   </section>
-  <div class="body"><section class="wide"><h2 class="sr">Projects</h2><ProjectList projects={projects} level={3} big /></section></div>
+  <div class="body"><section class="wide"><h2 class="sr">Milestones</h2><MilestoneList milestones={milestones} level={3} big named /></section></div>
 </Base>

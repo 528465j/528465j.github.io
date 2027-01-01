@@ -2,19 +2,25 @@
 import { getCollection } from "astro:content";
 import type { ImageMetadata } from "astro";
 import Base from "../layouts/Base.astro";
-import Demo from "../components/Demo.astro";
 import Figure from "../components/Figure.astro";
-import ProjectList from "../components/ProjectList.astro";
+import MilestoneList from "../components/MilestoneList.astro";
+import Start from "../components/Start.astro";
 import WorkRights from "../components/WorkRights.astro";
 import profile from "../data/profile.json";
 import skills from "../data/skills.json";
 import { KINDS, ROUTES } from "../config/site";
+import type { Stop } from "../config/stops.ts";
 import { opening } from "../demos/walk.ts";
 
-const projects = (await getCollection("projects", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
-const [first, ...kinds] = KINDS.map((k) => ({ ...k, projects: projects.filter((p) => p.data.kind === k.id) }));
-/** The live rule opens on August, so both ends of the tape can be pulled. */
-const august = { from: 31, to: 61 };
+const milestones = (await getCollection("milestones", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
+const [first, ...kinds] = KINDS.map((k) => ({ ...k, milestones: milestones.filter((p) => p.data.kind === k.id) }));
+const stops: Stop[] = [
+  { id: "start", name: "Start here", note: "One milestone, explained from the start", live: true },
+  { id: "milestones", name: "Milestones you can test", parts: [first, ...kinds].map((k) => ({ id: k.id, name: k.name, count: k.milestones.length })) },
+  { id: "experience", name: "Experience", note: `${profile.experience.length} roles, newest first` },
+  { id: "skills", name: "Tools and methods", note: "Underlined ones can be opened" },
+  { id: "education", name: "Education", note: "Degrees and certificates" },
+];
 
 /** The logo beside each degree and certificate, by the name profile.json gives it. Saved three times as large as it shows, so it stays sharp on a phone. */
 const files = import.meta.glob<{ default: ImageMetadata }>("../images/logos/*.webp", { eager: true });
@@ -26,7 +32,7 @@ const logo = (name: string) => {
 const together = (words: string) => words.replaceAll(" ", "\u00a0");
 ---
 
-<Base title="Jatin Jassi | Data and analytics, Sydney" home>
+<Base title="Jatin Jassi | Data and analytics, Sydney" name={profile.name} stops={stops} home>
   <section class="hero">
     <div class="hero__name">
       <h1>{profile.name}</h1>
@@ -41,16 +47,11 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
     </div>
   </section>
 
-  <Demo id="ga4" mini start={august}>
-    <div class="in after">
-      <p>
-        Pull either end of the tape and the rule works itself out again. It comes from my GA4-to-Power BI pipeline at Destination NSW, shown here on a made-up library website.
-      </p>
-      <a class="btn btn--main" href="/projects/ga4-power-bi-pipeline/">Open the full demo</a>
-    </div>
-  </Demo>
+  <Start />
 
-  <section class="work" id="projects">
+  <section class="work" id="milestones">
+    {/* Where this section was before. Links to it from elsewhere still arrive. */}
+    <span id="projects"></span>
     <h2 class="big">Milestones you can test</h2>
     <p class="lede">
       Each page opens on its result. Change the numbers, or try to break it. Confidential work runs on made-up data, and the page says so.
@@ -61,25 +62,25 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
       <a class="routes__own" href="/present/">Choose your own</a>
     </div>
 
-    <section class="first">
+    <section class="first" id={first.id}>
       <div class="first__fig on-tape"><Figure name={first.figure} alt={first.alt} /></div>
       <div class="first__list">
         <h3>{first.name}</h3>
         <p class="kind__line">{first.line}</p>
-        <ProjectList projects={first.projects} big />
+        <MilestoneList milestones={first.milestones} big />
       </div>
     </section>
 
     <div class="kinds">
       {
         kinds.map((k) => (
-          <section class="kind">
+          <section class="kind" id={k.id}>
             <div class="kind__fig">
               <Figure name={k.figure} alt={k.alt} />
             </div>
             <h3>{k.name}</h3>
             <p class="kind__line">{k.line}</p>
-            <ProjectList projects={k.projects} />
+            <MilestoneList milestones={k.milestones} />
           </section>
         ))
       }
@@ -108,7 +109,7 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
 
   <section class="band" id="skills">
     <h2>Tools and methods</h2>
-    <p class="lede skills__lede">Underlined items open the project or role that shows them.</p>
+    <p class="lede skills__lede">Underlined items open the milestone or role that shows them.</p>
     <dl class="rows">
       {
         skills.clusters.map((c) => (
@@ -173,8 +174,8 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
 </Base>
 
 <style>
-  .after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; padding-top: 4px; }
-  .after p { flex: 1 1 460px; max-width: 740px; font-size: 19px; line-height: 1.45; }
+  /* Only a place to land on, so it takes no room in the grid on paper */
+  #projects { position: absolute; }
   .skills__lede { margin: -10px 0 22px; font-size: 18px; }
   .edu__more { margin-top: 16px; line-height: 1.5; max-width: 62ch; color: var(--quiet); }
 </style>

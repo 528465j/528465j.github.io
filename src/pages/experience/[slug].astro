@@ -1,7 +1,8 @@
 ---
 import { getCollection } from "astro:content";
+import type { Stop } from "../../config/stops.ts";
 import Base from "../../layouts/Base.astro";
-import ProjectList from "../../components/ProjectList.astro";
+import MilestoneList from "../../components/MilestoneList.astro";
 import profile from "../../data/profile.json";
 
 export async function getStaticPaths() {
@@ -9,11 +10,16 @@ export async function getStaticPaths() {
 }
 
 const { job } = Astro.props;
-const projects = (await getCollection("projects", (p) => p.data.employer === job.slug)).sort((a, b) => a.data.order - b.data.order);
+const milestones = (await getCollection("milestones", (p) => p.data.employer === job.slug)).sort((a, b) => a.data.order - b.data.order);
 const see = "see" in job ? (job.see as { slug: string; label: string }) : null;
+const built = milestones.length === 1 ? "The milestone" : "The milestones";
+const stops: Stop[] = [
+  { id: "did", name: "What I did", note: `${job.employer}, ${job.dates}` },
+  ...(milestones.length ? [{ id: "milestones", name: built, parts: milestones.map((p) => ({ id: p.id, name: p.data.title })) }] : []),
+];
 ---
 
-<Base title={`${job.title}, ${job.employer} | Jatin Jassi`} description={`${job.title} at ${job.employer}, ${job.dates}. ${job.line}`}>
+<Base title={`${job.title}, ${job.employer} | Jatin Jassi`} description={`${job.title} at ${job.employer}, ${job.dates}. ${job.line}`} name={job.title} stops={stops}>
   <section class="head">
     <div class="head__name">
       <h1>{job.title}</h1>
@@ -25,7 +31,7 @@ const see = "see" in job ? (job.see as { slug: string; label: string }) : null;
     </div>
   </section>
   <div class="body role">
-    <section class="wide">
+    <section class="wide" id="did">
       <h2>What I did</h2>
       <ul class="ticks">
         {job.summary?.map((s) => <li>{s}</li>)}
@@ -33,10 +39,10 @@ const see = "see" in job ? (job.see as { slug: string; label: string }) : null;
       {see && <p class="see"><a class="btn" href={`/experience/${see.slug}/`}>{see.label}</a></p>}
     </section>
     {
-      projects.length > 0 && (
-        <section class="wide">
-          <h2>{projects.length === 1 ? "The project" : "The projects"}</h2>
-          <ProjectList projects={projects} level={3} />
+      milestones.length > 0 && (
+        <section class="wide" id="milestones">
+          <h2>{built}</h2>
+          <MilestoneList milestones={milestones} level={3} named />
         </section>
       )
     }

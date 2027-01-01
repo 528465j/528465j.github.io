@@ -13,14 +13,14 @@ outcomes: ["Natural-language access as an alternative to manual portal searches"
 demo: rag
 code:
   py: "Checked before this page is published: for every length, every repeat and both ways of matching, the Python cuts the same passages, reads the same ones and finds the same words as the demo."
-  embed: "How the passages were turned into numbers for this demo, not the project’s own code. It ran once, before this page was built. The project used Azure OpenAI."
+  embed: "How the passages were turned into numbers for this demo, not my pipeline’s own code. It ran once, before this page was built. My pipeline used Azure OpenAI."
 real:
   - t: "Real"
     d: "The pipeline on Azure OpenAI and Azure Blob Storage, the clean-up of its sources, the tuning of chunks, prompts and retrieval, and the usage and feedback logs."
   - t: "Made up"
     d: "The library, its handbook and its questions. None of it is Telstra’s."
   - t: "Written for this page"
-    d: "The SQL, the Python, and the rule for choosing a length. I picked 60 words for this handbook, not for the project."
+    d: "The SQL, the Python, and the rule for choosing a length. I picked 60 words for this handbook, not for my pipeline."
   - t: "What the demo leaves out"
     d: "The writing. No language model runs here, so you see exactly what the search found."
     paper: false

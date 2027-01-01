@@ -6,7 +6,7 @@ import * as cloud from "./model.ts";
 await trial("cloud");
 
 // Figures written out in sentences, each worked out again from the data.
-test("cloud: the figures in the questions and on the project page", () => {
+test("cloud: the figures in the questions and on its page", () => {
   const { totals } = cloud.score(cloud.ONCE);
   assert.deepEqual(totals, [12, 6, 9]);
   const scale = cloud.CRITERIA.findIndex((c) => c.short === "Scale");

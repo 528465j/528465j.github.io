@@ -1,5 +1,5 @@
-/* A project shown in several parts that share one selection, and the working copy of a Power BI report inside it. */
-/* The rules are held inside .case, because other projects use some of the same short names. The :where() adds no weight to them. */
+/* A milestone shown in several parts that share one selection, and the working copy of a Power BI report inside it. */
+/* The rules are held inside .case, because other pages use some of the same short names. The :where() adds no weight to them. */
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.case) { scroll-behavior: smooth; }
@@ -343,7 +343,8 @@ html:has(.case) { scroll-padding-top: calc(var(--menu) + 66px); }
   &.case .tape__ruler text.t-l { font-size: 21px; font-stretch: 88%; }
   &.case .tape__flag { font-size: 17px; }
   .act__over { padding-inline: 0; }
-  .forms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0 22px; font-size: 15.5px; }
+  /* Under the tape, and lined up with its scale */
+  .forms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0 max(22px, var(--pad)); font-size: 15.5px; }
   .forms li { border-left: 3px solid var(--ink); }
   .forms .ahead { border-color: var(--low); }
   .forms button { position: relative; width: 100%; min-height: 3.6em; padding: 0.5em 0.5em 0.5em 9px; border: 0; background: none; line-height: 1.25; text-align: left; }
@@ -620,7 +621,7 @@ html:has(.case) { scroll-padding-top: calc(var(--menu) + 66px); }
     .present &.case .tape { --th: clamp(44px, 7vh, 74px); --flag: 32px; }
     .present &.case .tape__ruler text.t-l { font-size: clamp(18px, 1.5vw, 26px); }
     .present &.case .tape__flag { font-size: 17px; line-height: 23px; }
-    .present & .forms { font-size: clamp(14px, 1.15vw, 20px); }
+    .present & .forms { margin: 0 22px; font-size: clamp(14px, 1.15vw, 20px); }
     .present & .forms button { min-height: 0; padding-block: 0.35em; }
 
     .present & .twin { width: min(100%, calc((100cqh - 40px) * 16 / 9)); }

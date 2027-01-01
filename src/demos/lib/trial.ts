@@ -13,8 +13,9 @@ export const SIZES: Size[] = [
 const words = (html: string | undefined): string => (html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 export const shown = (v: View): string => [v.say, v.work, v.sheet, v.key, v.title, ...(v.text ?? []), v.opts, v.table, v.tape && tapeHtml(v.tape), ...Object.values(v.parts ?? {})].join("\n");
 
+type Named<S = BaseState & Record<string, unknown>> = [string, S];
 /** Every state a visitor can press their way into, and every place the tape can be pulled from each of them. */
-function* states(demo: Demo): Generator<[string, BaseState & Record<string, unknown>]> {
+function* states(demo: Demo): Generator<Named> {
   const from: [string, object][] = [
     ["start", {}],
     ...demo.steps.map((s, i): [string, object] => [`step ${i + 1}`, { ...s.set, step: i + 1 }]),
@@ -30,7 +31,8 @@ function* states(demo: Demo): Generator<[string, BaseState & Record<string, unkn
   }
 }
 
-export async function trial(id: string): Promise<void> {
+/** A demo that plays, or has more to press than its steps and questions, brings the rest of its states along. */
+export async function trial(id: string, more: () => Iterable<Named<any>> = () => []): Promise<void> {
   const { demo }: { demo: Demo } = await import(`../${id}/demo.ts`);
   const { checks }: { checks: CheckSet } = await import(`../${id}/checks.ts`);
 
@@ -41,7 +43,7 @@ export async function trial(id: string): Promise<void> {
 
   test(`${id}: no state shows a broken number, word or tape`, () => {
     let n = 0;
-    for (const [name, state] of states(demo))
+    for (const [name, state] of [...states(demo), ...more()])
       for (const size of SIZES) {
         const v = demo.view(state, size);
         const step = state.step ? demo.steps[state.step - 1].text(state) : "";

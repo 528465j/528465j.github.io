@@ -4,10 +4,10 @@ import WorkPage from "../../components/WorkPage.astro";
 import { STACKS } from "../../config/site";
 
 export async function getStaticPaths() {
-  const all = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-  return STACKS.map((s) => ({ params: { id: s.id }, props: { stack: s, projects: all.filter((p) => p.data.stack.includes(s.id)) } }));
+  const all = (await getCollection("milestones")).sort((a, b) => a.data.order - b.data.order);
+  return STACKS.map((s) => ({ params: { id: s.id }, props: { stack: s, milestones: all.filter((p) => p.data.stack.includes(s.id)) } }));
 }
-const { stack, projects } = Astro.props;
+const { stack, milestones } = Astro.props;
 ---
 
-<WorkPage label={stack.label} line={stack.shipped} projects={projects} />
+<WorkPage label={stack.label} line={stack.shipped} milestones={milestones} />

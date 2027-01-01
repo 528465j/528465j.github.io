@@ -33,9 +33,13 @@ const files = [];
   }
 })(dist);
 const html = new Map(files.filter((f) => f.endsWith(".html")).map((f) => [f.replace(/index\.html$/, ""), readFileSync(join(dist, f), "utf8")]));
-/** The old address of a role page only sends people on. */
+/** An old address only sends people on. */
 const isMoved = (text) => /http-equiv="refresh"/.test(text);
 const pages = [...html].filter(([, text]) => !isMoved(text)).map(([path]) => path);
+const moved = [...html].filter(([, text]) => isMoved(text)).map(([path]) => path);
+const address = (demo) => `/milestones/${demo.slug}/`;
+/** A demo in several parts, which has more to press and more that could be cut. */
+const inParts = (demo) => /class="parts"/.test(html.get(address(demo)));
 
 let failed = 0;
 function report(name, good, bad) {
@@ -85,7 +89,8 @@ const plain = (text) =>
     ["American spelling", /\b(organiz|analyz|optimiz|utiliz|visualiz|prioritiz|summariz|standardiz|customiz|categoriz|minimiz|maximiz)(e|es|ed|ing|ation|ations|er|ers)\b|\bmodel(ing|ed|er)\b|\bbehaviors?\b|\bcolors?\b/i],
     ["a personal detail that must stay off the site", /\b(date of birth|marital|married|nationality|born in|student (id|number))\b|\b04\d\d[ -]?\d{3}[ -]?\d{3}\b|\+61/i],
     ["a claim that was withdrawn", /\b10M\+|\b10 ?TB\b|50-page report|\b12% (accuracy|improvement)|accuracy up 12%|\buniversity (project|assignment|coursework)/i],
-    ["a figure its report doesn’t have", /\b(98|40)%|\b3x\b/i, "/projects/cloud-platform-evaluation/"],
+    ["a figure its report doesn’t have", /\b(98|40)%|\b3x\b/i, "/milestones/cloud-platform-evaluation/"],
+    ["another word for a milestone", /\bprojects?\b/i],
     ["a broken value", /\bundefined\b|\bNaN\b|\[object /],
   ];
   const bad = [];
@@ -97,6 +102,11 @@ const plain = (text) =>
       const m = (!only || only === path) && rule.exec(text);
       if (m) bad.push(`${path} has ${what}: "${text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30)}"`);
     }
+  }
+  // Words that a script puts on the page later
+  for (const f of files.filter((f) => /^\/_astro\/.*\.js$/.test(f))) {
+    const m = /\bprojects?\b/i.exec(readFileSync(join(dist, f), "utf8"));
+    if (m) bad.push(`${f} has another word for a milestone: "${m.input.slice(Math.max(0, m.index - 30), m.index + 40)}"`);
   }
   report("Wording", `${words.toLocaleString("en-AU")} words on ${pages.length} pages`, bad);
 }
@@ -141,13 +151,14 @@ async function pool(jobs, run, size = 5) {
   await Promise.all(Array.from({ length: size }, async () => { while (list.length) await run(list.shift()); }));
 }
 /** Opens a page. The device is always set to the other theme, because the site is light until a visitor chooses dark. */
-async function open(path, { theme = "light", ...options }, use) {
+async function open(path, { theme = "light", clock = false, ...options }, use) {
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, colorScheme: theme === "dark" ? "light" : "dark", ...options });
   if (theme === "dark") await context.addInitScript(() => localStorage.setItem("sheet", "dark"));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  if (clock) await page.clock.install();
   await page.goto(site + path);
   // Wait for the font and for any demo to start. With scripts off there is nothing to wait for.
   if (options.javaScriptEnabled !== false) {
@@ -195,17 +206,17 @@ const faults = async (inside) => {
 };
 
 /** On a page with several parts: words that are cut or run into others, and anything outside its own box or off the screen that can’t be scrolled to. */
-const strays = (presenting) => {
+const strays = ([presenting, inside]) => {
   const out = [];
   const say = (el) => `${el.tagName.toLowerCase()}${typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : ""} "${el.textContent.trim().slice(0, 28)}"`;
   const scrolls = (el) => {
     for (let a = el; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
     return false;
   };
-  for (const el of document.querySelectorAll(presenting ? ".act[data-on] *" : ".case *")) {
+  for (const el of document.querySelectorAll(`${inside} *`)) {
     if (!el.checkVisibility() || el.closest("svg, [hidden], .sr") || (presenting && el.closest(".act__head"))) continue;
     const s = getComputedStyle(el);
-    if (s.clipPath === "inset(50%)") continue; // Only read aloud, like .sr
+    if (s.clipPath === "inset(50%)" || el.matches(".raw")) continue; // Only read aloud, like .sr, or a file that fades out at the edge
     if (/hidden|clip/.test(s.overflowX) && s.display !== "inline" && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !/INPUT|SELECT/.test(el.tagName)) out.push(`${say(el)} is cut by ${el.scrollWidth - el.clientWidth}px`);
     if (scrolls(el) || s.position === "absolute" || el.closest(".tag")) continue;
     const at = el.getBoundingClientRect();
@@ -213,10 +224,10 @@ const strays = (presenting) => {
     if (presenting === true && (at.bottom > innerHeight + 1 || at.right > innerWidth + 1)) out.push(`${say(el)} is off the screen`);
     const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell, .map__at, .map__box, .win, .all64 :is(td, th a), .real");
     const by = box?.getBoundingClientRect();
-    if (by && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
+    if (by?.width && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
   }
   // The letters themselves can run on past the box they were given: over the next words, over the edge of a card, or under a button.
-  for (const act of document.querySelectorAll(presenting ? ".act[data-on]" : ".act")) {
+  for (const act of document.querySelectorAll(inside)) {
     const lines = [];
     // What can hide them: a button, or a row of buttons that share one background. One that the 2024 page covers hides nothing.
     // Only the mental health page is held to this. On NPS and Sales, the end of three lines touches a chart's number.
@@ -256,6 +267,9 @@ const strays = (presenting) => {
   return [...new Set(out)];
 };
 
+/** Two frames, so whatever was just pressed is drawn. */
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
 /** Presses every button that changes the page, once each, and calls `then` after each one. */
 async function pressAll(page, inside, then) {
   const done = [];
@@ -289,30 +303,33 @@ const stop = () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   const ringed = (x) => x && getComputedStyle(x).outlineStyle !== "none" && parseFloat(getComputedStyle(x).outlineWidth) >= 2;
-  const { top, bottom } = el.getBoundingClientRect();
+  const { top, bottom, left, right } = el.getBoundingClientRect();
   // The menu and the bar of parts stay on top as a page scrolls. Neither may cover it. The link that skips them goes over them.
-  const under = !el.matches(".skip") && [...document.querySelectorAll(".top, .case .parts")].some((bar) => {
+  const under = !el.matches(".skip") && [...document.querySelectorAll(".top, nav.parts")].some((bar) => {
     const lid = bar.getBoundingClientRect();
-    return !bar.contains(el) && bar.checkVisibility() && top < lid.bottom - 1 && bottom > lid.top + 1;
+    return !bar.contains(el) && bar.checkVisibility() && top < lid.bottom - 1 && bottom > lid.top + 1 && left < lid.right - 1 && right > lid.left + 1;
   });
-  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span"))) && bottom > 0 && top < innerHeight && !under };
+  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span")) || (el.type === "range" && ringed(el.nextElementSibling))) && bottom > 0 && top < innerHeight && !under };
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], menu = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [];
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], menu = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [], away = [], still = [];
 let pressed = 0;
 let explored = 0;
 let heaviest = [0, ""];
 const asked = process.argv.slice(2);
 const wanted = (path) => !asked.length || asked.some((part) => (part === "/" ? path === "/" : path.includes(part)));
 const seen = pages.filter(wanted);
-const demos = DEMOS.filter((d) => wanted(`/projects/${d.slug}/`));
+const demos = DEMOS.filter((d) => wanted(address(d)));
 const looks = seen.flatMap((path) => ["light", "dark"].map((theme) => ["look", path, theme]));
-const shows = demos.flatMap((d) => [...SCREENS, ...(html.get(`/projects/${d.slug}/`).includes('class="stage case"') ? [SHORT] : [])].map((size) => ["present", d, size]));
-const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", `/projects/${d.slug}/`, width]));
+const shows = demos.flatMap((d) => [...SCREENS, ...(inParts(d) ? [SHORT] : [])].map((size) => ["present", d, size]));
+const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", address(d), width]));
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
 /** Pages in several parts have more to press. Contrast and names are checked at two of these widths, in both themes. */
-const tours = demos.filter((d) => html.get(`/projects/${d.slug}/`).includes('class="stage case"')).flatMap((d) => [[1440, "light"], [1440, "dark"], [390, "light"], [390, "dark"], [360, "light"], [768, "light"], [834, "light"], [1024, "light"], [1280, "light"]].map((how) => ["explore", `/projects/${d.slug}/`, how]));
-const jobs = [...tours, ...runs, ...shows, ...walks, ...looks, ...seen.flatMap((path) => [1440, 1024, 641, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", `/projects/${d.slug}/`, "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path])];
+const tours = demos.filter(inParts).flatMap((d) => [[1440, "light"], [1440, "dark"], [390, "light"], [390, "dark"], [360, "light"], [768, "light"], [834, "light"], [1024, "light"], [1280, "light"]].map((how) => ["explore", address(d), how]));
+/** The introduction on the front page, and the run that plays by itself. */
+const intros = seen.includes("/") ? [[1440, "light"], [1440, "dark"], [1024, "light"], [768, "light"], [390, "light"], [390, "dark"], [360, "light"]].map((how) => ["intro", "/", how]) : [];
+const plays = demos.filter((d) => d.id === "vergence").flatMap((d) => [1440, 390].map((width) => ["play", address(d), width]));
+const jobs = [...tours, ...runs, ...shows, ...plays, ...walks, ...intros, ...looks, ...seen.flatMap((path) => [1440, 1024, 641, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", address(d), "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path]), ...moved.filter(wanted).map((path) => ["moved", path])];
 
 await pool(jobs, async ([kind, what, how]) => {
   if (kind === "look")
@@ -350,11 +367,12 @@ await pool(jobs, async ([kind, what, how]) => {
         const by = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         if (by > 0 && how !== SHORT) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${by}px off the screen`);
         if (how === SCREENS[3]) for (const f of await page.evaluate(faults, ".stage")) barred.push(`${what.id}, presenting, ${name}: ${f}`);
-        for (const t of parts.length ? await page.evaluate(strays, how !== SHORT || "short") : []) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${t}`);
+        for (const t of parts.length ? await page.evaluate(strays, [how !== SHORT || "short", ".act[data-on]"]) : []) spill.push(`${what.id} at ${how.join(" × ")}, ${name}: ${t}`);
         for (const t of await page.evaluate(small, MOUSE)) tiny.push(`${what.id}, presenting at ${how.join(" × ")}, ${name}: ${t}`);
       };
       for (let step = 1; step <= steps; step++) {
         await look(`step ${step}`);
+        if (what.id === "vergence") await pressAll(page, ".act[data-on]", (name) => look(`step ${step}, ${name}`));
         await page.keyboard.press("ArrowRight");
       }
       await look("free");
@@ -384,7 +402,7 @@ await pool(jobs, async ([kind, what, how]) => {
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
         const by = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         if (by > 0) cut.push(`${where}, ${name}: the page is ${by}px too wide`);
-        for (const t of await page.evaluate(strays, false)) cut.push(`${where}, ${name}: ${t}`);
+        for (const t of await page.evaluate(strays, [false, ".act"])) cut.push(`${where}, ${name}: ${t}`);
         if (width === 390) for (const t of await page.evaluate(small, TOUCH)) tiny.push(`${what}, ${name}: ${t}`);
         const run = page.locator("[data-query]:visible");
         if (await run.count()) {
@@ -393,7 +411,7 @@ await pool(jobs, async ([kind, what, how]) => {
           const said = await page.locator(".ed__status").textContent();
           if (!/match(es)? the report’s own|as the report expects/.test(said) || said.includes("don’t")) dud.push(`${where}, ${name}: the SQL says “${said}”`);
         }
-        if (width === 1440 || width === 390) for (const f of await page.evaluate(faults, ".case")) barred.push(`${where}, ${name}: ${f}`);
+        if (width === 1440 || width === 390) for (const f of await page.evaluate(faults, ".stage")) barred.push(`${where}, ${name}: ${f}`);
       };
       await look("at the start");
       await pressAll(page, ".act", look);
@@ -401,6 +419,7 @@ await pool(jobs, async ([kind, what, how]) => {
       for (let n = 1; n <= steps; n++) {
         await page.click(`[data-step="${n}"]:visible`);
         await look(`step ${n}`);
+        if (what.includes("vergence")) await pressAll(page, ".act[data-on]", (name) => look(`step ${n}, ${name}`));
       }
       for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
     });
@@ -432,8 +451,8 @@ await pool(jobs, async ([kind, what, how]) => {
   if (kind === "menu")
     await open(what, { viewport: { width: how, height: 800 } }, async (page) => {
       const must = (fine, name) => { if (!fine) menu.push(`${what} at ${how}px: ${name}`); };
-      const pull = page.locator(".top__pull");
-      const reel = page.locator("#sections");
+      const pull = page.locator(".pull");
+      const pane = page.locator("#on-this-page");
       const top = () => page.evaluate(() => {
         const bar = document.querySelector(".top").getBoundingClientRect();
         const words = [...document.querySelectorAll(".top :is(a, button)")].filter((el) => el.checkVisibility()).map((el) => {
@@ -449,34 +468,152 @@ await pool(jobs, async ([kind, what, how]) => {
       must(bar.at === 0, "the menu doesn’t stay as the page scrolls");
       must(bar.inside && bar.apart, "the menu isn’t one row");
       const words = (await page.locator(".top :is(a, button):visible").allTextContents()).map((w) => w.trim());
-      const missing = ["Milestones", "Experience", "Contact", ...(what === "/" || how > 1020 ? ["Email", "LinkedIn"] : []), "Dark"].filter((w) => !words.includes(w));
+      const missing = [...(what === "/" ? [] : ["Home"]), "Milestones", "Experience", "Contact", ...(what === "/" || how > 1020 ? ["Email", "LinkedIn"] : []), "Dark"].filter((w) => !words.includes(w));
       must(!missing.length, `the menu has no ${missing.join(" or ")}`);
-      must(!(await reel.isVisible()), "the navigator is open before anyone asks for it");
+      const extra = words.filter((w) => w === "Sections" || w === "Jatin Jassi" || (w === "Home" && what === "/"));
+      must(!extra.length, `the menu has ${extra.join(" and ")}`);
+
+      const tab = await pull.evaluate((el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        const under = [];
+        // Words above the tab when the page opens only move further away
+        const reach = top - scrollY;
+        const text = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+        while (text.nextNode()) {
+          const of = text.currentNode.parentElement;
+          // The tape and the bar of parts run the whole width of the page, and make their own room for it
+          if (!text.currentNode.data.trim() || of.closest(".tape, .parts, .bar, .sr, [hidden]") || !of.checkVisibility()) continue;
+          const words = document.createRange();
+          words.selectNodeContents(text.currentNode);
+          for (const r of words.getClientRects()) if (r.width > 1 && r.right > 0 && r.left < right - 0.5 && r.bottom > reach && getComputedStyle(of).clipPath !== "inset(50%)") under.push(of.textContent.trim().slice(0, 30));
+        }
+        return { left, middle: (top + bottom) / 2, under: [...new Set(under)] };
+      });
+      must(tab.left === 0 && Math.abs(tab.middle - (800 + bar.end) / 2) < 2, "the navigator’s tab isn’t half way down the left edge");
+      must(!tab.under.length, `the navigator’s tab can cover “${tab.under.slice(0, 3).join("”, “")}”`);
+      must(!(await pane.isVisible()), "the navigator is open before anyone asks for it");
       await pull.press("Enter");
-      must(await reel.isVisible(), "Enter doesn’t open the navigator");
+      must(await pane.isVisible(), "Enter doesn’t open the navigator");
       await page.keyboard.press("Tab");
-      must(await page.evaluate(() => document.activeElement.closest("#sections") !== null), "Tab doesn’t go into the navigator");
+      must(await page.evaluate(() => document.activeElement.closest("#on-this-page") !== null), "Tab doesn’t go into the navigator");
+      const box = await pane.boundingBox();
+      must(box.x === 0 && box.y >= bar.end && box.y + box.height <= 800 && box.width <= how - 44, "the navigator doesn’t fit beside its tab and under the menu");
       await page.keyboard.press("Escape");
-      must(!(await reel.isVisible()) && (await page.evaluate(() => document.activeElement.className)) === "top__pull", "Escape doesn’t close the navigator and go back to its button");
-      const links = await reel.locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href")]));
-      must(links.length === 4, `the navigator has ${links.length} links`);
+      must(!(await pane.isVisible()) && (await page.evaluate(() => document.activeElement.className)) === "pull", "Escape doesn’t close the navigator and go back to its tab");
+
+      const links = await pane.locator("a").evaluateAll((all) => all.map((a) => [a.querySelector("b, span").textContent, a.getAttribute("href")]));
+      must(links.length > 1 && links.every(([, to]) => to.startsWith("#")) && new Set(links.map(([, to]) => to)).size === links.length, "the navigator doesn’t keep to this page’s own sections, once each");
+      must(links.some(([, to]) => to === "#education") === (what === "/"), "the front page’s sections belong on the front page, and only there");
+      const left = await page.evaluate(() => {
+        const to = [...document.querySelectorAll(".pane a")].map((a) => document.getElementById(a.hash.slice(1)));
+        return [...document.querySelectorAll("main h2, footer h2")].filter((h) => h.checkVisibility() && !to.some((el) => el.contains(h) || h.closest("section")?.contains(el))).map((h) => h.textContent.trim());
+      });
+      must(!left.length, `the navigator leaves out “${left.join("”, “")}”`);
+
+      if (how === 1440 || how === 390)
+        for (const [name, to] of links) {
+          await pull.click();
+          await pane.locator(`a[href="${to}"]`).click();
+          await settle(page);
+          must(!(await pane.isVisible()), `the navigator stays open after “${name}”`);
+          const at = await page.evaluate((id) => {
+            const el = document.querySelector(id);
+            // A demo without a heading of its own opens on its sentence
+            const heading = el.matches("h1, h2, h3") ? el : (el.matches("[data-demo]") && el.querySelector(".say")) || el.querySelector("h1, h2, h3");
+            const lids = [...document.querySelectorAll(".top, nav.parts")].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).filter((r) => r.top < 60 && r.bottom > 0);
+            const { top, bottom } = heading.getBoundingClientRect();
+            return { y: el.getBoundingClientRect().top, seen: top >= Math.max(...lids.map((r) => r.bottom)) - 1 && bottom < innerHeight, last: scrollY + innerHeight >= document.documentElement.scrollHeight - 1 };
+          }, to);
+          must(at.seen && (at.y < 140 || at.last), `“${name}” stops ${Math.round(at.y)}px down, ${at.seen ? "with" : "without"} its heading in sight`);
+          await pull.click();
+          const here = await pane.locator("[aria-current]").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+          must(here.join() === to, `after “${name}” the navigator says the reader is at ${here.join(" and ") || "nothing"}`);
+          await page.keyboard.press("Escape");
+        }
       if (what !== "/") return;
-      for (const [name, address] of links) {
-        await pull.click();
-        await reel.locator(`a[href="${address}"]`).click();
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-        const heading = await page.evaluate((id) => {
-          const h = document.querySelector(`${id} h2`);
-          return { says: h.textContent, at: h.getBoundingClientRect().top, last: scrollY + innerHeight >= document.documentElement.scrollHeight - 1 };
-        }, address.slice(1));
-        must(heading.says === name, `“${name}” goes to “${heading.says}”`);
-        must(heading.at >= bar.end && (heading.at < 260 || heading.last), `“${name}” stops ${Math.round(heading.at)}px down`);
-        must(!(await reel.isVisible()), `the navigator stays open after “${name}”`);
-      }
       await page.click("[data-theme-button]");
       await page.reload();
       must((await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "dark", "dark isn’t kept for the next page");
     });
+  if (kind === "intro") {
+    const [width, theme] = how;
+    const where = `the introduction at ${width}px, ${theme}`;
+    await open(what, { theme, viewport: { width, height: 900 } }, async (page, errors) => {
+      const must = (fine, name) => { if (!fine) still.push(`${where}: ${name}`); };
+      await page.evaluate(axe);
+      const says = new Set();
+      for (const n of [0, 1, 2, 0]) {
+        await page.locator(`[data-beat="${n}"]`).press("Enter");
+        await settle(page);
+        const now = await page.evaluate(() => ({
+          on: [...document.querySelectorAll("[data-beat]")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => +b.dataset.beat).join(),
+          focus: document.activeElement.dataset.beat,
+          says: document.querySelector(".sorted__say").textContent,
+          pens: [...document.querySelectorAll(".pen")].map((p) => [+p.querySelector("em").textContent, p.querySelectorAll("div i").length]),
+        }));
+        says.add(now.says);
+        must(now.on === String(n) && now.focus === String(n), `pressing ${n + 1} shows ${+now.on + 1}, with the keyboard on ${+now.focus + 1}`);
+        must(now.pens.every(([said, drawn]) => said === drawn) && now.pens.reduce((sum, [, drawn]) => sum + drawn, 0) === 36, `after pressing ${n + 1} its groups don’t add up to 36 pages`);
+        for (const t of await page.evaluate(strays, [false, ".start"])) cut.push(`${where}, ${n + 1}: ${t}`);
+        for (const f of await page.evaluate(faults, ".start")) barred.push(`${where}, ${n + 1}: ${f}`);
+        if (width === 390) for (const t of await page.evaluate(small, TOUCH)) tiny.push(`${where}, ${n + 1}: ${t}`);
+      }
+      must(says.size === 3, "its three statements don’t each show something of their own");
+      for (const e of errors) loud.push(`${where}: ${e}`);
+    });
+  }
+  if (kind === "play")
+    await open(what, { viewport: { width: how, height: 900 }, reducedMotion: "no-preference", clock: true }, async (page, errors) => {
+      const must = (fine, name) => { if (!fine) still.push(`${what} at ${how}px: ${name}`); };
+      const now = () => page.evaluate(() => ({ at: document.querySelector(".way .is-now b").textContent, play: document.querySelector('[data-k="play"]').textContent.trim(), next: document.querySelector('#run [data-k="b-next"]').textContent.trim(), beat: document.querySelector(".way").style.getPropertyValue("--at") }));
+      const names = await page.locator(".way li b").allTextContents();
+      /** The page scrolls in real time, whatever its clock says. */
+      const land = () => new Promise((r) => setTimeout(r, 900));
+      /** Lets the page’s own clock run until the run stops by itself, or for so many seconds. */
+      const watch = async (most) => {
+        const been = [];
+        for (let s = 0; s < most; s++) {
+          await page.clock.runFor(1000);
+          const n = await now();
+          if (been.at(-1) !== n.at) {
+            been.push(n.at);
+            const [top, end] = await page.evaluate(() => { const r = document.querySelector("#run .scene").getBoundingClientRect(); return [r.top, r.bottom]; });
+            must(top > 0 && top < 450 && end > 300, `${n.at} plays where nobody can see it, ${Math.round(top)}px down`);
+          }
+          if (n.play !== "Pause") break;
+        }
+        return been;
+      };
+      await page.locator("[data-watch]").first().click();
+      await land();
+      must((await now()).play === "Pause", "“Watch one run” doesn’t start it");
+      await page.clock.runFor(3000);
+      await page.locator('[data-k="play"]').click();
+      const held = await now();
+      await page.clock.runFor(20000);
+      must(held.play === "Carry on" && (await now()).beat === held.beat, "Pause doesn’t hold it");
+      await page.locator('[data-k="play"]').click();
+      const before = await watch(90);
+      const halt = await now();
+      must(before.join() === names.slice(0, 3).join() && /^Approve all/.test(halt.next), `it went through ${before.join(", ")}, and then offered “${halt.next}”`);
+      await page.clock.runFor(60000);
+      must((await now()).at === names[2], "it went on without the approval");
+      await page.locator('#run [data-k="b-next"]').click();
+      await land();
+      const after = await watch(120);
+      must(after.filter((n) => n !== names[2]).join() === names.slice(3).join(), `after the approval it went through ${after.join(", ")}`);
+      must((await now()).play !== "Pause", "it doesn’t stop at the end");
+      for (const e of errors) loud.push(`${what}, playing: ${e}`);
+    });
+  if (kind === "moved") {
+    const [, to] = /url=([^"]+)"/.exec(html.get(what));
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const more = what.startsWith("/projects/") ? "?present#step-2" : "";
+    await page.goto(site + what + more).catch(() => {});
+    await page.waitForURL(`${site}${to}${more}`, { timeout: 8000 }).catch(() => away.push(`${what}${more} ends at ${page.url().slice(site.length)}`));
+    await context.close();
+  }
   if (kind === "keys")
     await open(what + how, {}, async (page) => {
       const names = await page.evaluate(stops);
@@ -519,17 +656,23 @@ await pool(jobs, async ([kind, what, how]) => {
       await page.waitForURL(`${site}${opening(["cloud", "ga4"])}*`);
       for (const e of errors) loud.push(`${what}, making a link: ${e}`);
     });
-  if (kind === "paper" && what.startsWith("/projects/"))
+  if (kind === "paper" && what.startsWith("/milestones/"))
     await open(what, {}, async (page) => {
       // Keeps the last 15 mm free, because Firefox and Safari take up to that much more room.
       await page.addStyleTag({ content: "@page { margin-bottom: 23mm; }" });
       const sheets = ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
       if (sheets !== 1) paper.push(`${what} takes ${sheets} sheets`);
     });
+  if (kind === "paper" && what === "/")
+    await open(what, { viewport: { width: 794, height: 1123 } }, async (page) => {
+      await page.emulateMedia({ media: "print" });
+      const order = await page.evaluate(() => [...document.querySelectorAll("main :is(h1, h2)")].filter((h) => h.checkVisibility()).map((h) => [h.textContent.trim(), h.getBoundingClientRect().top]));
+      if (order.length < 5 || order.some(([, y], i) => i && y < order[i - 1][1])) paper.push(`the front page prints its headings as ${[...order].sort((a, b) => a[1] - b[1]).map(([h]) => h).join(", ")}`);
+    });
   if (kind === "plain")
     await open(what, { javaScriptEnabled: false }, async (page) => {
       const missing = await page.locator("h1:visible").count();
-      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .pickup, .forms button, .map button, .order button, .pq__steps button, .top__pull)").allTextContents();
+      const dead = await page.locator("button:visible:not(.chip, .crit, .rate, .tag, .rep__nav, .fx, .ed__file, .sorts, .pickup, .forms button, .map button, .order button, .pq__steps button, .pull)").allTextContents();
       if (missing !== 1 || dead.length) plainOnly.push(`${what} shows ${dead.length} buttons that need a script: ${dead.slice(0, 4).join(", ")}`);
     });
 }).finally(() => browser.close());
@@ -539,13 +682,15 @@ const every = seen.length === 1 ? "1 page" : `${seen.length} pages`;
 report("Fits every width", `${every} at ${WIDTHS.join(", ")} px, light and dark`, wide);
 report("Accessibility (axe, WCAG 2.2 AA)", `${every} at 1440 and 390 px, light and dark, and while presenting`, barred);
 report("Controls are big enough", `${TOUCH} px on ${every} on a phone, ${MOUSE} px while presenting`, tiny);
-report("The menu and the navigator", `on ${every} at 1440, 1024, 641, 390 and 360 px: light to begin with, always on top, one row, and four sections a press away`, menu);
+report("The menu and the navigator", `on ${every} at 1440, 1024, 641, 390 and 360 px: light to begin with, always on top, one row, and each page’s own sections behind a tab at the left`, menu);
 report("Works from the keyboard", `${pressed.toLocaleString("en-AU")} presses of Tab on ${every}, and while presenting: every control in order, and always in sight`, [...new Set(stuck)]);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
-if (tours.length) report("Every button in every part", `${explored.toLocaleString("en-AU")} looks at ${[...new Set(tours.map(([, , [w]]) => w))].sort((a, b) => a - b).join(", ")} px: nothing cut or out of its box`, cut);
+if (tours.length + intros.length) report("Every button in every part", `${explored.toLocaleString("en-AU")} looks at ${[...new Set([...tours, ...intros].map(([, , [w]]) => w))].sort((a, b) => a - b).join(", ")} px: nothing cut or out of its box`, cut);
+if (plays.length + intros.length) report("What moves, moves on time", "the run plays, holds, waits for its approval and ends, and the front page’s introduction shows its three pictures", still);
 report("Code runs in the page", `SQL, Python and planted mistakes on ${demos.length} demo pages, at 1440 and 390 px`, dud);
 if (walks.length) report("Interview links work", "made with a keyboard, capped at half an hour, and opened, at 1440 and 390 px", lost);
-report("Prints on one A4 page", `${seen.filter((p) => p.startsWith("/projects/")).length} projects`, paper);
+if (moved.some(wanted)) report("Old addresses still arrive", `${moved.filter(wanted).length} send people on, with whatever follows the address`, away);
+report("Prints on one A4 page", `${seen.filter((p) => p.startsWith("/milestones/")).length} milestones`, paper);
 report("Works without a script", every, plainOnly);
 report(`First visit under ${BUDGET} KB`, `the heaviest is ${heaviest[1]} at ${Math.round(heaviest[0])} KB`, heavy);
 report("No errors in the console", every, loud);

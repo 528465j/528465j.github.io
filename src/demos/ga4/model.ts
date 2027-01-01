@@ -78,6 +78,7 @@ const TOTALS: Int32Array[][] = PAGES.map(() => [0, 1, 2].map(() => new Int32Arra
 for (const [p, d, ...v] of ROWS) for (let k = 0; k < 3; k++) TOTALS[p][k][d + 1] = TOTALS[p][k][d] + v[k];
 
 export type Group = "keep" | "promote" | "fix" | "review" | "none";
+export const GROUP: Record<Group, string> = { keep: "Keep", promote: "Promote", fix: "Fix", review: "Review", none: "Not rated" };
 
 export interface Page {
   id: number;
@@ -124,6 +125,13 @@ export interface Rated {
   seen: number;
 }
 
+/** The group a page falls in, against one set of thresholds. */
+export function judge({ s, er }: Pick<Page, "s" | "er">, { floor, bar, median }: Pick<Rated, "floor" | "bar" | "median">): Group {
+  if (!s || s < floor) return "none";
+  if (er >= bar) return s >= median ? "keep" : "promote";
+  return s >= median ? "fix" : "review";
+}
+
 /** The rule. Every threshold is worked out again from the days selected. */
 export function rate(from: number, to: number, options: Options = {}): Rated {
   const { minSessions = 10, share = 0.001, weighted = true, useFloor = true, spike = null } = options;
@@ -157,10 +165,8 @@ export function rate(from: number, to: number, options: Options = {}): Rated {
   const m = sorted.length >> 1;
   const median = !sorted.length ? 0 : sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
   for (const q of pages) {
-    q.rated = q.s > 0 && q.s >= floor;
-    if (!q.rated) q.group = "none";
-    else if (q.er >= bar) q.group = q.s >= median ? "keep" : "promote";
-    else q.group = q.s >= median ? "fix" : "review";
+    q.group = judge(q, { floor, bar, median });
+    q.rated = q.group !== "none";
   }
   return { pages, total, engaged, clicks, floor, bar, barWeighted, barSimple, cps, median, rated: sorted.length, seen: seen.length };
 }

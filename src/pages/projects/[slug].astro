@@ -1,164 +1,28 @@
 ---
-import { Image, getImage } from "astro:assets";
-import { getCollection, render } from "astro:content";
-import Base from "../../layouts/Base.astro";
-import Case from "../../components/Case.astro";
-import Demo from "../../components/Demo.astro";
-import Asks from "../../components/Asks.astro";
-import Checks from "../../components/Checks.astro";
-import Code from "../../components/Code.astro";
-import Gate from "../../components/Gate.astro";
-import ProjectList from "../../components/ProjectList.astro";
-import Proof from "../../components/Proof.astro";
-import Real from "../../components/Real.astro";
-import Stages from "../../components/Stages.astro";
-import { all as demos } from "../../demos/all.ts";
-import profile from "../../data/profile.json";
+// The address each milestone had before. It sends people on, and keeps whatever follows the address, so old links and interview links still open.
+import { getCollection } from "astro:content";
+import { SITE_URL } from "../../config/site";
 
 export async function getStaticPaths() {
-  const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project, all: projects } }));
+  return (await getCollection("milestones")).map(({ id, data }) => ({ params: { slug: id }, props: { title: data.title } }));
 }
-
-const { project, all } = Astro.props;
-const d = project.data;
-const { Content } = await render(project);
-const job = profile.experience.find((j) => j.slug === d.employer);
-const { demo, checks } = (d.demo && demos[d.demo]) || {};
-/** The code beside each demo. What the page shows is what the tests run, and what trained the models. */
-const files = import.meta.glob<string>("../../demos/*/{rule.sql,rule.py,rule.dax,train.py,embed.py,claims.json}", { query: "?raw", import: "default", eager: true });
-const kinds = [
-  { key: "sql", file: "rule.sql", lang: "sql", label: "SQL" },
-  { key: "py", file: "rule.py", lang: "python", label: "Python" },
-  { key: "dax", file: "rule.dax", lang: "dax", label: "DAX" },
-  { key: "torch", file: "train.py", lang: "python", label: "PyTorch" },
-  { key: "embed", file: "embed.py", lang: "python", label: "Embeddings" },
-  { key: "json", file: "claims.json", lang: "json", label: "Claims" },
-] as const;
-const rule = kinds.flatMap(({ key, file, lang, label }) => {
-  const code = d.demo && files[`../../demos/${d.demo}/${file}`];
-  return code ? [{ key, lang, label, code, note: d.code?.[key] }] : [];
-});
-/** A demo in several parts compares its working copy with the real, masked pages. */
-const real = demo?.parts && d.screens ? await Promise.all(d.screens.images.map(async (i) => ({ src: (await getImage({ src: i.src, width: 1920, quality: 80 })).src, alt: i.alt }))) : [];
-const results = d.outcomes.length > 0;
-/** On paper the results go under the shorter column. Counting letters is close enough to tell which that is. */
-const lines = (text: string): number => text.split("\n").reduce((n, t) => n + Math.ceil(t.length / 62), 0);
-const [mine, asked] = [lines(project.body ?? ""), (demo?.questions ?? []).reduce((n, x) => n + 1.4 + lines(x.a), 0)];
-const swap = results && Math.max(mine, asked + d.outcomes.length + 2) < Math.max(mine + d.outcomes.length + 2, asked);
-/** Same kind of work first, then whatever comes next, so no page is a dead end. */
-const others = all.filter((p) => p.id !== project.id && p.data.home);
-const at = others.findIndex((p) => p.data.order > d.order);
-const ahead = [...others.slice(at < 0 ? 0 : at), ...others.slice(0, at < 0 ? 0 : at)];
-const more = [...ahead.filter((p) => p.data.kind === d.kind), ...ahead.filter((p) => p.data.kind !== d.kind)].slice(0, 3);
-const facts = [d.where, job?.dates, d.tools.join(", ")].filter(Boolean).join(" | ");
-const short = d.title.length < 14;
+const to = `/milestones/${Astro.params.slug}/`;
 ---
 
-<Base title={`${d.title} | Jatin Jassi`} description={d.result}>
-  {demo && <button type="button" slot="more" class="btn needs-js" data-present>Present</button>}
-
-  <section class:list={["head", { "head--short": short }]}>
-    <div class="head__name">
-      <h1>{d.title}</h1>
-      <p class="head__facts">{facts}</p>
-    </div>
-    <div class="head__say">
-      <p>{d.result}</p>
-      {demo && !demo.label && <p>Sample data: {demo.data}</p>}
-    </div>
-  </section>
-
-  {
-    demo?.parts ? (
-      <Case id={d.demo!} name={d.title} start={{ real }} />
-    ) : demo ? (
-      <Demo id={d.demo!} name={d.title} />
-    ) : (
-      <section class="facts" aria-label="Results">
-        <ul>
-          {d.outcomes.map((o) => (
-            <li>{o}</li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  <div class:list={["body", "handout", { "handout--swap": swap }]}>
-    {d.stages && <Stages {...d.stages} />}
-    <section class="own">
-      <h2>My part</h2>
-      <div class="prose"><Content /></div>
-      {demo && !results && d.evidence.note && <p class="note aside">{d.evidence.note}</p>}
-    </section>
-    {
-      demo && !results ? (
-        <section class="ask">
-          <h2>Questions worth asking me</h2>
-          <Asks asks={demo.questions} one />
-        </section>
-      ) : (
-        <section class="got">
-          {demo && (
-            <Fragment>
-              <h2>Results</h2>
-              <ul class="ticks">
-                {d.outcomes.map((o) => (
-                  <li>{o}</li>
-                ))}
-              </ul>
-            </Fragment>
-          )}
-          <Proof evidence={d.evidence} />
-        </section>
-      )
-    }
-    {d.demo === "vergence" && <Gate />}
-    {rule.length > 0 && <Code blocks={rule} />}
-    {
-      checks && (
-        <div class:list={["pile", { "pile--across": !rule.length }]}>
-          <Checks set={checks} />
-          <Real items={d.real} one />
-        </div>
-      )
-    }
-    {
-      demo && results && (
-        <section class="wide ask">
-          <h2>Questions worth asking me</h2>
-          <Asks asks={demo.questions} />
-        </section>
-      )
-    }
-    {!checks && d.real.length > 0 && <div class="wide fact"><Real items={d.real} /></div>}
-    {
-      d.screens && !real.length && (
-        <section class="wide screen-only">
-          <h2>{d.screens.title}</h2>
-          <ul class="shots" tabindex="0" aria-label={d.screens.title}>
-            {d.screens.images.map((i) => (
-              <li>
-                <Image src={i.src} alt={i.alt} width={1520} widths={[760, 1520]} sizes="(max-width: 820px) 100vw, 760px" quality={84} />
-              </li>
-            ))}
-          </ul>
-          {d.screens.note && <p class="note">{d.screens.note}</p>}
-        </section>
-      )
-    }
-    {
-      more.length > 0 && (
-        <section class="wide screen-only">
-          <h2>More projects</h2>
-          <ProjectList projects={more} level={3} row />
-        </section>
-      )
-    }
-  </div>
-</Base>
-
-<style>
-  .aside { margin-top: 18px; }
-</style>
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{Astro.props.title} has moved</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, SITE_URL).href} />
+    <script is:inline define:vars={{ to }}>
+      location.replace(to + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${to}`} /></noscript>
+  </head>
+  <body>
+    <p><a href={to}>{Astro.props.title} is on this page now</a></p>
+  </body>
+</html>

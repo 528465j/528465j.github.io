@@ -19,7 +19,7 @@ real:
   - t: "Real"
     d: "The pipeline, the OpenCV preprocessing, and the four results above."
   - t: "Made up"
-    d: "The 40 scans and the bright spot in each. No patient’s data is used. I picked 20 by 20 pixels so that the rule lands on the project’s 65%."
+    d: "The 40 scans and the bright spot in each. No patient’s data is used. I picked 20 by 20 pixels so that the rule lands on the real pipeline’s 65%."
   - t: "Written for this page"
     d: "The SQL, the Python, and the rule that nine in ten distances may move by 10%."
   - t: "What the demo leaves out"

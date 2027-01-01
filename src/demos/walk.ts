@@ -15,7 +15,7 @@ export const showing = (list: string | null): string[] => [...new Set((list ?? "
 /** The address that starts Present mode on the first demo and carries the rest along. */
 export const opening = (ids: readonly string[], at = 0): string => {
   const d = demoFor(ids[at] ?? "");
-  return d ? `/projects/${d.slug}/?present&show=${ids.join(",")}` : "";
+  return d ? `/milestones/${d.slug}/?present&show=${ids.join(",")}` : "";
 };
 
 /** The short link to send. */
@@ -26,7 +26,7 @@ export interface WalkState extends BaseState {
   order: string[];
   /** How many of them are in. */
   n: number;
-  /** One line about each project, from its own page. */
+  /** One line about each milestone, from its own page. */
   lines: Record<string, string>;
   /** Where the site lives, so the link can be copied whole. */
   site: string;
@@ -45,7 +45,7 @@ function row(s: WalkState, id: string, i: number): string {
     : button(`in-${id}`, "Add", d.name, s.n < MOST ? { order: put(s.n), n: s.n + 1 } : null);
   return (
     `<li data-k="w-${id}">${within ? `<span class="walk__n">${i + 1}</span>` : ""}` +
-    `<div><h3><a href="/projects/${d.slug}/">${esc(d.name)}</a></h3><p>${esc(s.lines[id] ?? "")}</p></div><div class="btns needs-js">${buttons}</div></li>`
+    `<div><h3><a href="/milestones/${d.slug}/">${esc(d.name)}</a></h3><p>${esc(s.lines[id] ?? "")}</p></div><div class="btns needs-js">${buttons}</div></li>`
   );
 }
 

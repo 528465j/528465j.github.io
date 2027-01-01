@@ -26,7 +26,6 @@ for (const stage of document.querySelectorAll<HTMLElement>("[data-demo]")) {
   load[stage.dataset.demo!]().then(({ demo, lab, checks, wire }) => {
     const live = mount(stage, demo, JSON.parse(stage.dataset.start || "{}"));
     stage.dataset.ready = "";
-    if (stage.dataset.mini !== undefined) return;
     if (demo.parts) wireParts(stage, live);
     stand(stage, live);
     const code = document.querySelector<HTMLElement>("[data-code]");

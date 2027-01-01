@@ -1,4 +1,4 @@
-/* On paper: a project fits one A4 page, with the demo as it stands on the screen. */
+/* On paper: a milestone fits one A4 page, with the demo as it stands on the screen. */
 @page { size: A4; margin: 8mm 12mm; }
 
 .paper { display: none; }
@@ -10,7 +10,7 @@
   /* Nested in html so these win over the screen styles, whichever file loads last. */
   html {
     body { font-size: 9pt; line-height: 1.38; }
-    .top, .skip, .btn, .btns, .tabs, .code, .checks, .opts, .more, .routes, .prog, .tip, .screen-only { display: none !important; }
+    .top, .pull, .pane, .skip, .btn, .btns, .tabs, .code, .checks, .opts, .more, .routes, .prog, .tip, .screen-only { display: none !important; }
     h2 { font-size: 12.5pt; }
     h3 { font-size: 9.6pt; }
     a { text-decoration: none; }
@@ -78,7 +78,7 @@
     /* A plain grid, because Safari doesn't print CSS columns */
     .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4mm 9mm; padding: 3mm 0 0; }
     .role > :not(:only-child) { grid-column: auto; }
-    /* A project: my part, the questions beside it, the results under the shorter of the two, then what is real as small print */
+    /* A milestone: my part, the questions beside it, the results under the shorter of the two, then what is real as small print */
     .handout { grid-template-rows: auto 1fr auto; }
     .handout > .own { grid-area: 1 / 1; }
     .handout > .got { grid-area: 2 / 1; }
@@ -114,7 +114,7 @@
     .hero h1 { font-size: 32pt; }
     .hero__title { margin-top: 2mm; font-size: 13pt; }
     .hero__facts { gap: 1mm; font-size: 8.8pt; }
-    .stage[data-mini], .first__fig, .kind__fig, .lede { display: none; }
+    .first__fig, .kind__fig, .lede { display: none; }
     .work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 9mm; align-items: start; }
     .work > :is(h2, p) { grid-column: 1 / -1; }
     .first__list { grid-area: 2 / 1; }

@@ -4,9 +4,9 @@
       "id": "microsoft-bi-fabric",
       "label": "Microsoft BI and Fabric",
       "items": [
-        {"t": "Power BI", "href": "/projects/telstra-nps-reporting-pipeline/"},
-        {"t": "Microsoft Fabric", "href": "/projects/telstra-nps-reporting-pipeline/"},
-        {"t": "DAX and semantic models", "href": "/projects/telstra-sales-performance-pipeline/"},
+        {"t": "Power BI", "href": "/milestones/telstra-nps-reporting-pipeline/"},
+        {"t": "Microsoft Fabric", "href": "/milestones/telstra-nps-reporting-pipeline/"},
+        {"t": "DAX and semantic models", "href": "/milestones/telstra-sales-performance-pipeline/"},
         {"t": "Power Query", "href": "/experience/destination-nsw/"},
         {"t": "SharePoint embedded reporting", "href": "/experience/telstra-consultant/"},
         {"t": "KPI and dashboard design for non-technical users", "href": "/experience/telstra-consultant/"},
@@ -20,29 +20,29 @@
       "items": [
         {"t": "SQL", "href": "/experience/destination-nsw/"},
         {"t": "Snowflake", "href": "/experience/destination-nsw/"},
-        {"t": "GA4 Data API", "href": "/projects/ga4-power-bi-pipeline/"},
-        {"t": "BigQuery", "href": "/projects/ga4-power-bi-pipeline/"},
+        {"t": "GA4 Data API", "href": "/milestones/ga4-power-bi-pipeline/"},
+        {"t": "BigQuery", "href": "/milestones/ga4-power-bi-pipeline/"},
         {"t": "Data modelling"},
         {"t": "Data warehousing"},
         {"t": "ETL and ELT"},
-        {"t": "Azure Synapse", "href": "/projects/cloud-platform-evaluation/"},
-        {"t": "Amazon Redshift (evaluated)", "href": "/projects/cloud-platform-evaluation/"},
-        {"t": "Salesforce data integration", "href": "/projects/telstra-sales-performance-pipeline/"},
+        {"t": "Azure Synapse", "href": "/milestones/cloud-platform-evaluation/"},
+        {"t": "Amazon Redshift (evaluated)", "href": "/milestones/cloud-platform-evaluation/"},
+        {"t": "Salesforce data integration", "href": "/milestones/telstra-sales-performance-pipeline/"},
         {"t": "Git"},
-        {"t": "Pydantic", "href": "/projects/vergence/"},
-        {"t": "pytest", "href": "/projects/vergence/"}
+        {"t": "Pydantic", "href": "/milestones/vergence/"},
+        {"t": "pytest", "href": "/milestones/vergence/"}
       ]
     },
     {
       "id": "python-ml-dl",
       "label": "Python, ML and deep learning",
       "items": [
-        {"t": "Python", "href": "/projects/ga4-power-bi-pipeline/"},
-        {"t": "PyTorch", "href": "/projects/melanoma-detection-deep-learning/"},
-        {"t": "K-means clustering", "href": "/projects/customer-segmentation-retail/"},
-        {"t": "OpenCV", "href": "/projects/sparse-random-projection/"},
-        {"t": "Model evaluation (AUC-ROC, F1, FID)", "href": "/projects/melanoma-detection-deep-learning/"},
-        {"t": "Grad-CAM interpretability", "href": "/projects/melanoma-detection-deep-learning/"},
+        {"t": "Python", "href": "/milestones/ga4-power-bi-pipeline/"},
+        {"t": "PyTorch", "href": "/milestones/melanoma-detection-deep-learning/"},
+        {"t": "K-means clustering", "href": "/milestones/customer-segmentation-retail/"},
+        {"t": "OpenCV", "href": "/milestones/sparse-random-projection/"},
+        {"t": "Model evaluation (AUC-ROC, F1, FID)", "href": "/milestones/melanoma-detection-deep-learning/"},
+        {"t": "Grad-CAM interpretability", "href": "/milestones/melanoma-detection-deep-learning/"},
         {"t": "NCI Gadi HPC", "href": "/experience/aihi/"},
         {"t": "Bash and Linux", "href": "/experience/aihi/"}
       ]
@@ -51,15 +51,15 @@
       "id": "azure-genai-llm",
       "label": "Azure and GenAI / LLM",
       "items": [
-        {"t": "Azure OpenAI", "href": "/projects/rag-azure-openai-assistant/"},
-        {"t": "OpenAI APIs", "href": "/projects/agentic-ai-document-generation/"},
-        {"t": "RAG pipeline design", "href": "/projects/rag-azure-openai-assistant/"},
-        {"t": "Document chunking and embeddings", "href": "/projects/rag-azure-openai-assistant/"},
-        {"t": "Vector search and retrieval tuning", "href": "/projects/rag-azure-openai-assistant/"},
-        {"t": "Prompt engineering", "href": "/projects/rag-azure-openai-assistant/"},
-        {"t": "LangGraph multi-agent orchestration", "href": "/projects/agentic-ai-document-generation/"},
-        {"t": "Google Workspace APIs", "href": "/projects/agentic-ai-document-generation/"},
-        {"t": "Usage analytics and feedback logging", "href": "/projects/rag-azure-openai-assistant/"}
+        {"t": "Azure OpenAI", "href": "/milestones/rag-azure-openai-assistant/"},
+        {"t": "OpenAI APIs", "href": "/milestones/agentic-ai-document-generation/"},
+        {"t": "RAG pipeline design", "href": "/milestones/rag-azure-openai-assistant/"},
+        {"t": "Document chunking and embeddings", "href": "/milestones/rag-azure-openai-assistant/"},
+        {"t": "Vector search and retrieval tuning", "href": "/milestones/rag-azure-openai-assistant/"},
+        {"t": "Prompt engineering", "href": "/milestones/rag-azure-openai-assistant/"},
+        {"t": "LangGraph multi-agent orchestration", "href": "/milestones/agentic-ai-document-generation/"},
+        {"t": "Google Workspace APIs", "href": "/milestones/agentic-ai-document-generation/"},
+        {"t": "Usage analytics and feedback logging", "href": "/milestones/rag-azure-openai-assistant/"}
       ]
     },
     {
@@ -67,9 +67,9 @@
       "label": "Business analysis and delivery",
       "no_stack_page": true,
       "items": [
-        {"t": "Requirements elicitation", "href": "/projects/telstra-nps-reporting-pipeline/"},
-        {"t": "Metric and KPI definition", "href": "/projects/ga4-power-bi-pipeline/"},
-        {"t": "Options and impact analysis", "href": "/projects/cloud-platform-evaluation/"},
+        {"t": "Requirements elicitation", "href": "/milestones/telstra-nps-reporting-pipeline/"},
+        {"t": "Metric and KPI definition", "href": "/milestones/ga4-power-bi-pipeline/"},
+        {"t": "Options and impact analysis", "href": "/milestones/cloud-platform-evaluation/"},
         {"t": "Workshop facilitation"},
         {"t": "Current and future-state process mapping"},
         {"t": "UAT support"},

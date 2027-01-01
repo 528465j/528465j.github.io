@@ -1,4 +1,4 @@
-// The walk through the project, four parts in order, and the questions a panel is likely to ask.
+// The walk through the milestone, four parts in order, and the questions a panel is likely to ask.
 import { count, num } from "../lib/html.ts";
 import type { Question, Step } from "../lib/types.ts";
 import { storeWords, whole } from "./beside.ts";

@@ -49,6 +49,8 @@ export interface Part {
   lede: string;
   /** What to press. It is no use on paper, so it is left off there. */
   how?: string;
+  /** Its steps bring the controls to the top of the screen, and not its title. */
+  top?: boolean;
 }
 
 export interface Step<S> {
@@ -85,6 +87,8 @@ export interface Demo<S extends BaseState = any> {
   parts?: Part[];
   /** The chart's height on paper, where the usual one leaves the words too little room. */
   paper?: number;
+  /** Anything with a data-fly name glides from one picture to the next. */
+  flies?: boolean;
   view: (state: S, size: Size) => View;
   /** The tape moved. Returns the change it makes. */
   pull: (state: S, handle: string, value: number) => Partial<S>;

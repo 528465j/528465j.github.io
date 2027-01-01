@@ -60,54 +60,63 @@
      "check": "C1",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
     },
     {
      "check": "C1",
      "value": "250.00",
      "cause": "D1",
+     "at": "J-1042",
      "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1850.00",
      "cause": "D3",
+     "at": "4100",
      "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
     },
     {
      "check": "C2",
      "value": "250.00",
      "cause": "D1",
+     "at": "5000",
      "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1200.00",
      "cause": "D2",
+     "at": "6000",
      "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
     },
     {
      "check": "C3",
      "value": "95000.00",
      "cause": "D5",
+     "at": "1500",
      "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
     },
     {
      "check": "C4",
      "value": "40000.00",
      "cause": "D4",
+     "at": "J-1003",
      "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
     },
     {
      "check": "C6",
      "value": "1850.00",
      "cause": "D3",
+     "at": "",
      "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
     },
     {
      "check": "DEDUPE",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "2 lines identical across all eight key fields: population rows [42, 50], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
     }
    ],
@@ -124,78 +133,91 @@
      "check": "C1",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
     },
     {
      "check": "C1",
      "value": "250.00",
      "cause": "D1",
+     "at": "J-1042",
      "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "30000.00",
      "cause": "journal",
+     "at": "1000",
      "says": "account 1000: General Ledger derives 249470.00 from opening 250000.00 plus debits 156000.00 less credits 156530.00 over 10 lines, against a Trial Balance closing balance of 279470.00; a difference of 30000.00"
     },
     {
      "check": "C2",
      "value": "30000.00",
      "cause": "journal",
+     "at": "3000",
      "says": "account 3000: General Ledger derives -345000.00 from opening -405000.00 plus debits 60000.00 less credits 0.00 over 2 lines, against a Trial Balance closing balance of -375000.00; a difference of 30000.00"
     },
     {
      "check": "C2",
      "value": "1850.00",
      "cause": "D3",
+     "at": "4100",
      "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
     },
     {
      "check": "C2",
      "value": "250.00",
      "cause": "D1",
+     "at": "5000",
      "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1200.00",
      "cause": "D2",
+     "at": "6000",
      "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
     },
     {
      "check": "C3",
      "value": "95000.00",
      "cause": "D5",
+     "at": "1500",
      "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
     },
     {
      "check": "C4",
      "value": "40000.00",
      "cause": "D4",
+     "at": "J-1003",
      "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
     },
     {
      "check": "C6",
      "value": "1850.00",
      "cause": "D3",
+     "at": "",
      "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
     },
     {
      "check": "DEDUPE",
      "value": "30000.00",
      "cause": "journal",
+     "at": "J-1010",
      "says": "2 lines identical across all eight key fields: population rows [27, 51], journal J-1010 line 1, account 3000, dated 2025-12-31, debit 30000.00 credit 0.00; hash 381b00d66b91"
     },
     {
      "check": "DEDUPE",
      "value": "30000.00",
      "cause": "journal",
+     "at": "J-1010",
      "says": "2 lines identical across all eight key fields: population rows [28, 52], journal J-1010 line 2, account 1000, dated 2025-12-31, debit 0.00 credit 30000.00; hash 8f857f07491b"
     },
     {
      "check": "DEDUPE",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "2 lines identical across all eight key fields: population rows [42, 50], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
     }
    ],
@@ -212,66 +234,77 @@
      "check": "C1",
      "value": "22000.00",
      "cause": "garble",
+     "at": "J-1007",
      "says": "journal J-1007 does not self-balance across 2 lines: debits 16000.00 against credits 38000.00, a difference of 22000.00"
     },
     {
      "check": "C1",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
     },
     {
      "check": "C1",
      "value": "250.00",
      "cause": "D1",
+     "at": "J-1042",
      "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "22000.00",
      "cause": "garble",
+     "at": "2000",
      "says": "account 2000: General Ledger derives -237200.00 from opening -120000.00 plus debits 16000.00 less credits 133200.00 over 5 lines, against a Trial Balance closing balance of -215200.00; a difference of 22000.00"
     },
     {
      "check": "C2",
      "value": "1850.00",
      "cause": "D3",
+     "at": "4100",
      "says": "account 4100: General Ledger derives -347500.00 from opening 0.00 plus debits 0.00 less credits 347500.00 over 5 lines, against a Trial Balance closing balance of -345650.00; a difference of 1850.00"
     },
     {
      "check": "C2",
      "value": "250.00",
      "cause": "D1",
+     "at": "5000",
      "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1200.00",
      "cause": "D2",
+     "at": "6000",
      "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
     },
     {
      "check": "C3",
      "value": "95000.00",
      "cause": "D5",
+     "at": "1500",
      "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
     },
     {
      "check": "C4",
      "value": "40000.00",
      "cause": "D4",
+     "at": "J-1003",
      "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
     },
     {
      "check": "C6",
      "value": "1850.00",
      "cause": "D3",
+     "at": "",
      "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -345650.00 does not follow from opening 0.00 plus debits 0.00 less credits 347500.00 (-347500.00), a difference of 1850.00"
     },
     {
      "check": "DEDUPE",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "2 lines identical across all eight key fields: population rows [41, 49], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
     }
    ],
@@ -318,54 +351,63 @@
      "check": "C1",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "journal J-1015 does not self-balance across 5 lines: debits 13150.00 against credits 11950.00, a difference of 1200.00"
     },
     {
      "check": "C1",
      "value": "250.00",
      "cause": "D1",
+     "at": "J-1042",
      "says": "journal J-1042 does not self-balance across 4 lines: debits 19450.00 against credits 19200.00, a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1850.00",
      "cause": "D3",
+     "at": "4100",
      "says": "account 4100: General Ledger derives -303500.00 from opening 0.00 plus debits 0.00 less credits 303500.00 over 4 lines, against a Trial Balance closing balance of -301650.00; a difference of 1850.00"
     },
     {
      "check": "C2",
      "value": "250.00",
      "cause": "D1",
+     "at": "5000",
      "says": "account 5000: General Ledger derives 126450.00 from opening 0.00 plus debits 126450.00 less credits 0.00 over 7 lines, against a Trial Balance closing balance of 126200.00; a difference of 250.00"
     },
     {
      "check": "C2",
      "value": "1200.00",
      "cause": "D2",
+     "at": "6000",
      "says": "account 6000: General Ledger derives 66730.00 from opening 0.00 plus debits 66730.00 less credits 0.00 over 12 lines, against a Trial Balance closing balance of 65530.00; a difference of 1200.00"
     },
     {
      "check": "C3",
      "value": "95000.00",
      "cause": "D5",
+     "at": "1500",
      "says": "account 1500 Inventory appears in the Trial Balance with a closing balance of 95000.00 and has no General Ledger lines"
     },
     {
      "check": "C4",
      "value": "40000.00",
      "cause": "D4",
+     "at": "J-1003",
      "says": "journal J-1003 line 1, account 1000, is dated 2025-06-28, outside 2025-07-01 to 2026-06-30: debit 40000.00 credit 0.00"
     },
     {
      "check": "C6",
      "value": "1850.00",
      "cause": "D3",
+     "at": "",
      "says": "Trial Balance closing balances sum to 1850.00 rather than 0.00 across 8 accounts; account 4100 closing -301650.00 does not follow from opening 0.00 plus debits 0.00 less credits 303500.00 (-303500.00), a difference of 1850.00"
     },
     {
      "check": "DEDUPE",
      "value": "1200.00",
      "cause": "D2",
+     "at": "J-1015",
      "says": "2 lines identical across all eight key fields: population rows [40, 48], journal J-1015 line 1, account 6000, dated 2026-05-15, debit 1200.00 credit 0.00; hash ce0f15d8db6e"
     }
    ],

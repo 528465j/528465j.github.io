@@ -20,7 +20,7 @@ const { type, url, note } = Astro.props.evidence;
       )}
       {url && (
         <a class="btn btn--main" href={url} target="_blank" rel="noopener">
-          {type === "repo" ? "See the code on GitHub" : "Open the project file"}
+          {type === "repo" ? "See the code on GitHub" : "Open the original file"}
         </a>
       )}
       {/* A file's long address is no use on paper. */}

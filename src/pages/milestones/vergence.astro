@@ -1,0 +1,174 @@
+---
+// Vergence has a page of its own: a briefing, one run played stage by stage, then the two ledgers to test.
+import "../../styles/demo.css";
+import "../../styles/vergence.css";
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Asks from "../../components/Asks.astro";
+import Checks from "../../components/Checks.astro";
+import Code from "../../components/Code.astro";
+import Gate from "../../components/Gate.astro";
+import Parts from "../../components/Parts.astro";
+import MilestoneList from "../../components/MilestoneList.astro";
+import Proof from "../../components/Proof.astro";
+import Real from "../../components/Real.astro";
+import { nearby } from "../../config/nearby.ts";
+import { shared, type Stop } from "../../config/stops.ts";
+import { checks } from "../../demos/vergence/checks.ts";
+import { demo } from "../../demos/vergence/demo.ts";
+import { SCENES } from "../../demos/vergence/run.ts";
+import rule from "../../demos/vergence/rule.py?raw";
+
+const page = (await getEntry("milestones", "vergence"))!;
+const d = page.data;
+const { Content } = await render(page);
+const more = nearby(page, await getCollection("milestones"));
+
+const brief = [
+  { t: "The problem", d: "Every provider names the same field its own way: Nominal Code, GL_Acct, Account_No. Rows are duplicated and dates fall outside the year. A script for each provider doesn’t scale." },
+  { t: "What Vergence does", d: "It reads both files, works out what each column means, checks every row, then compares the two. Each difference is reported with its size and its evidence." },
+  { t: "Where AI comes in", d: "In one step only. When a column name is new, a language model may propose what it means, and a person approves it before anything runs. Every figure is arithmetic." },
+  { t: "What this is", d: "A prototype I designed, built and published on my own. The code is public and the data is made up, so all of it can be checked. It is not a production system." },
+];
+const stops: Stop[] = [
+  { id: "briefing", name: "Briefing", note: "The problem, and what Vergence does about it" },
+  { id: "run", name: "Watch one run", note: "Seven stages, played back from the real code", live: true },
+  { id: "ledgers", name: "Test what it found", note: "Drag the line, or break a ledger yourself", live: true },
+  shared.part,
+  shared.results,
+  { id: "gate", name: "The approval step", note: "The real Python, running in your browser", live: true },
+  shared.code(["Python"]),
+  shared.checks(checks.title),
+  shared.real,
+  shared.questions(demo.questions.length),
+  shared.more,
+];
+/** Two lines that draw together and stop just short of meeting */
+const line = (up: boolean) => {
+  const y = (x: number) => 75 + (up ? -1 : 1) * (13 + 58 * (1 - x) ** 1.7);
+  return Array.from({ length: 61 }, (_, i) => `${i ? "L" : "M"}${((i / 60) * 1000).toFixed(1)} ${y(i / 60).toFixed(2)}`).join("");
+};
+---
+
+<Base title="Vergence | Jatin Jassi" description={d.result} name={d.title} stops={stops}>
+  <button type="button" slot="more" class="btn needs-js" data-present>Present</button>
+
+  <section class="brief" id="briefing">
+    <div class="brief__top">
+      <div>
+        <h1>Vergence</h1>
+        <p class="head__facts">{d.where} | {d.tools.join(", ")}</p>
+      </div>
+      <p class="brief__say">Two records of the same money should agree. Vergence finds where they don’t, sizes every gap, and never quietly fixes one.</p>
+    </div>
+    <figure class="two" role="img" aria-label="Two lines, the general ledger and the trial balance, draw together from left to right and stop just short of meeting. The gap left between them is the vergence.">
+      <p class="two__a"><b>General ledger</b> every transaction, line by line</p>
+      <div class="two__lines">
+        <svg viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={line(true)} pathLength="1"></path><path d={line(false)} pathLength="1"></path></svg>
+        <i></i>
+      </div>
+      <p class="two__mid">Two records of the same money</p>
+      <p class="two__gap"><b>This gap is the vergence:</b> how far two lines are from meeting</p>
+      <p class="two__b"><b>Trial balance</b> one closing total for each account</p>
+    </figure>
+    <dl class="brief__facts">
+      {brief.map((x) => (
+        <div>
+          <dt>{x.t}</dt>
+          <dd>{x.d}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="btns brief__go">
+      <a class="btn btn--main" href="#run" data-watch>Watch one run</a>
+      <a class="btn" href={d.evidence.url} target="_blank" rel="noopener">See the code on GitHub</a>
+    </div>
+    <ol class="paper brief__run">
+      {SCENES.map((x) => <li><b>{x.stop}:</b> {x.title.toLowerCase()}, {x.tally}</li>)}
+    </ol>
+  </section>
+
+  <Parts id="vergence" name={d.title} look="verg">
+    <p class="data in"><b>{demo.label}</b> <span>{demo.data}</span></p>
+  </Parts>
+
+  <div class="body handout">
+    <section class="own" id="my-part">
+      <h2>My part</h2>
+      <div class="prose"><Content /></div>
+    </section>
+    <section class="got" id="results">
+      <h2>Results</h2>
+      <ul class="ticks">
+        {d.outcomes.map((o) => <li>{o}</li>)}
+      </ul>
+      <Proof evidence={d.evidence} />
+    </section>
+    <Gate />
+    <Code blocks={[{ key: "py", lang: "python", label: "Python", code: rule, note: d.code?.py }]} />
+    <div class="pile">
+      <Checks set={checks} />
+      <Real items={d.real} one />
+    </div>
+    <section class="wide ask" id="questions">
+      <h2>Questions worth asking me</h2>
+      <Asks asks={demo.questions} />
+    </section>
+    <section class="wide screen-only" id="more">
+      <h2>More milestones</h2>
+      <MilestoneList milestones={more} level={3} row />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .brief { padding: 18px var(--pad) clamp(34px, 3.4vw, 52px); }
+  .brief__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 56px; }
+  .brief__top > div { flex: 0 1 auto; }
+  h1 { margin-left: -0.03em; font-size: clamp(54px, 7.8vw, 112px); }
+  .brief__say { flex: 1 1 420px; max-width: 34em; font-size: clamp(21px, 1.85vw, 27px); line-height: 1.32; font-weight: 650; letter-spacing: -0.006em; }
+  .two { display: grid; margin-top: clamp(20px, 2vw, 30px); font-size: 17px; line-height: 1.35; }
+  .two__lines { position: relative; grid-area: 2 / 1; height: clamp(110px, 12vw, 168px); margin: 7px 0; }
+  .two svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .two path { fill: none; stroke: var(--ink); stroke-width: 5; vector-effect: non-scaling-stroke; }
+  /* The gap itself, at the end where the lines should have met */
+  .two i { position: absolute; right: 0; top: calc(50% - 8.6% + 2px); bottom: calc(50% - 8.6% + 2px); width: 14px; background: var(--blue); }
+  .two__mid, .two__gap { z-index: 1; grid-area: 2 / 1; align-self: center; }
+  .two__mid { font-size: clamp(20px, 1.9vw, 28px); font-weight: 780; letter-spacing: -0.01em; }
+  .two__gap { justify-self: end; margin-right: 30px; }
+  .two__b { grid-row: 3; }
+  /* Where the words don't fit between the lines, they go under them with the same blue mark */
+  @media (max-width: 1080px) {
+    .two__mid { display: none; }
+    .two__gap { position: relative; grid-row: 4; justify-self: start; margin: 7px 0 0; padding-left: 24px; }
+    .two__gap::before { content: ""; position: absolute; left: 0; top: 0.12em; width: 14px; height: 1em; background: var(--blue); }
+  }
+  .brief__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 40px; margin-top: 26px; }
+  @media screen and (max-width: 1180px) { .brief__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media screen and (max-width: 600px) { .brief__facts { grid-template-columns: minmax(0, 1fr); } }
+  .brief__facts dt { padding-top: 12px; border-top: 3px solid var(--ink); font-size: 20px; font-weight: 800; }
+  .brief__facts dd { margin-top: 5px; font-size: 16.5px; line-height: 1.45; }
+  .brief__go { margin-top: 24px; }
+  /* The two lines draw themselves once, and the gap they leave is filled in last */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .two path { stroke-dasharray: 1; animation: along 1.5s 0.15s cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+    .two i { animation: filled 0.4s 1.5s cubic-bezier(0.25, 0.7, 0.2, 1) both; }
+    .two__gap { animation: shown 0.5s 1.75s both; }
+  }
+  @keyframes along { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes filled { from { scale: 1 0; } }
+  @keyframes shown { from { opacity: 0; } }
+  @media print {
+    .brief { padding: 0 0 2.4mm; }
+    .brief__top { flex-wrap: nowrap; gap: 9mm; }
+    h1 { font-size: 22pt; }
+    .brief__say { flex: 1 1 0; max-width: none; font-size: 10.4pt; }
+    .two { display: none; }
+    .brief__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1mm 5mm; margin-top: 2.4mm; }
+    .brief__facts dt { padding-top: 1mm; border-top-width: 1.5px; font-size: 9.6pt; }
+    .brief__facts dd { margin-top: 0.4mm; font-size: 8.3pt; line-height: 1.32; }
+    /* The briefing above has just said it */
+    .own .prose > :global(p:first-child) { display: none; }
+    .brief__run { display: flex; flex-wrap: wrap; gap: 0 4mm; margin-top: 1.6mm; font-size: 8.3pt; line-height: 1.4; }
+  }
+</style>

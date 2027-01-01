@@ -2,22 +2,22 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const projects = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+const milestones = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/milestones" }),
   schema: ({ image }) => z.object({
     title: z.string(),
     /** The kind of work. Groups the home page. */
     kind: z.enum(["metrics", "pipelines", "decisions", "dashboards", "models"]),
     order: z.number(),
-    /** One line in lists: the rule the project turns on, or what it does. */
+    /** One line in lists: the rule the milestone turns on, or what it does. */
     line: z.string(),
-    /** The first thing a reader sees on the project page. */
+    /** The first thing a reader sees on its page. */
     result: z.string(),
     /** The strongest figure, shown in bold in lists. */
     headline: z.string().optional(),
     /** Who it was for, or what kind of work it is. */
     where: z.string().optional(),
-    /** Ties the project to a role page. */
+    /** Ties it to a role page. */
     employer: z.enum(["destination-nsw", "telstra-senior-consultant", "telstra-consultant", "aihi", "resolve", "prolearn"]).optional(),
     tools: z.array(z.string()).default([]),
     stack: z.array(z.enum(["microsoft-bi-fabric", "azure-genai-llm", "python-ml-dl", "sql-cloud-data-engineering"])).default([]),
@@ -47,4 +47,4 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+export const collections = { milestones };
