@@ -218,7 +218,7 @@ export const demo: Demo<State> = {
   questions: [
     { q: "Why count a miss as 20 checks?", a: `It’s a judgement, so I check how much it matters. Any number from ${steady(MISS).join(" to ")} picks the same cut-off here, ${BEST}%. If clinicians can’t agree on 20, they may still agree on the line.`, set: { ...plain, chip: "cut" } },
     { q: "What does AUC add?", a: `Take one melanoma and one harmless image. AUC is how often the melanoma scores higher: ${pct(auc(SETS[0]), 0)} of the time here. It compares models, because no cut-off is involved. It can’t tell you where to put the line.`, set: { ...plain, chip: "found" } },
-    { q: "How do you know what the model looks at?", a: "Grad-CAM shades the parts of an image that raised its score. If it lights up a ruler or a hair instead of the mole, the score is right for the wrong reason. This demo has scores only, so there is nothing to shade.", set: { ...plain, chip: "found" } },
-    { q: "Would you trust this in a clinic?", a: "Not from one test. I’d want new patients, with nobody in both training and test sets, and other cameras and skin tones. Then I’d watch the share it flags, because a new camera can lower every score without an error.", set: { ...plain, which: 2, chip: "found" } },
+    { q: "How do I know what the model looks at?", a: "Grad-CAM shades the parts of an image that raised its score. If it lights up a ruler or a hair instead of the mole, the score is right for the wrong reason. This demo has scores only, so there is nothing to shade.", set: { ...plain, chip: "found" } },
+    { q: "Would I trust this in a clinic?", a: "Not from one test. I’d want new patients, with nobody in both training and test sets, and other cameras and skin tones. Then I’d watch the share it flags, because a new camera can lower every score without an error.", set: { ...plain, which: 2, chip: "found" } },
   ],
 };

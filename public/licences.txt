@@ -33,8 +33,13 @@ Each file also carries its own licence.
 
 all-MiniLM-L6-v2, an open embedding model
   Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
-  The Azure OpenAI assistant page shows scores it worked out once. The model itself is not on this site.
+  The Azure OpenAI assistant page shows numbers and scores it worked out once. The model itself is not on this site.
   Source: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+
+gpt-oss-20b, an open language model from OpenAI
+  Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+  The Azure OpenAI assistant page shows answers it wrote once. The model itself is not on this site.
+  Source: https://huggingface.co/openai/gpt-oss-20b
 
 The figures on the mental health page are from the Productivity Commission's Closing the Gap Information Repository
 (October 2024), under Creative Commons Attribution 4.0. That page links to the source.

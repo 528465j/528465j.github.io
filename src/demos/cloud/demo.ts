@@ -175,8 +175,8 @@ export const demo: Demo<State> = {
     { id: "three", label: "Leave out three", set: { c: 0, w: only({ 0: 0, 1: 0, 2: 0 }), note: "Flexibility, loading and built-in charts are left out." } },
   ],
   questions: [
-    { q: "How sure are you?", a: "Leave out any two criteria and Snowflake still leads. It takes three to bring Redshift level.", set: { c: 0, w: only({ 0: 0, 1: 0, 2: 0 }), chip: "lead" } },
-    { q: "When would you choose Redshift?", a: "When scale matters four times as much as anything else. At four they are level, and at five Redshift leads.", set: { c: SCALE, w: only({ [SCALE]: 4 }), chip: "lead" } },
+    { q: "How sure am I?", a: "Leave out any two criteria and Snowflake still leads. It takes three to bring Redshift level.", set: { c: 0, w: only({ 0: 0, 1: 0, 2: 0 }), chip: "lead" } },
+    { q: "When would I choose Redshift?", a: "When scale matters four times as much as anything else. At four they are level, and at five Redshift leads.", set: { c: SCALE, w: only({ [SCALE]: 4 }), chip: "lead" } },
     { q: "Who should set the weights?", a: "The people who will use the platform and pay for it. My job is to show them what each weight does to the answer.", set: { c: EASE, w: ONCE, chip: "n" } },
     { q: "What is missing?", a: "Query times and costs. The report measures neither, and I would want both before signing a contract.", set: { c: SCALE, w: ONCE, chip: "lead" } },
   ],

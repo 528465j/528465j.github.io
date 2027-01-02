@@ -1,41 +1,42 @@
-// What must hold however the handbook is cut. Runs in the build, in the tests and on the page.
+// What must hold however the guides are cut. Runs in the build, in the tests and on the page.
 import type { Check, CheckSet } from "../lib/checks.ts";
-import { LENGTHS, OLD_PAGES, PAGES, SIZE, WORDS, cut, outcome, passages, results, span, type Share, type Span, type Way } from "./model.ts";
+import { LENGTHS, OLD_PAGES, PAGES, WORDS, chunks, cut, inside, outcome, results, span, type Page, type Share, type Span, type Way } from "./model.ts";
 
 const SHARES: Share[] = [0, 10, 20];
-const WAYS: Way[] = SHARES.flatMap((share) => ([0, 1] as const).flatMap((old) => LENGTHS.map((length) => ({ length, share, k: 3, by: "meaning" as const, other: 0 as const, old }))));
-const named = (w: Way): string => `${w.length} words, ${w.share}% repeated${w.old ? ", with last year’s pages" : ""}`;
+const WAYS: Way[] = SHARES.flatMap((share) => ([0, 1] as const).flatMap((old) => LENGTHS.map((length) => ({ length, share, k: 3, by: "meaning" as const, other: 1 as const, old }))));
+const named = (w: Way): string => `${w.length} words, ${w.share}% repeated${w.old ? ", with last year’s guides" : ""}`;
+const guides = (w: Way): Page[] => [...PAGES, ...(w.old ? OLD_PAGES : [])];
 
-/** The planted bug: the last few words, too few to fill a passage, are dropped. */
-const short = ([first, last]: Span, length: number, share: number): Span[] => cut([first, last], length, share).filter(([a, b]) => b - a + 1 === length);
+/** The planted bug: the last few words of a guide, too few to fill a chunk, are dropped. */
+const short = (at: Span, length: number, share: number): Span[] => cut(at, length, share).filter(([a, b]) => b - a + 1 === length);
 
 export const checks: CheckSet = {
   title: "Checks on the cutting",
-  over: `${WAYS.length} ways to cut the handbook`,
-  bug: "Plant a bug: drop the last passage if it isn’t full",
+  over: `${WAYS.length} ways to cut the guides`,
+  bug: "Plant a bug: drop a guide’s last chunk if it isn’t full",
   run(bug) {
     const list: Check[] = [];
     const each = (name: string, holds: (w: Way, all: Span[]) => boolean): void => {
-      const bad = WAYS.filter((w) => !holds(w, bug ? [...short([0, SIZE - 1], w.length, w.share), ...(w.old ? short([SIZE, WORDS.length - 1], w.length, w.share) : [])] : passages(w)));
+      const bad = WAYS.filter((w) => !holds(w, bug ? guides(w).flatMap((p) => short(p.at, w.length, w.share)) : chunks(w)));
       list.push({ name, bad: bad.length, first: bad[0] ? `First failure: ${named(bad[0])}.` : "", unit: ["way", "ways"] });
     };
-    const last = (w: Way): number => (w.old ? WORDS.length : SIZE);
-    each("Every word of the handbook is in at least one passage", (w, all) => new Set(all.flatMap(span)).size === last(w));
-    each("Each passage repeats exactly its share of the one before", (w, all) =>
-      all.every(([a], i) => !i || a === SIZE || all[i - 1][1] - a + 1 === Math.round((w.length * w.share) / 100)),
+    /** The guide that a chunk begins in. */
+    const home = (w: Way, c: Span): Page => guides(w).find((p) => inside(c[0], p.at))!;
+    each("Every word of the guides is in at least one chunk", (w, all) => new Set(all.flatMap(span)).size === guides(w).at(-1)!.at[1] + 1);
+    each("Each chunk repeats exactly its share of the one before", (w, all) =>
+      all.every((c, i) => c[0] === home(w, c).at[0] || (i > 0 && all[i - 1][1] - c[0] + 1 === Math.round((w.length * w.share) / 100))),
     );
-    each("No passage is too long, and none runs from this year’s pages into last year’s", (w, all) => all.every(([a, b]) => b - a < w.length && (b < SIZE || a >= SIZE)));
-    each("Put back together without the repeats, the passages give the same text", (w, all) => {
+    each("No chunk is too long, and none runs from one guide into the next", (w, all) => all.every((c) => c[1] - c[0] < w.length && c[1] <= home(w, c).at[1]));
+    each("Put back together without the repeats, the chunks give the same guides", (w, all) => {
       let next = 0;
       const text = all.flatMap(([a, b]) => {
         const part = WORDS.slice(Math.max(a, next), b + 1);
         next = b + 1;
         return part;
       });
-      const pages = [...PAGES, ...(w.old ? OLD_PAGES : [])].flatMap((p) => p.words);
-      return text.join(" ") === pages.join(" ");
+      return text.join(" ") === guides(w).flatMap((p) => p.words).join(" ");
     });
-    each("Reading more passages never loses an answer", (w) => (w.old ? true : results(w).every((r, q) => outcome({ ...w, k: 5 }, q).found >= r.found && r.found >= outcome({ ...w, k: 1 }, q).found)));
+    each("Sending more chunks never loses an answer", (w) => (w.old ? true : results(w).every((r, q) => outcome({ ...w, k: 5 }, q).found >= r.found && r.found >= outcome({ ...w, k: 1 }, q).found)));
     return list;
   },
 };

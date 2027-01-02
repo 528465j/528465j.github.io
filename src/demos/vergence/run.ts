@@ -2,14 +2,10 @@
 // Every picture is drawn from the record of a real run, and built up in beats so that it can play.
 // With no script, on paper, or with motion turned off, each one is drawn finished.
 import { count, esc, num, patch } from "../lib/html.ts";
+import { DONE, button, cls, nth, pick, playButton, press, set, tries } from "../lib/run.ts";
 import type { State } from "./demo.ts";
 import { COMMIT, LINE, RUNS } from "./model.ts";
 import { ACCOUNTS, BARE, CHECKED, COLD, COPIES, FILES, JOURNALS, LINES, NAMES, NUDGE, PAPERS, SETTINGS, WAITING, WARM, YEAR, type Check, type File, type FileName, type Line, type Name } from "./trace.ts";
-
-/** The beat of a picture that is finished, or that was never played. */
-export const DONE = 99;
-/** The beat a stage opens on: the first one where things may move, and otherwise the finished picture. */
-export const opens = (): number => (typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : DONE);
 
 export interface Scene {
   /** Its name on the two lines above the picture. */
@@ -32,16 +28,6 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** 2025-06-28 becomes 28 June 2025 */
 export const day = (iso: string): string => `${+iso.slice(8)}\u00a0${MONTHS[+iso.slice(5, 7) - 1]}\u00a0${iso.slice(0, 4)}`;
 export const money = (n: number): string => `${n < 0 ? "-" : ""}$${num(Math.abs(n))}`;
-/** Marks one thing in a group, so it can arrive a moment after the one before it. */
-const nth = (i: number): string => `style="--i:${i}"`;
-const cls = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
-/** A change a visitor makes in a picture. It stops the run from moving on by itself. */
-const set = (change: Partial<State>): string => `data-set="${patch({ auto: false, beat: DONE, ...change })}"`;
-/** Part of a picture that can be pressed. The page as it is built has no script yet, so there it is only the picture. */
-const press = (s: State, look: string, attrs: string, inside: string): string => (s.whole ? `<span class="${look}">${inside}</span>` : `<button type="button" class="${look}" ${attrs}>${inside}</button>`);
-const pick = (key: string, label: string, on: boolean, change: Partial<State>): string =>
-  `<button type="button" class="btn btn--small" data-k="t-${key}" aria-pressed="${on}" ${set(change)}>${label}</button>`;
-const tries = (label: string, buttons: string): string => `<div class="tries" data-k="tries"><p data-k="tl">${label}</p><div class="tries__row" data-k="tr">${buttons}</div></div>`;
 
 // ---------- 1. Arrive ----------
 
@@ -84,7 +70,7 @@ const arrive: Scene = {
           "A general ledger lists every transaction. A trial balance sums it up, with one closing balance for each account.",
           "Each file gets a SHA-256 fingerprint before anything interprets it, and every value is read as plain text. So nothing is rounded, and every result can be traced to the exact file it came from.",
         ],
-  tries: (s) => tries("Try it", pick("nudge", s.nudge ? "Put the digit back" : "Change one digit", false, { nudge: !s.nudge })),
+  tries: (s) => tries("Try it", pick<State>("nudge", s.nudge ? "Put the digit back" : "Change one digit", false, { nudge: !s.nudge })),
   draw: (s, beat) => `<div class="arrive" data-k="arrive">${arrived("gl", "General ledger", s, beat)}${arrived("tb", "Trial balance", s, beat)}</div>`,
 };
 
@@ -117,7 +103,7 @@ function wire(c: Name, i: number, s: State, beat: number): string {
     `<span class="wire__run"><i class="go" style="--to:${far.toFixed(4)}"></i><i class="on"></i><i class="at" style="--at:${POST[waits ? 2 : 1].toFixed(4)}"></i></span>` +
     `<span class="wire__to">${met ? (none ? `<em>nothing proposed</em>` : `<span class="sr">${tier(c)} </span><b>${c.to}</b>${waits ? ` <small>${c.sure.toFixed(2)}</small>` : ""}`) : ""}</span>`;
   const look = cls("wire", waits && "wire--ask", met && "is-met", none && "is-none", open && "is-open");
-  return `<li data-k="w${i}" ${nth(i)}>${press(s, look, `aria-expanded="${open}" ${set({ name: open ? "" : c.from })}`, line)}</li>`;
+  return `<li data-k="w${i}" ${nth(i)}>${press(s, look, `aria-expanded="${open}" ${set<State>({ name: open ? "" : c.from })}`, line)}</li>`;
 }
 
 const match: Scene = {
@@ -143,7 +129,7 @@ const match: Scene = {
   tries: (s) =>
     tries(
       "Try another file, or no model",
-      (Object.keys(BOOKS) as FileName[]).map((f) => pick(f, BOOKS[f], s.file === f, { file: f, name: "" })).join("") + pick("bare", "Take the model away", s.bare, { bare: !s.bare, name: "" }),
+      (Object.keys(BOOKS) as FileName[]).map((f) => pick<State>(f, BOOKS[f], s.file === f, { file: f, name: "" })).join("") + pick<State>("bare", "Take the model away", s.bare, { bare: !s.bare, name: "" }),
     ),
   draw: (s, beat) => {
     const { columns } = COLD[s.file];
@@ -244,7 +230,7 @@ const check: Scene = {
           "Every row is read against the rule for each field: a real date, an exact amount, nothing missing and nothing unexpected.",
           `One ledger line is there twice. The pair is marked, and both stay. Rows received must equal rows accepted plus rows set aside, or the run halts.`,
         ],
-  tries: (s) => tries("Try it", pick("garble", s.garble ? "Put the amount back" : "Garble one amount", false, { garble: !s.garble })),
+  tries: (s) => tries("Try it", pick<State>("garble", s.garble ? "Put the amount back" : "Garble one amount", false, { garble: !s.garble })),
   draw: (s, beat) => {
     const run = s.garble ? RUNS.garble : RUNS.asis;
     const inside = beat > 0;
@@ -415,7 +401,7 @@ const compare: Scene = {
       const own = done ? gaps(x.id) : [];
       return (
         `<li data-k="${x.id}">` +
-        press(s, cls("turn", done && "is-done", x.id === c.id && "is-on"), `aria-pressed="${x.id === c.id}" ${set({ check: x.id })}`, `<b>${SHORT[x.id]}</b><span class="turn__found">${!done ? "" : !x.ran ? "Skipped" : own.map((g) => (x.id === c.id ? `<b class="gap gap--ghost" data-k="h${g.i}">${money(g.value)}</b>` : chip(g))).join(" ")}</span>`) +
+        press(s, cls("turn", done && "is-done", x.id === c.id && "is-on"), `aria-pressed="${x.id === c.id}" ${set<State>({ check: x.id })}`, `<b>${SHORT[x.id]}</b><span class="turn__found">${!done ? "" : !x.ran ? "Skipped" : own.map((g) => (x.id === c.id ? `<b class="gap gap--ghost" data-k="h${g.i}">${money(g.value)}</b>` : chip(g))).join(" ")}</span>`) +
         `</li>`
       );
     }).join("");
@@ -451,7 +437,7 @@ const report: Scene = {
   draw: (s, beat) => {
     const all = Object.entries(PAPER) as [Paper, (typeof PAPER)[Paper]][];
     const files = all
-      .map(([id, p], i) => `<li data-k="${id}" ${nth(i)} class="${beat > 0 || id === "register" ? "is-out" : ""}">${press(s, cls("paper-pick", s.paper === id && "is-on"), `aria-pressed="${s.paper === id}" ${set({ paper: id })}`, `<b>${p.file.replaceAll("_", "_<wbr>")}</b><small>${p.what}</small>`)}</li>`)
+      .map(([id, p], i) => `<li data-k="${id}" ${nth(i)} class="${beat > 0 || id === "register" ? "is-out" : ""}">${press(s, cls("paper-pick", s.paper === id && "is-on"), `aria-pressed="${s.paper === id}" ${set<State>({ paper: id })}`, `<b>${p.file.replaceAll("_", "_<wbr>")}</b><small>${p.what}</small>`)}</li>`)
       .join("");
     const inside =
       s.paper === "register"
@@ -485,7 +471,7 @@ const again: Scene = {
           `The first run asked the model about both files, then stopped for ${NAMES.waiting} columns. Now all ${NAMES.all} names are on record: no model call, nothing waiting, and the same ${FOUND.length} differences.`,
           "That is the part that saves time. A person answers each question once.",
         ],
-  tries: (s) => tries("Compare", pick("a", "Client A, second run", s.who === "a", { who: "a" }) + pick("b", "Client B, first run", s.who === "b", { who: "b" })),
+  tries: (s) => tries("Compare", pick<State>("a", "Client A, second run", s.who === "a", { who: "a" }) + pick<State>("b", "Client B, first run", s.who === "b", { who: "b" })),
   draw: (s, beat) => {
     const b = s.who === "b";
     const later = !b && beat > 0;
@@ -542,13 +528,11 @@ export function rail(s: State): string {
   const fresh = !s.step && s.scene === 1 && !s.auto;
   const label = going ? "Pause" : s.held ? "Carry on" : fresh ? "Run Vergence" : "Run it from the start";
   return (
-    `<button type="button" class="${cls("btn", fresh && "btn--main", "rail__play needs-js")}" data-k="play" data-play="${going ? "hold" : s.held ? "on" : "start"}"><i class="${going ? "is-going" : ""}" aria-hidden="true"></i>${label}</button>` +
+    playButton(s, going, label, fresh) +
     `<p class="rail__names" data-k="names" aria-hidden="true"><span>General ledger</span><span>Trial balance</span></p>` +
     `<div class="way" data-k="way" style="--at:${at.toFixed(4)}"><svg viewBox="0 0 1000 ${TALL}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${EDGES}</svg><svg class="been" viewBox="0 0 1000 ${TALL}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${EDGES}</svg><ol>${stops}</ol></div>`
   );
 }
-
-const button = (key: string, label: string, attrs: string, main = false): string => `<button type="button" class="btn${main ? " btn--main" : ""}" data-k="b-${key}" ${attrs}>${label}</button>`;
 
 /** The words, what can be tried, and the way on. */
 export function beside(s: State): string {

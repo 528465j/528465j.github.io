@@ -244,8 +244,8 @@ export const demo: Demo<State> = {
     { id: "skip", label: "Skip the dates", set: { n: 5, off: 1 << DATES } },
   ],
   questions: [
-    { q: "How do you know a row is a copy?", a: `It carries an order number that has already been seen. Matching on customer, day and amount would also drop ${FACTS.alike} real orders, because some people do buy the same thing twice in a day.`, set: { ...plain, n: 1, chip: "now" } },
-    { q: "How do you know the cleaning didn’t remove real sales?", a: "Rows kept plus rows dropped must equal rows loaded, and each dropped row has one reason. This data is made up, so the checks can also compare every month with what really happened.", set: { ...plain, n: 5, chip: "fixes" } },
+    { q: "How do I know a row is a copy?", a: `It carries an order number that has already been seen. Matching on customer, day and amount would also drop ${FACTS.alike} real orders, because some people do buy the same thing twice in a day.`, set: { ...plain, n: 1, chip: "now" } },
+    { q: "How do I know the cleaning didn’t remove real sales?", a: "Rows kept plus rows dropped must equal rows loaded, and each dropped row has one reason. This data is made up, so the checks can also compare every month with what really happened.", set: { ...plain, n: 5, chip: "fixes" } },
     { q: "Why fix the dates in SQL, and not at the source?", a: "Both. The query makes this month’s report right today. The store’s export should then change to year, month, day, and the fix stays in place for the old files.", set: { ...plain, n: 3, chip: "now" } },
     { q: "Where does it fall short?", a: "Each fix answers a fault that someone has already found, so a new one could get through. The last check looks at the result instead: every amount is on the price list, and every month has happened. A flag on any month that moves more than usual would come next.", set: { ...plain, n: 5, chip: "now" } },
   ],

@@ -1,0 +1,62 @@
+---
+// The top of a milestone that has a page of its own: what it is in one sentence, a picture of it, and four short answers
+// for somebody who has never heard of it. On paper, the stages of its demonstration are listed here instead of played.
+interface Props {
+  title: string;
+  facts: string;
+  say: string;
+  points: { t: string; d: string }[];
+  stages: [name: string, what: string][];
+}
+const { title, facts, say, points, stages } = Astro.props;
+---
+
+<section class:list={["brief", { "brief--short": title.length < 14 }]} id="briefing">
+  <div class="brief__top">
+    <div>
+      <h1>{title}</h1>
+      <p class="head__facts">{facts}</p>
+    </div>
+    <p class="brief__say">{say}</p>
+  </div>
+  <div class="brief__figure"><slot name="figure" /></div>
+  <dl class="brief__facts">
+    {points.map((x) => (
+      <div>
+        <dt>{x.t}</dt>
+        <dd>{x.d}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="btns brief__go"><slot name="go" /></div>
+  <ol class="paper brief__run">
+    {stages.map(([name, what]) => <li><b>{name}:</b> {what}</li>)}
+  </ol>
+</section>
+
+<style>
+  .brief { padding: 18px var(--pad) clamp(34px, 3.4vw, 52px); }
+  .brief__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 56px; }
+  .brief__top > div { flex: 0 1 auto; }
+  h1 { margin-left: -0.03em; font-size: clamp(38px, 5.5vw, 78px); }
+  .brief--short h1 { font-size: clamp(54px, 7.8vw, 112px); }
+  .brief__say { flex: 1 1 420px; max-width: 34em; font-size: clamp(21px, 1.85vw, 27px); line-height: 1.32; font-weight: 650; letter-spacing: -0.006em; }
+  .brief__figure { margin-top: clamp(20px, 2vw, 30px); }
+  .brief__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 40px; margin-top: 26px; }
+  @media screen and (max-width: 1180px) { .brief__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media screen and (max-width: 600px) { .brief__facts { grid-template-columns: minmax(0, 1fr); } }
+  .brief__facts dt { padding-top: 12px; border-top: 3px solid var(--ink); font-size: 20px; font-weight: 800; }
+  .brief__facts dd { margin-top: 5px; font-size: 16.5px; line-height: 1.45; }
+  .brief__go { margin-top: 24px; }
+  @media print {
+    .brief { padding: 0 0 2.4mm; }
+    .brief__top { flex-wrap: nowrap; gap: 9mm; }
+    .brief h1 { font-size: 22pt; }
+    .brief__say { flex: 1 1 0; max-width: none; font-size: 10.4pt; }
+    .brief__figure { display: none; }
+    .brief__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1mm 5mm; margin-top: 2.4mm; }
+    .brief__facts dt { padding-top: 1mm; border-top-width: 1.5px; font-size: 9.6pt; }
+    .brief__facts dd { margin-top: 0.4mm; font-size: 8.3pt; line-height: 1.32; }
+    .brief__run { display: flex; flex-wrap: wrap; gap: 0 4mm; margin-top: 1.6mm; font-size: 8.3pt; line-height: 1.4; }
+  }
+</style>

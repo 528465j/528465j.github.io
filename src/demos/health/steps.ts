@@ -68,7 +68,7 @@ export const questions: Question<State>[] = [
     set: { ...report, page: 0, chart: 2, by: "rate", place: 0 },
   },
   {
-    q: "Why can’t you add up the periods?",
+    q: "Why can’t the periods be added up?",
     a: `Each one covers five years, and the next starts only a year later. A death in 2018 is in five of them. So the measure takes the newest period and never a sum.`,
     set: { ...newest, part: "model", file: false, chart: 2, measure: "Suicide deaths" },
   },
@@ -83,7 +83,7 @@ export const questions: Question<State>[] = [
     set: { part: "flow", stop: TABLES_OUT, fault: "" },
   },
   {
-    q: "What would you do differently now?",
+    q: "What would I do differently now?",
     a: `Join the tables first. The 2024 file kept twelve of them apart, so no slicer could move more than one chart. This page rebuilds them as a star schema, and one choice now reaches every chart.`,
     set: { part: "model", file: true, chart: 2, measure: "" },
   },

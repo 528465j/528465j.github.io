@@ -240,6 +240,6 @@ export const demo: Demo<State> = {
     { q: "Why count the visitors first?", a: "It is the first thing anyone asks, and the other reasons then describe the people who came. Counting prices first moves a little between the reasons, so agree on one order, write it down and keep it.", set: { ...start, back: 1, order: 1, chip: "visitors" } },
     { q: "Does this prove why people came?", a: "No. It shows where the money came from, not what brought people in. Here I know it was the school holidays, because I made the data that way. In real work, that is the next question to ask.", set: { ...start, chip: "visitors" } },
     { q: "What if the holidays move?", a: "Then the same week last year is the wrong week to use. I’d keep a calendar table that marks each holiday, and compare a holiday week with a holiday week.", set: { ...start, back: 1, chip: "against" } },
-    { q: "How do you send it on time?", a: "Run it as soon as the last day lands. Check that all seven days are there and that the reasons add up, then send it. If a check fails, say so before the meeting, not after it.", set: { ...start, lost: 1, chip: "days" } },
+    { q: "How do I send it on time?", a: "Run it as soon as the last day lands. Check that all seven days are there and that the reasons add up, then send it. If a check fails, say so before the meeting, not after it.", set: { ...start, lost: 1, chip: "days" } },
   ],
 };

@@ -154,7 +154,7 @@ export const demo: Demo<State> = {
   questions: [
     { q: "Aren’t the latest records better?", a: "For a decision today, yes, so date the report today. But the March report has to keep saying what it said in March, or nobody can check the decision that was made from it.", set: { ...start, late: 1, chip: "price" } },
     { q: "Why the middle, not the average?", a: "One wrong or unusual price drags an average a long way. The middle hardly moves. Here one price has an extra nought, and the average would nearly double.", set: { ...start, typo: 1, chip: "price" } },
-    { q: "How would you set this up?", a: "Keep two dates for every sale: when it happened, and when it went on record. Never overwrite a row. Then a report needs only its own date, and anyone can run it again.", set: { ...start, chip: "day" } },
+    { q: "How would I set this up?", a: "Keep two dates for every sale: when it happened, and when it went on record. Never overwrite a row. Then a report needs only its own date, and anyone can run it again.", set: { ...start, chip: "day" } },
     { q: "What if there are too few sales?", a: "Then the report gives no price and says why. It could look back further, but it would have to say that it did. A blank is easier to defend than a guess.", set: { ...start, days: 30, chip: "sales" } },
   ],
 };

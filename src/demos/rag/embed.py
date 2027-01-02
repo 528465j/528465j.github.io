@@ -28,6 +28,6 @@ def embed(texts: list[str], tokens: Tokenizer, model) -> np.ndarray:
     return rows / np.linalg.norm(rows, axis=1, keepdims=True)
 
 
-def closeness(questions: np.ndarray, passages: np.ndarray) -> np.ndarray:
-    """The cosine of every question with every passage."""
-    return questions @ passages.T
+def closeness(questions: np.ndarray, chunks: np.ndarray) -> np.ndarray:
+    """The cosine of every question with every chunk."""
+    return questions @ chunks.T

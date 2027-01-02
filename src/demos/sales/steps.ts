@@ -83,7 +83,7 @@ export const questions: Question<State>[] = [
     set: { ...report, page: 0, chart: 2, day: 30 },
   },
   {
-    q: "How do you know each sale counts once?",
+    q: "How do I know each sale counts once?",
     a: `The query keeps only the newest copy of each order. Load one twice and the units don’t move. The checks on this page also add up June a second way, from the orders.`,
     set: { part: "flow", stop: FABRIC, fault: "twice", tab: "out", ran: "" },
   },

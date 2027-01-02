@@ -18,8 +18,8 @@ import profile from "../../data/profile.json";
 
 export async function getStaticPaths() {
   const all = await getCollection("milestones");
-  // Vergence has a page of its own beside this one
-  return all.filter((p) => p.id !== "vergence").map((milestone) => ({ params: { slug: milestone.id }, props: { milestone, all } }));
+  // These two have pages of their own beside this one
+  return all.filter((p) => !["vergence", "rag-azure-openai-assistant"].includes(p.id)).map((milestone) => ({ params: { slug: milestone.id }, props: { milestone, all } }));
 }
 
 const { milestone, all } = Astro.props;

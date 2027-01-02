@@ -31,7 +31,7 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
   let holding = false;
 
   const size = (): Size => {
-    const svg = part("sheet")?.querySelector("svg[data-chart]");
+    const svg = (part("sheet") ?? stage).querySelector("svg[data-chart]");
     const track = stage.querySelector(".tape__track")?.clientWidth || 1396;
     const text = svg ? parseFloat(getComputedStyle(svg).fontSize) : 14.5;
     return { w: Math.round(svg?.clientWidth || 820), h: Math.round(svg?.clientHeight || 430), text, track, present: presenting() };
@@ -89,7 +89,8 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
 
   function toStep(n: number, still = false): void {
     const step = demo.steps[n - 1];
-    state = step ? { ...first, ...step.set, step: n, ask: 0 } : { ...first, step: 0, ask: 0 };
+    const kept = Object.fromEntries((step?.keep ?? []).map((k) => [k, state[k]]));
+    state = step ? { ...first, ...kept, ...step.set, step: n, ask: 0 } : { ...first, step: 0, ask: 0 };
     address(step ? n : 0);
     draw();
     if (step && !still) show();
@@ -170,7 +171,9 @@ export function mount<S extends BaseState>(stage: HTMLElement, demo: Demo<S>, st
     if (t.type === "number" || t.type === "range") value = Math.min(+t.max || Infinity, Math.max(+t.min || 0, +value));
     // A list's values are text on the page, but a demo counts its rows in numbers.
     else if (/^-?\d+$/.test(value)) value = +value;
-    change({ [t.dataset.bind]: value } as Partial<S>);
+    // Some choices come with a change of their own, and are no reason to leave the guided steps
+    const along = t.dataset.with && JSON.parse(t.dataset.with);
+    change({ [t.dataset.bind]: value, ...along } as Partial<S>, !along);
   });
 
   // Drag the stretch between two handles.

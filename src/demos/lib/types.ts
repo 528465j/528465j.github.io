@@ -56,6 +56,8 @@ export interface Part {
 export interface Step<S> {
   title: string;
   set: Partial<S>;
+  /** What the visitor has chosen that stays as they left it. Everything else starts afresh. */
+  keep?: (keyof S)[];
   /** Written from the live result, so the words can never disagree with the chart. */
   text: (state: S) => string;
 }

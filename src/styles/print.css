@@ -42,10 +42,6 @@
     .board { display: block; }
     .sheet { display: block; margin: 0; padding: 0 0.6mm; }
     .sheet svg[data-chart] { width: 100%; height: auto; min-height: 0; max-height: 54mm; }
-    :is(.asked, .asked__words) { display: block; }
-    .asked__words p { display: inline; margin-right: 0.35em; font-size: 9.4pt; }
-    .asked__map { min-height: 0; margin-top: 1.5mm; }
-    .sheet .asked__map svg.book[data-chart] { position: static; height: auto; }
     .strip { height: 4.6mm; }
     .cap { margin-bottom: 1mm; font-size: 9pt; }
     .zone { fill: #e9edf6; opacity: 1; }

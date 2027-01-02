@@ -283,34 +283,6 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
 .key .k-ring { width: 14px; height: 14px; border: 2px solid var(--ink); background: none; vertical-align: -2px; }
 .key .k-l.low { border-color: var(--low); }
 
-/* A question and its answer, beside a map of the words it was found in */
-.asked { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 8px 34px; }
-.asked__words { display: flex; flex-direction: column; gap: 12px; }
-.asked__q { font-size: 21px; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; }
-.asked__a { font-size: 19px; line-height: 1.42; }
-.asked__a s { color: var(--quiet); text-decoration-color: var(--mark); text-decoration-thickness: 2px; }
-.asked__from { font-size: 15.5px; line-height: 1.4; color: var(--quiet); }
-.asked__from b { color: var(--ink); }
-.asked__map { position: relative; min-height: 330px; }
-.sheet .asked__map svg.book[data-chart] { position: absolute; inset: 0; height: 100%; min-height: 0; }
-.book path { fill: none; }
-.book .rest { stroke: var(--low); }
-.book .read { stroke: var(--ink); }
-.book :is(.answer, .lost) { stroke: var(--mark); }
-.book .cuts { stroke: var(--ink); stroke-width: 1.5; }
-.rank rect { fill: var(--ink); stroke: var(--sheet); stroke-width: 1.5; }
-.rank text { fill: var(--sheet); font-weight: 800; }
-.key .k-word { width: 20px; height: 8px; border-radius: 0; background: var(--low); vertical-align: 1px; }
-.key .k-read { background: var(--ink); }
-.key .k-answer { background: var(--mark); }
-.key .k-lost { width: 20px; height: 3px; border-radius: 0; background: var(--mark); vertical-align: 4px; }
-.key .k-cut { width: 2px; height: 14px; border-radius: 0; vertical-align: -2px; }
-.bars .gain { width: 3.4%; margin-left: -1.7%; }
-.bars .gain b { font-size: 15px; font-style: normal; }
-.bars .now { background: var(--mark); }
-.bars .now b { left: calc(50% + 3px); padding: 0; transform: none; color: var(--ink); font-weight: 800; }
-.opts select[data-bind="q"] { width: 21em; }
-
 /* Sales as dots, each with a tail as long as its wait to go on record */
 .market .wait { fill: none; stroke: var(--low); stroke-width: 1.5; }
 .market .used circle { fill: var(--ink); stroke: var(--sheet); stroke-width: 1.5; }
@@ -436,11 +408,6 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .sheet .says td { padding-bottom: 8px; }
   .present .sheet:has(table) .key { font-size: 16px; }
   .present .draft .crit { min-width: 32px; }
-  .present .asked { flex: 1 1 0; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); }
-  .present .asked__q { font-size: 26px; }
-  .present .asked__a { font-size: 23px; }
-  .present .asked__from { font-size: 18px; }
-  .present .asked__map { min-height: 150px; }
   .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .stage__rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); grid-template-rows: auto 1fr; gap: 10px 36px; }
   .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .board { display: contents; }
   .present :is([data-demo="nps"], [data-demo="sales"], [data-demo="melanoma"]) .sheet { grid-row: 1 / 3; }
@@ -482,10 +449,6 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .cap { font-size: 15.5px; }
   .present .opts { padding-top: 8px; }
   .present .sheet { padding: 10px 14px 8px; }
-  .present .asked__words { gap: 8px; }
-  .present .asked__q { font-size: 20px; }
-  .present .asked__a { font-size: 18.5px; line-height: 1.38; }
-  .present .asked__from { font-size: 15.5px; }
   .present .sheet svg[data-chart] { min-height: 150px; font-size: 15px; }
 }
 /* A shared meeting. It keeps a line of text spare, because browsers don't all break lines in the same place. */
@@ -508,11 +471,6 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .present .side:has([data-break]) p { font-size: 16px; line-height: 1.34; }
   .present .side:has([data-break]) .btn { min-height: 34px; padding: 2px 12px; }
   .present .sheet { padding: 6px 12px 5px; }
-  .present .asked__words { gap: 5px; }
-  .present .asked__q { font-size: 18px; }
-  .present .asked__a { font-size: 17px; line-height: 1.32; }
-  .present .asked__from { font-size: 14.5px; }
-  .present .asked__map { min-height: 120px; }
   .present .sheet svg[data-chart] { min-height: 132px; }
   .present .meters { margin-top: 6px; padding-top: 5px; }
   .present .meters small { display: none; }
@@ -555,9 +513,6 @@ svg[data-chart] { font: 400 14.5px Archivo, "Helvetica Neue", Arial, sans-serif;
   .sheet svg[data-chart] { height: 360px; font-size: 13px; }
   .sheet svg.scans { height: 610px; }
   .sheet svg.rings { height: calc(50vw + 34px); }
-  .asked { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .asked__map { height: 480px; }
-  .bars .gain:not(.now) b { display: none; }
   .gw { font-size: 1.25em; }
 }
 /* On phones each row becomes a small block: its name and result, then the detail. */

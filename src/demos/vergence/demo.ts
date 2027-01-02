@@ -1,25 +1,16 @@
 import { count } from "../lib/html.ts";
+import { DONE, opens, type Running } from "../lib/run.ts";
 import { guide } from "../lib/side.ts";
 import type { BaseState, Demo, Step } from "../lib/types.ts";
 import { beside as nextTo, table } from "./ledgers.ts";
 import { LINE, LOW, PLANTED, RUNS, pullTo, split, type RunName } from "./model.ts";
-import { DONE, SCENES, beside, money, opens, pictures, rail, type Paper } from "./run.ts";
+import { SCENES, beside, money, pictures, rail, type Paper } from "./run.ts";
 import type { FileName } from "./trace.ts";
 
-export interface State extends BaseState {
+export interface State extends BaseState, Running {
   part: "run" | "ledgers";
-  /** The page as it is built holds every stage. A script then keeps one. */
-  whole?: boolean;
 
   // One run, stage by stage
-  /** The stage on show, from 1. */
-  scene: number;
-  /** How far its picture has got. */
-  beat: number;
-  /** Go on to the next stage without being asked. */
-  auto: boolean;
-  /** Stopped by the visitor, part of the way through. */
-  held: boolean;
   /** One digit of the ledger is changed. */
   nudge: boolean;
   /** Whose column names are on show, whether a model is attached, and the name whose reason is open. */
@@ -124,7 +115,7 @@ export const demo: Demo<State> = {
     },
     { q: "Why is money never a floating-point number?", a: "Rounding in binary makes sub-cent differences that look exactly like real ones. Every amount here is an exact decimal.", set: { part: "ledgers", chip: "over", run: "asis", line: LOW, open: "" } },
     {
-      q: "What would you change first?",
+      q: "What would I change first?",
       a: "The approval step. Once a person approves one column for a provider, later proposals above the confidence mark go through without waiting. That favours speed over control.",
       set: { part: "run", scene: 3, beat: DONE, ok: [], auto: false },
     },

@@ -1,0 +1,158 @@
+---
+// The Azure OpenAI assistant has a page of its own: a briefing, one question followed through every step behind its answer, then the test of the search.
+import "../../styles/demo.css";
+import "../../styles/run.css";
+import "../../styles/assistant.css";
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Asks from "../../components/Asks.astro";
+import Brief from "../../components/Brief.astro";
+import Checks from "../../components/Checks.astro";
+import Code from "../../components/Code.astro";
+import Parts from "../../components/Parts.astro";
+import MilestoneList from "../../components/MilestoneList.astro";
+import Proof from "../../components/Proof.astro";
+import Real from "../../components/Real.astro";
+import { nearby } from "../../config/nearby.ts";
+import { shared, type Stop } from "../../config/stops.ts";
+import { cited, said } from "../../demos/rag/answers.ts";
+import { checks } from "../../demos/rag/checks.ts";
+import { demo, type State } from "../../demos/rag/demo.ts";
+import embed from "../../demos/rag/embed.py?raw";
+import { BEST, question } from "../../demos/rag/assistant.ts";
+import python from "../../demos/rag/rule.py?raw";
+import sql from "../../demos/rag/rule.sql?raw";
+import { SCENES } from "../../demos/rag/run.ts";
+import { crowded } from "../../demos/rag/scenes/extract.ts";
+
+const page = (await getEntry("milestones", "rag-azure-openai-assistant"))!;
+const d = page.data;
+const { Content } = await render(page);
+const more = nearby(page, await getCollection("milestones"));
+const first = demo.initial as State;
+
+const brief = [
+  { t: "The problem", d: "The answers were already written down, in several internal sources and more than one format. To find one, staff had to search portals by hand." },
+  { t: "What the assistant does", d: "It answers questions on products, policies and procedures, asked in plain language. It finds the pieces of text that match, and writes its answer from those. This is called retrieval-augmented generation, or RAG." },
+  { t: "Where AI comes in", d: "Twice. An embedding model turns text into numbers, so a question can find a rule that shares none of its words. Then a language model on Azure OpenAI writes the answer." },
+  { t: "What this is", d: "My replication of AskTelstra, which others built. Mine was built inside Telstra, so its documents and code stay there. This page takes the same steps with a made-up phone company." },
+];
+const stops: Stop[] = [
+  { id: "briefing", name: "Briefing", note: "The problem, and what the assistant does about it" },
+  { id: "run", name: "Watch it work", note: "From old sources to a tuned answer, in eight stages", live: true },
+  { id: "search", name: "Test the search", note: "Drag the blue bar, or break it yourself", live: true },
+  shared.part,
+  shared.results,
+  shared.code(["SQL", "Python"]),
+  shared.checks(checks.title),
+  shared.real,
+  shared.questions(demo.questions.length),
+  shared.more,
+];
+/** One of the crowded sources, as it was found, with the rule that answers the question picked out. */
+const source = crowded(first.need);
+const answer = said(BEST, first.need);
+const from = cited(BEST, first.need);
+---
+
+<Base title="Azure OpenAI assistant | Jatin Jassi" description={d.result} name={d.title} stops={stops}>
+  <button type="button" slot="more" class="btn needs-js" data-present>Present</button>
+
+  <Brief title={d.title} facts={`${d.where} | ${d.tools.join(", ")}`} say="Staff ask in their own words. The assistant finds the few lines that answer them, and writes the reply." points={brief} stages={SCENES.map((x) => [x.stop, x.tally(first).toLowerCase()])}>
+    <figure slot="figure" class="ask3 asst">
+      <div class="ask3__q">
+        <p><b>{question(BEST, first.need)}</b></p>
+        <small>Asked at a shop counter, in everyday words</small>
+      </div>
+      <div class="ask3__page">
+        <div class="wall" aria-hidden="true"><Fragment set:html={source.html} /></div>
+        <small>{source.name}: {source.words} words, and {source.many} of them answer it</small>
+      </div>
+      <div class="ask3__a">
+        <p>{answer}</p>
+        <small>Written from those words, and it names the guide: <b>{from}</b></small>
+      </div>
+    </figure>
+    <Fragment slot="go">
+      <a class="btn btn--main" href="#run" data-watch>Watch how it works</a>
+      <a class="btn" href="#search">Test the search</a>
+    </Fragment>
+  </Brief>
+  <p class="paper sample"><b>Asked:</b> {question(BEST, first.need)} <b>Answered:</b> {answer} <b>From:</b> {from}</p>
+
+  <Parts id="rag" name={d.title} look="plays asst">
+    <p class="data in"><b>{demo.label}</b> <span>{demo.data}</span></p>
+  </Parts>
+
+  <div class="body handout">
+    <section class="own" id="my-part">
+      <h2>My part</h2>
+      <div class="prose"><Content /></div>
+    </section>
+    <section class="got" id="results">
+      <h2>Results</h2>
+      <ul class="ticks">
+        {d.outcomes.map((o) => <li>{o}</li>)}
+      </ul>
+      <Proof evidence={d.evidence} />
+    </section>
+    <Code blocks={[
+      { key: "sql", lang: "sql", label: "SQL", code: sql },
+      { key: "py", lang: "python", label: "Python", code: python, note: d.code?.py },
+      { key: "embed", lang: "python", label: "Embeddings", code: embed, note: d.code?.embed },
+    ]} />
+    <div class="pile">
+      <Checks set={checks} />
+      <Real items={d.real} one />
+    </div>
+    <section class="wide ask" id="questions">
+      <h2>Questions worth asking me</h2>
+      <Asks asks={demo.questions} />
+    </section>
+    <section class="wide screen-only" id="more">
+      <h2>More milestones</h2>
+      <MilestoneList milestones={more} level={3} row />
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* Left to right: the question, the few words that answer it in the middle of a crowded page, and the reply */
+  .ask3 { --u: 1px; display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 15fr) minmax(0, 12fr); gap: 0 clamp(40px, 4.4vw, 68px); align-items: center; }
+  .ask3 > div { position: relative; }
+  .ask3 > div + div::before { content: ""; position: absolute; right: calc(100% + 10px); top: 50%; width: clamp(20px, calc(4.4vw - 20px), 48px); border-top: 5px solid var(--blue); }
+  .ask3 > div + div::after { content: ""; position: absolute; right: calc(100% + 11px); top: calc(50% + 2.5px); width: 13px; height: 13px; border: solid var(--blue); border-width: 5px 5px 0 0; translate: 0 -50%; rotate: 45deg; }
+  .ask3 small { display: block; margin-top: 10px; font-size: 15.5px; line-height: 1.4; color: var(--quiet); }
+  .ask3 small b { color: var(--ink); }
+  .ask3__q p { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.25; letter-spacing: -0.01em; }
+  .ask3__a p { font-size: 17.5px; line-height: 1.42; font-weight: 600; }
+  .ask3__page .wall { height: 190px; background: var(--sheet); }
+  .ask3__page :global(.src__page) { height: 100%; border: 0; font-size: clamp(3.4px, 0.29vw, 4.4px); line-height: 1.25; }
+  .ask3__page :global(mark) { background: var(--blue); color: var(--on-blue); box-shadow: 0 0 0 0.4em var(--blue); }
+  @media screen and (max-width: 1000px) {
+    .ask3 { grid-template-columns: minmax(0, 1fr); gap: 46px; }
+    .ask3__page :global(.src__page) { font-size: clamp(3.4px, 0.86vw, 7px); }
+    .ask3__page .wall { height: auto; max-height: 300px; }
+    .ask3 > div + div::before { left: 20px; right: auto; top: auto; bottom: calc(100% + 11px); width: 0; height: 24px; border: 0; border-left: 5px solid var(--blue); }
+    .ask3 > div + div::after { left: 16px; right: auto; top: auto; bottom: calc(100% + 11px); translate: 0 0; rotate: 135deg; }
+  }
+  /* The question is asked, the few words light up in the crowd, and the reply arrives */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .ask3__q { animation: arrives 0.6s both; }
+    .ask3__page .wall { animation: arrives 0.7s 0.5s both; }
+    .ask3__page :global(mark) { animation: found 0.7s 1.5s both; }
+    .ask3 > div + div::before, .ask3 > div + div::after { animation: arrives 0.4s 0.5s both; }
+    .ask3 > div + .ask3__a::before, .ask3 > div + .ask3__a::after { animation-delay: 1.9s; }
+    .ask3__a :is(p, small) { animation: arrives 0.7s 2.1s both; }
+  }
+  @keyframes arrives { from { opacity: 0; } }
+  @keyframes found { from { background: transparent; box-shadow: none; color: inherit; } }
+  @media print {
+    /* All eight stages on one line, and the longest of the four answers in the widest column */
+    :global(#briefing .brief__run) { justify-content: space-between; gap: 0; font-size: 7.9pt; font-stretch: 84%; }
+    :global(#briefing .brief__facts) { grid-template-columns: 0.9fr 1.35fr 1fr 1fr; }
+    .sample { margin-bottom: 2.6mm; padding: 1mm 0; border: solid var(--ink); border-width: 1px 0; font-size: 9pt; line-height: 1.4; }
+    /* The briefing above has just said it */
+    .own .prose > :global(p:first-child) { display: none; }
+  }
+</style>

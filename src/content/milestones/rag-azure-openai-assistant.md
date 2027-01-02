@@ -12,18 +12,18 @@ roles: ["data-scientist", "data-engineer"]
 outcomes: ["Natural-language access as an alternative to manual portal searches", "Reduced follow-up questions from frontline staff"]
 demo: rag
 code:
-  py: "Checked before this page is published: for every length, every repeat and both ways of matching, the Python cuts the same passages, reads the same ones and finds the same words as the demo."
-  embed: "How the passages were turned into numbers for this demo, not my pipeline’s own code. It ran once, before this page was built. My pipeline used Azure OpenAI."
+  py: "Checked before this page is published: for every length, every repeat and both ways of matching, the Python cuts the same chunks, sends the same ones and finds the same words as the demo."
+  embed: "How the chunks were turned into numbers for this demo, not my pipeline’s own code. It ran once, before this page was built. My pipeline ran on Azure OpenAI and Azure Blob Storage."
 real:
   - t: "Real"
     d: "The pipeline on Azure OpenAI and Azure Blob Storage, the clean-up of its sources, the tuning of chunks, prompts and retrieval, and the usage and feedback logs."
   - t: "Made up"
-    d: "The library, its handbook and its questions. None of it is Telstra’s."
-  - t: "Written for this page"
-    d: "The SQL, the Python, and the rule for choosing a length. I picked 60 words for this handbook, not for my pipeline."
-  - t: "What the demo leaves out"
-    d: "The writing. No language model runs here, so you see exactly what the search found."
+    d: "The phone company, its four old sources, its guides and the questions. None of it is Telstra’s."
+  - t: "Recorded"
+    d: "The vectors and every cosine score (all-MiniLM-L6-v2), and the answers with their word chances (gpt-oss-20b), from two open models. Each answer is word for word what the model wrote to exactly the message shown. Long dashes were switched off, its layout is left out, and it was asked again after a made-up phone number or an American spelling. No model runs while you read."
     paper: false
+  - t: "Written for this page"
+    d: "The readers, the clean-up rules, the model’s instructions, the SQL and the Python. The settings that won, such as 60 words a chunk, won on these made-up guides, not on my pipeline."
 evidence: { type: "confidential", note: "A replication built inside Telstra." }
 ---
 

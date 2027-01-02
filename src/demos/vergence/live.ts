@@ -2,10 +2,11 @@
 // Nothing loads until someone asks for it.
 import type { Mounted } from "../lib/frame.ts";
 import { count, esc } from "../lib/html.ts";
+import { play } from "../lib/player.ts";
 import browser from "./browser.py?raw";
 import type { State } from "./demo.ts";
 import { GATE, type RunName } from "./model.ts";
-import { play } from "./player.ts";
+import { SCENES, everyone } from "./run.ts";
 import data from "./runs.json" with { type: "json" };
 import scenarios from "./scenarios.py?raw";
 
@@ -35,7 +36,7 @@ async function load(): Promise<any> {
 }
 
 export function wire(live: Mounted<State>): void {
-  play(document.querySelector<HTMLElement>("[data-demo]")!, live);
+  play(document.querySelector<HTMLElement>("[data-demo]")!, live, { beats: SCENES.map((x) => x.beats), waits: (s) => s.scene === 3 && !everyone(s) });
   const root = document.querySelector<HTMLElement>("[data-gate]");
   if (!root) return;
   const part = <T extends HTMLElement = HTMLElement>(name: string): T => root.querySelector<T>(`[data-g="${name}"]`)!;

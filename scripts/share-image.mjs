@@ -20,24 +20,27 @@ await page.route("**/*", async (route) => {
 await page.goto("http://site.test/", { waitUntil: "networkidle" });
 await page.addStyleTag({
   content: `
-    .top, .pull, .hero__facts, .start__say, .work, .band, .foot, .days, .marks__of, .marks, .sorted__say { display: none !important; }
+    .top, .pull, .hero__facts, .start__say, .ways__here, .ways__ask svg, .ways ol > li:not(:first-child), .ways ol > li::before, .ways ol > li::after, .ways__ask::before, .work, .band, .foot { display: none !important; }
     .hero { padding: 26px 56px 0; }
     .hero h1 { font-size: 150px; }
     .hero__title { margin-top: 16px; font-size: 38px; }
     .start { position: absolute; inset: 250px 0 0; display: block; padding: 30px 56px 34px; background: var(--blue); }
-    .sorted { height: 100%; padding: 20px 24px 24px; }
-    .sorted__on b { font-size: 33px; }
-    .sorted__on span { font-size: 21px; }
-    .pens { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
-    .pen { grid-column: auto !important; padding: 14px 16px; }
-    .pen p { font-size: 18px; }
-    .pen :is(b, em) { font-size: 27px; }
-    .pen span { flex: 1 1 100%; min-height: 2.7em; }
-    .pen > div { gap: 7px; margin-top: 12px; }
-    .pen > div i { width: 28px; height: 28px; border-width: 4px; }`,
+    .ways { height: 100%; padding: 32px 34px; }
+    .ways ol > li { padding: 0; }
+    .ways__ask b { font-size: 46px; line-height: 1.1; }
+    .ways__ask > span { margin-top: 4px; font-size: 26px; }
+    .ways ul { grid-template-columns: 1.12fr 1.02fr 1.14fr 1.04fr 1.04fr; gap: 0 18px; margin-top: 34px; }
+    .ways ul a { gap: 14px; padding: 0; font-size: 24px; }
+    .ways__count { flex-wrap: wrap; gap: 6px; }
+    .ways__count i { width: 26px; height: 26px; }
+    .ways__count small { margin-left: 5px; font-size: 28px; line-height: 26px; }`,
 });
-// The card asks the question that the page asks beside it
-await page.evaluate(() => (document.querySelector(".sorted__on b").textContent = `${document.querySelector(".beats p").textContent.split("?")[0]}?`));
+// On the page this answers a question. Here it has to stand on its own.
+await page.evaluate(() => {
+  const ask = document.querySelector(".ways__ask");
+  ask.querySelector("b").textContent = `${parseInt(ask.querySelector("span").textContent.split(":")[1])} milestones you can open and test`;
+  ask.querySelector("span").textContent = "Each page has a demo you can change or try to break";
+});
 await page.waitForTimeout(300);
 await page.screenshot({ path: new URL("../public/og.png", import.meta.url).pathname });
 await browser.close();

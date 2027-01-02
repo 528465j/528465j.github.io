@@ -179,7 +179,7 @@ export const demo: Demo<State> = {
   ],
   questions: [
     { q: "What does the penalty do?", a: "A critic that gets too steep throws the generator about. The penalty checks its slope at random points between real and made ones and pushes it towards 1. This run has no penalty, and it ends further off than it started.", set: { ...plainly, which: 1, at: LAST, chip: "score" } },
-    { q: "How do you choose its size?", a: "By testing. The paper used 10 throughout, but here 10 fails, as this run shows. The authors’ own small example uses 0.1, and with that all eight starts work.", set: { ...plainly, which: 2, at: LAST, chip: "groups" } },
+    { q: "How do I choose its size?", a: "By testing. The paper used 10 throughout, but here 10 fails, as this run shows. The authors’ own small example uses 0.1, and with that all eight starts work.", set: { ...plainly, which: 2, at: LAST, chip: "groups" } },
     { q: "Is it a fair comparison?", a: "Same networks, data, learning rate and random starts. But the Wasserstein critic trains five times for each generator step, so a step takes more than three times as long. I also didn’t tune the plain GAN, and tuning could help it.", set: { ...plainly, chip: "plain" } },
     { q: "What does FID miss?", a: "It compares averages and spreads, not images. This copy leaves out half the groups and still scores zero. FID also runs high when there are few images. So I’d score the same number each time, and add precision and recall: are the images good, and is every kind there?", set: { ...plainly, which: 3, chip: "score" } },
   ],

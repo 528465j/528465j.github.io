@@ -1,0 +1,168 @@
+/* A demonstration that plays: stages on a way across the top, one picture at a time, and the words beside it.
+   A second part below lets the visitor test the same thing by hand. Each page brings the styles of its own pictures. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.plays) { scroll-behavior: smooth; }
+}
+
+.plays {
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --ease: cubic-bezier(0.25, 0.7, 0.2, 1);
+  &.stage { position: relative; padding: 0 0 clamp(48px, 5vw, 76px); }
+  .parts { display: none; }
+  .tip { z-index: 5; }
+  .tip:empty { display: none; }
+  .act { padding-top: clamp(36px, 3.8vw, 58px); scroll-margin-top: -10px; }
+  .act__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 56px; }
+  .act__head h2 { flex: 1 1 340px; font-size: clamp(32px, 3.3vw, 48px); }
+  .act__head p { flex: 1 1 420px; max-width: 62ch; font-size: 18.5px; line-height: 1.42; }
+  .act__board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 330px); gap: 30px; align-items: stretch; margin-top: 16px; }
+  .act__side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .act__side h3 { font-size: clamp(24px, 1.95vw, 29px); line-height: 1.12; font-weight: 820; letter-spacing: -0.012em; }
+  .act__side p { font-size: 17px; line-height: 1.45; }
+  .words, .acts { display: grid; align-content: start; gap: 14px; }
+  .tries { display: grid; gap: 8px; }
+  .act__side .tries p { font-size: 16px; font-weight: 750; }
+  .tries__row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .data { margin-top: 26px; }
+  em { font-style: normal; }
+
+  /* ---------- The way: a stop for every stage ---------- */
+  [data-r="run-over"] { display: grid; gap: 0 14px; align-items: start; margin-top: 24px; scroll-margin-top: 10px; }
+  .rail__play { gap: 12px; min-width: 232px; margin-right: 12px; white-space: nowrap; }
+  .rail__play i { flex: none; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: currentColor; }
+  .rail__play i.is-going { width: 13px; height: 16px; border: solid currentColor; border-width: 0 4px; }
+  .way { position: relative; }
+  .way ol { position: relative; display: grid; grid-template-columns: repeat(var(--stops, 7), minmax(0, 1fr)); }
+  .way button { position: relative; display: grid; justify-items: center; align-content: start; width: 100%; min-height: 96px; padding: 0; border: 0; background: none; line-height: 1.25; }
+  .way i { display: grid; place-items: center; height: 52px; margin-bottom: 7px; }
+  .way i::before { content: ""; width: 4px; height: var(--tall); background: var(--low); }
+  .way .is-past i::before { background: var(--ink); }
+  .way .is-now i::before { width: 12px; background: var(--mark); }
+  .way b { font-size: 17px; font-weight: 700; }
+  .way .is-now b { font-weight: 860; }
+  .way button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .way small { font-size: 14.5px; color: var(--quiet); }
+
+  /* ---------- One stage at a time ---------- */
+  /* Everything in a picture is sized in --u. It is a pixel on the page, and grows or shrinks with the screen while presenting. */
+  .scene { --u: 1px; container: scene / inline-size; display: flex; flex-direction: column; min-height: calc(568 * var(--u)); padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)); border-radius: 3px; background: var(--sheet); font-size: calc(17 * var(--u)); }
+  .scene + .scene { margin-top: 20px; }
+  .js & .scene[data-later], .js & .scene__words { display: none; }
+  .scene__words { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .scene__words p { max-width: 90ch; }
+  .scene__words b { font-size: 24px; }
+  .scene > :nth-last-child(2) { flex: 1 1 auto; }
+  :where(.scene) :where(td, th, button) { font-size: inherit; }
+  .came-to { min-height: calc(25 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.5; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .way i::before { transition: width 0.3s, background 0.3s, height 0.3s; }
+  }
+}
+@keyframes from-left { from { translate: -40px 0; opacity: 0; } }
+@keyframes from-right { from { translate: 40px 0; opacity: 0; } }
+@keyframes written { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scanned { from { top: 0; opacity: 1; } 92% { opacity: 1; } to { top: 100%; opacity: 0; } }
+@keyframes shown { from { opacity: 0; } }
+@keyframes popped { from { scale: 0.4; opacity: 0; } }
+@keyframes called { 40% { scale: 1.35; } }
+@keyframes lit { 35% { background: var(--blue); border-color: var(--blue); color: var(--on-blue); } }
+
+/* ---------- Narrower: a stage's name, its picture, then the words about it ---------- */
+@media screen and (max-width: 1180px) {
+  .plays {
+    .act__board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; margin-top: 14px; }
+    .act__main, .act__side { grid-column: 1 / -1; }
+    .act:not(#run) .act__side { order: -1; max-width: 860px; }
+    #run .act__side { display: contents; }
+    #run .act__side > h3 { grid-column: 1 / -1; order: -1; }
+    .rail__play { min-width: 224px; margin-right: 0; }
+  }
+}
+/* A small tablet on its side: the same pictures, a little smaller */
+@media screen and (min-width: 901px) and (max-width: 1180px) {
+  .plays .scene { --u: clamp(0.88px, 0.0959vw, 1px); }
+}
+@media screen and (max-width: 900px) {
+  .plays {
+    [data-r="run-over"] { gap: 16px; }
+    .rail__play { justify-self: start; }
+    .way button { min-height: 98px; }
+    .act__board { gap: 18px 28px; }
+  }
+}
+@media screen and (max-width: 700px) {
+  .plays {
+    .act__board { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .act__head p { font-size: 17.5px; }
+    /* Nearly the whole width, but its words stay clear of the navigator’s tab */
+    .scene { margin-inline: calc(8px - var(--pad)); padding: 14px max(14px, var(--tab) - 4px) 4px; }
+    /* All seven names in a row, in narrower letters. Only the stage on show says what it came to. */
+    .way b { font-size: clamp(12.5px, 3.45vw, 17px); font-stretch: 76%; letter-spacing: -0.005em; }
+    .way small { white-space: nowrap; }
+    .way li:not(.is-now) small { visibility: hidden; }
+  }
+}
+
+/* ---------- Present mode: one part at a time, as large as the screen allows ---------- */
+@media screen {
+  .present .plays {
+    .act { display: none; padding: 0; }
+    .act[data-on] { display: flex; flex-direction: column; flex: 1 1 auto; }
+    .act__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .act__side p { text-wrap: wrap; }
+    .parts { display: flex; gap: 6px 22px; padding: 0 var(--pad) 8px; }
+    .parts a { display: inline-flex; align-items: center; min-height: 40px; font-size: 17px; font-weight: 700; text-decoration: none; }
+    .parts a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
+    :is([data-r="run-over"], .act:not(#run) .act__over) { margin-top: 0; }
+  }
+}
+@media screen and (min-width: 1181px) {
+  .present .plays {
+    &.stage { padding: 10px 0 14px; }
+    /* The parts sit beside the name, in the same row as the questions */
+    .parts { position: absolute; top: 12px; padding: 0; }
+    .act__board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) clamp(310px, 25.5vw, 440px); grid-template-rows: minmax(0, 1fr); margin-top: 8px; }
+    .act__main { container-type: size; }
+    .act__side, .act__side :is(.words, .acts) { gap: clamp(8px, 1.6vh, 18px); }
+    .act__side h3 { font-size: clamp(23px, 3.4vh, 36px); }
+    .act__side p { font-size: clamp(16.5px, 2.3vh, 23px); line-height: 1.38; }
+    .act__side .tries p { font-size: clamp(15.5px, 2vh, 19px); }
+    .act__side .btn { min-height: 44px; font-size: clamp(16px, 2vh, 20px); }
+    .act__side .btn--small { min-height: 36px; padding: 4px 11px; font-size: clamp(15px, 1.8vh, 18px); }
+    .scene { --u: min(100cqw / 950, 100cqh / 570); container-type: normal; min-height: 100cqh; }
+  }
+}
+@media screen and (min-width: 1181px) and (max-height: 760px) {
+  .present .plays {
+    &.stage { padding: 4px 0 8px; }
+    .parts { top: 6px; }
+    .way small { font-size: 13.5px; }
+    [data-r="run-over"] { zoom: 0.88; }
+    .act__side .btn--small { min-height: 34px; padding-block: 3px; }
+  }
+}
+
+/* With no script every stage stands on the page, each with its own words, and nothing waits to be pressed */
+html:not(.js) .plays :is([data-r="run-over"], #run .act__side, .go, .tries) { display: none; }
+html:not(.js) .plays #run .act__board { display: block; }
+
+@media (forced-colors: active) {
+  .plays .way i { --ink: CanvasText; --low: GrayText; --mark: Highlight; forced-color-adjust: none; }
+}
+
+/* ---------- On paper: the stages are a list above, and the second part prints as it stands ---------- */
+@media print {
+  html {
+    .plays.stage { padding: 0; }
+    .plays :is(.bar, .parts, #run, .act__side) { display: none !important; }
+    .plays .act { display: block; padding: 0; }
+    .plays .act__head { align-items: baseline; gap: 0 6mm; }
+    .plays .act__head h2 { flex: none; font-size: 12.5pt; }
+    .plays .act__head p { flex: 1 1 0; max-width: none; font-size: 9pt; }
+    .plays .act__board { display: block; margin-top: 1mm; }
+    .plays .sheet { padding: 0; }
+    .plays .work-line { display: none; }
+    .plays .data { margin-top: 1.4mm; font-size: 8.2pt; }
+  }
+}

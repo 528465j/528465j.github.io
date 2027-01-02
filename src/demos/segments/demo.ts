@@ -265,8 +265,8 @@ export const demo: Demo<State> = {
   ],
   questions: [
     { q: "Why 5 points?", a: `It’s a judgement, so I check how much it matters. Any line from ${lines(fitted(0, true)).join(" to ")} points stops at the same ${BEST} groups.`, set: { ...plain, chip: "groups" } },
-    { q: "How do you know the groups are real?", a: `K-means draws groups even where there are none. So I shuffle the incomes and run it again: ${BEST} groups explain ${pct(fitted(0, true)[BEST - 1].explained, 0)} here, and ${pct(byChance(0)[BEST - 1].explained, 0)} shuffled.`, set: { ...plain, chip: "share" } },
-    { q: "Would you get the same groups next month?", a: `I split the customers in half at random, 20 times, and grouped each half on its own. Every half stopped at ${BEST} groups, and at least 97% of customers landed in the same one both ways.`, set: { ...plain, chip: "groups" } },
+    { q: "How do I know the groups are real?", a: `K-means draws groups even where there are none. So I shuffle the incomes and run it again: ${BEST} groups explain ${pct(fitted(0, true)[BEST - 1].explained, 0)} here, and ${pct(byChance(0)[BEST - 1].explained, 0)} shuffled.`, set: { ...plain, chip: "share" } },
+    { q: "Would the groups be the same next month?", a: `I split the customers in half at random, 20 times, and grouped each half on its own. Every half stopped at ${BEST} groups, and at least 97% of customers landed in the same one both ways.`, set: { ...plain, chip: "groups" } },
     { q: "Where does it fall short?", a: "Age and income say who someone is, not what they want. I’d add what they buy before sending an offer, and hold some customers back, to see whether the offer changed anything.", set: { ...plain, chip: "groups" } },
   ],
 };

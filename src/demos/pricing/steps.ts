@@ -70,7 +70,7 @@ export const questions: Question<State>[] = [
     set: { ...bridge },
   },
   {
-    q: "How do you know the sums are right?",
+    q: "How do I know the sums are right?",
     a: `They are done twice. The SQL under “Check the page” works out the same rows without the DAX, and Run compares them. The checks further down go through all ${every} offers on every day of the quarter.`,
     set: { part: "flow", stop: FABRIC, fault: "", tab: "lookup", ran: "", who: BUSINESS, product: MOBILE },
   },

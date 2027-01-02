@@ -8,14 +8,14 @@ import Start from "../components/Start.astro";
 import WorkRights from "../components/WorkRights.astro";
 import profile from "../data/profile.json";
 import skills from "../data/skills.json";
-import { KINDS, ROUTES } from "../config/site";
+import { KINDS } from "../config/site";
 import type { Stop } from "../config/stops.ts";
-import { opening } from "../demos/walk.ts";
+import { lasted } from "../config/time.ts";
 
 const milestones = (await getCollection("milestones", (p) => p.data.home)).sort((a, b) => a.data.order - b.data.order);
 const [first, ...kinds] = KINDS.map((k) => ({ ...k, milestones: milestones.filter((p) => p.data.kind === k.id) }));
 const stops: Stop[] = [
-  { id: "start", name: "Start here", note: "One milestone, explained from the start", live: true },
+  { id: "start", name: "Find your way", note: "Five ways into my work" },
   { id: "milestones", name: "Milestones you can test", parts: [first, ...kinds].map((k) => ({ id: k.id, name: k.name, count: k.milestones.length })) },
   { id: "experience", name: "Experience", note: `${profile.experience.length} roles, newest first` },
   { id: "skills", name: "Tools and methods", note: "Underlined ones can be opened" },
@@ -47,7 +47,13 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
     </div>
   </section>
 
-  <Start />
+  <Start
+    kinds={[first, ...kinds].map((k) => ({ id: k.id, name: k.name, count: k.milestones.length }))}
+    roles={profile.experience.length}
+    since={profile.experience.at(-1)!.dates.match(/\d{4}/)![0]}
+    degrees={profile.education.length}
+    certificates={profile.certifications.length}
+  />
 
   <section class="work" id="milestones">
     {/* Where this section was before. Links to it from elsewhere still arrive. */}
@@ -56,12 +62,6 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
     <p class="lede">
       Each page opens on its result. Change the numbers, or try to break it. Confidential work runs on made-up data, and the page says so.
     </p>
-    <div class="routes">
-      <p>Short on time?</p>
-      {ROUTES.map((r) => <a class="btn" href={opening(r.show)}>{r.minutes} minutes</a>)}
-      <a class="routes__own" href="/present/">Choose your own</a>
-    </div>
-
     <section class="first" id={first.id}>
       <div class="first__fig on-tape"><Figure name={first.figure} alt={first.alt} /></div>
       <div class="first__list">
@@ -100,7 +100,10 @@ const together = (words: string) => words.replaceAll(" ", "\u00a0");
               <p>{job.employer}</p>
             </div>
             <p class="jobs__line">{job.line}</p>
-            <p class="jobs__dates">{job.dates}</p>
+            <p class="jobs__dates">
+              {job.dates}
+              {lasted(job.dates) && <b>{lasted(job.dates)}</b>}
+            </p>
           </li>
         ))
       }

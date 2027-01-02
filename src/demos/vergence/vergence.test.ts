@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DONE } from "../lib/run.ts";
 import { trial } from "../lib/trial.ts";
 import { demo, type State } from "./demo.ts";
 import * as vergence from "./model.ts";
-import { DONE, SCENES, type Paper } from "./run.ts";
+import { SCENES, type Paper } from "./run.ts";
 import { ACCOUNTS, CHECKED, COLD, FILES, LINES, NAMES, NUDGE, PAPERS, WAITING, WARM, type FileName } from "./trace.ts";
 
 /** Every beat of every stage, with everything that can be tried in it, and the ledgers with each row open. */

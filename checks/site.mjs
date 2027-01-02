@@ -40,6 +40,9 @@ const moved = [...html].filter(([, text]) => isMoved(text)).map(([path]) => path
 const address = (demo) => `/milestones/${demo.slug}/`;
 /** A demo in several parts, which has more to press and more that could be cut. */
 const inParts = (demo) => /class="parts"/.test(html.get(address(demo)));
+/** The pages that open on a run, and the stage where each waits for a person. 0 never waits. */
+const RUNS = { vergence: 3, rag: 0 };
+const isRun = (path) => DEMOS.some((d) => d.id in RUNS && address(d) === path);
 
 let failed = 0;
 function report(name, good, bad) {
@@ -201,11 +204,13 @@ const faults = async (inside) => {
   kinds.add(kind);
   // The bar of parts stays on top as a page scrolls, so nothing may be under it.
   scrollTo({ top: 0, behavior: "instant" });
-  const r = await window.axe.run(document.querySelector(inside), { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"], resultTypes: ["violations"] });
+  // The wall of crowded sources is a picture of pages, in letters 3 px high, and what is dropped from it fades. Each of them can be opened and read.
+  const r = await window.axe.run({ include: document.querySelector(inside), exclude: [...document.querySelectorAll(".wall[aria-hidden]")] }, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"], resultTypes: ["violations"] });
   return r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")} (${v.nodes.length}) ${v.nodes[0].failureSummary?.split("\n")[1]?.trim() ?? ""}`);
 };
 
-/** On a page with several parts: words that are cut or run into others, and anything outside its own box or off the screen that can’t be scrolled to. */
+/** On a page with several parts: words that are cut or run into others, and anything outside its own box or off the screen that can’t be scrolled to.
+ * A crammed source is cut by its frame, like a page on a screen. On a globe and in a fan, things stand in front of each other. */
 const strays = ([presenting, inside]) => {
   const out = [];
   const say = (el) => `${el.tagName.toLowerCase()}${typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : ""} "${el.textContent.trim().slice(0, 28)}"`;
@@ -214,15 +219,15 @@ const strays = ([presenting, inside]) => {
     return false;
   };
   for (const el of document.querySelectorAll(`${inside} *`)) {
-    if (!el.checkVisibility() || el.closest("svg, [hidden], .sr") || (presenting && el.closest(".act__head"))) continue;
+    if (!el.checkVisibility() || el.closest("svg, [hidden], .sr, .src__page") || (presenting && el.closest(".act__head"))) continue;
     const s = getComputedStyle(el);
     if (s.clipPath === "inset(50%)" || el.matches(".raw")) continue; // Only read aloud, like .sr, or a file that fades out at the edge
-    if (/hidden|clip/.test(s.overflowX) && s.display !== "inline" && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !/INPUT|SELECT/.test(el.tagName)) out.push(`${say(el)} is cut by ${el.scrollWidth - el.clientWidth}px`);
+    if (/hidden|clip/.test(s.overflowX) && s.display !== "inline" && s.textOverflow !== "ellipsis" && el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !/INPUT|SELECT/.test(el.tagName)) out.push(`${say(el)} is cut by ${el.scrollWidth - el.clientWidth}px`);
     if (scrolls(el) || s.position === "absolute" || el.closest(".tag")) continue;
     const at = el.getBoundingClientRect();
     if (!at.width || !at.height) continue;
     if (presenting === true && (at.bottom > innerHeight + 1 || at.right > innerWidth + 1)) out.push(`${say(el)} is off the screen`);
-    const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell, .map__at, .map__box, .win, .all64 :is(td, th a), .real");
+    const box = el.parentElement.closest(".tbl, .ed, .sp__page, .rep__panel, .same, .nine__pages > *, .act__side, .forms li, .rep__nav, .rep__sample, .rep__fresh, .rep__slicer, .block, .cell, .map__at, .map__box, .win, .all64 :is(td, th a), .real, .asst .scene, .piece, .press, .box, .sent, .gpt, .chat, .trial, .asst .pair, .log, .gap, .ways, .ways li");
     const by = box?.getBoundingClientRect();
     if (by?.width && Math.max(at.right - by.right, by.left - at.left, at.bottom - by.bottom) > 1.5) out.push(`${say(el)} is outside .${box.classList[0]}`);
   }
@@ -237,20 +242,21 @@ const strays = ([presenting, inside]) => {
     const text = document.createTreeWalker(act, NodeFilter.SHOW_TEXT);
     while (text.nextNode()) {
       const el = text.currentNode.parentElement;
-      if (!text.currentNode.data.trim() || el.closest("[hidden], .sr, select, .twin__line") || getComputedStyle(el).clipPath === "inset(50%)" || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      if (!text.currentNode.data.trim() || el.closest("[hidden], .sr, select, .twin__line, .src__page, .globe, .fan") || getComputedStyle(el).clipPath === "inset(50%)" || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
       const view = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
       for (let a = el; a !== act; a = a.parentElement) {
         if (getComputedStyle(a).overflowX === "visible") continue;
         const r = a.getBoundingClientRect();
         view.left = Math.max(view.left, r.left), view.right = Math.min(view.right, r.right), view.top = Math.max(view.top, r.top), view.bottom = Math.min(view.bottom, r.bottom);
       }
-      const card = el.closest(".tbl, .ed, .rep__panel, .rep__key4, [data-demo='health'] .fx, .pq__steps button, .order button, .csvs__list :is(td, th), .rep__slicer, .rep__sample, .rep__fresh, .rep__nav button, .btn, .block, .cell, .map__at, .map__box, .win, .same :is(td, th), .all64 :is(td, th), .real")?.getBoundingClientRect();
+      const card = el.closest(".tbl, .ed, .rep__panel, .rep__key4, [data-demo='health'] .fx, .pq__steps button, .order button, .csvs__list :is(td, th), .rep__slicer, .rep__sample, .rep__fresh, .rep__nav button, .btn, .block, .cell, .map__at, .map__box, .win, .same :is(td, th), .all64 :is(td, th), .real, .piece, .press, .box, .sent, .gpt, .chat, .trial, .asst .pair, .log__row, .gap, .ways")?.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(text.currentNode);
       for (const r of range.getClientRects()) {
         const line = { el, left: Math.max(r.left, view.left), right: Math.min(r.right, view.right), top: Math.max(r.top, view.top), bottom: Math.min(r.bottom, view.bottom) };
         if (line.right - line.left < 1 || line.bottom - line.top < 1) continue;
-        if (card && (line.right > card.right || line.left < card.left)) out.push(`${say(el)} runs over the edge of its card`);
+        // Browsers place words in parts of a pixel, so a line can end past its card’s edge by less than anyone could see
+        if (card && (line.right > card.right + 0.6 || line.left < card.left - 0.6)) out.push(`${say(el)} runs over the edge of its card`);
         for (const [b, r] of lids) if (Math.min(line.right, r.right) - Math.max(line.left, r.left) > 1.5 && Math.min(line.bottom, r.bottom) - Math.max(line.top, r.top) > 0.25 * (line.bottom - line.top) && !b.contains(el) && !el.contains(b)) out.push(`${say(el)} is under ${say(b)}`);
         lines.push(line);
       }
@@ -292,13 +298,24 @@ async function pressAll(page, inside, then) {
   return done.length;
 }
 
+/** Chooses everything in every list of a run, and calls `then` after each one. */
+async function chooseAll(page, inside, then) {
+  for (const bind of await page.locator(`${inside} select[data-bind]:visible`).evaluateAll((all) => all.map((el) => el.dataset.bind))) {
+    const list = page.locator(`${inside} select[data-bind="${bind}"]`);
+    for (const value of await list.locator("option").evaluateAll((all) => all.map((o) => o.value))) {
+      await list.selectOption(value);
+      await then(`${bind} ${value}`);
+    }
+  }
+}
+
 /** Everything the Tab key should stop at, numbered in the order it is written. */
 const stops = () => {
   const all = [...document.querySelectorAll("a[href], button, input, select, summary, [contenteditable], [tabindex='0']")].filter((el) => !el.disabled && el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true }));
   window.stopNumber = new Map(all.map((el, i) => [el, i]));
   return all.map((el) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}"`);
 };
-/** Where the keyboard is, and whether anyone could see that. A handle on the tape, or on the report, outlines its flag. */
+/** Where the keyboard is, and whether anyone could see that. A handle on the tape, on the report or on a row of bars outlines its flag. */
 const stop = () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
@@ -309,10 +326,10 @@ const stop = () => {
     const lid = bar.getBoundingClientRect();
     return !bar.contains(el) && bar.checkVisibility() && top < lid.bottom - 1 && bottom > lid.top + 1 && left < lid.right - 1 && right > lid.left + 1;
   });
-  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span")) || (el.type === "range" && ringed(el.nextElementSibling))) && bottom > 0 && top < innerHeight && !under };
+  return { at: window.stopNumber.get(el) ?? -1, seen: (ringed(el) || ringed(el.nextElementSibling?.querySelector(".tape__flag, .twin__line > span")) || ringed(el.closest(".lengths")?.querySelector(".lengths__flag")) || (el.type === "range" && ringed(el.nextElementSibling))) && bottom > 0 && top < innerHeight && !under };
 };
 
-const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], menu = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [], away = [], still = [];
+const wide = [], loud = [], barred = [], tiny = [], heavy = [], paper = [], spill = [], menu = [], plainOnly = [], dud = [], lost = [], stuck = [], cut = [], away = [], still = [], led = [];
 let pressed = 0;
 let explored = 0;
 let heaviest = [0, ""];
@@ -326,12 +343,12 @@ const runs = demos.flatMap((d) => [1440, 390].map((width) => ["press", address(d
 const walks = seen.includes("/present/") ? [1440, 390].map((width) => ["walk", "/present/", width]) : [];
 /** Pages in several parts have more to press. Contrast and names are checked at two of these widths, in both themes. */
 const tours = demos.filter(inParts).flatMap((d) => [[1440, "light"], [1440, "dark"], [390, "light"], [390, "dark"], [360, "light"], [768, "light"], [834, "light"], [1024, "light"], [1280, "light"]].map((how) => ["explore", address(d), how]));
-/** The introduction on the front page, and the run that plays by itself. */
+/** The introduction on the front page, and the runs that play by themselves. */
 const intros = seen.includes("/") ? [[1440, "light"], [1440, "dark"], [1024, "light"], [768, "light"], [390, "light"], [390, "dark"], [360, "light"]].map((how) => ["intro", "/", how]) : [];
-const plays = demos.filter((d) => d.id === "vergence").flatMap((d) => [1440, 390].map((width) => ["play", address(d), width]));
+const plays = demos.filter((d) => d.id in RUNS).flatMap((d) => [1440, 390].map((width) => ["play", address(d), width, RUNS[d.id]]));
 const jobs = [...tours, ...runs, ...shows, ...plays, ...walks, ...intros, ...looks, ...seen.flatMap((path) => [1440, 1024, 641, 390, 360].map((width) => ["menu", path, width])), ...seen.map((path) => ["keys", path, ""]), ...demos.map((d) => ["keys", address(d), "?present"]), ...seen.map((path) => ["paper", path]), ...seen.map((path) => ["plain", path]), ...moved.filter(wanted).map((path) => ["moved", path])];
 
-await pool(jobs, async ([kind, what, how]) => {
+await pool(jobs, async ([kind, what, how, waits]) => {
   if (kind === "look")
     await open(what, { theme: how }, async (page, errors) => {
       if (how === "light") {
@@ -362,6 +379,7 @@ await pool(jobs, async ([kind, what, how]) => {
       await page.evaluate(axe);
       const steps = await page.$eval("[data-demo]", (el) => +el.dataset.steps);
       const parts = await page.$$eval(".parts [data-go]", (all) => all.map((a) => a.dataset.go));
+      const lists = what.id in RUNS && [SCREENS[3], SCREENS[4]].includes(how);
       const look = async (name) => {
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
         const by = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -372,7 +390,8 @@ await pool(jobs, async ([kind, what, how]) => {
       };
       for (let step = 1; step <= steps; step++) {
         await look(`step ${step}`);
-        if (what.id === "vergence") await pressAll(page, ".act[data-on]", (name) => look(`step ${step}, ${name}`));
+        if (what.id in RUNS) await pressAll(page, ".act[data-on]", (name) => look(`step ${step}, ${name}`));
+        if (lists) await chooseAll(page, "#run[data-on]", (name) => look(`step ${step}, ${name}`));
         await page.keyboard.press("ArrowRight");
       }
       await look("free");
@@ -384,6 +403,7 @@ await pool(jobs, async ([kind, what, how]) => {
         await page.click(`.parts [data-go="${id}"]`);
         await look(id);
         await pressAll(page, ".act[data-on]", look);
+        if (lists) await chooseAll(page, ".act[data-on]:not(#run)", look);
       }
       const asks = await page.locator("[data-ask]").count();
       for (let n = 1; n <= asks; n++) {
@@ -395,6 +415,7 @@ await pool(jobs, async ([kind, what, how]) => {
   if (kind === "explore") {
     const [width, theme] = how;
     const where = `${what} at ${width}px, ${theme}`;
+    const lists = isRun(what) && theme === "light" && [1440, 1024, 390, 360].includes(width);
     await open(what, { theme, viewport: { width, height: 900 } }, async (page, errors) => {
       await page.evaluate(axe);
       const look = async (name) => {
@@ -419,8 +440,11 @@ await pool(jobs, async ([kind, what, how]) => {
       for (let n = 1; n <= steps; n++) {
         await page.click(`[data-step="${n}"]:visible`);
         await look(`step ${n}`);
-        if (what.includes("vergence")) await pressAll(page, ".act[data-on]", (name) => look(`step ${n}, ${name}`));
+        if (isRun(what)) await pressAll(page, ".act[data-on]", (name) => look(`step ${n}, ${name}`));
+        if (lists) await chooseAll(page, "#run[data-on]", (name) => look(`step ${n}, ${name}`));
       }
+      // Outside the run, choosing from a list ends the guided steps
+      if (lists) await chooseAll(page, ".act:not(#run)", look);
       for (const e of errors) loud.push(`${what}, after pressing its buttons: ${e}`);
     });
   }
@@ -539,26 +563,34 @@ await pool(jobs, async ([kind, what, how]) => {
     const [width, theme] = how;
     const where = `the introduction at ${width}px, ${theme}`;
     await open(what, { theme, viewport: { width, height: 900 } }, async (page, errors) => {
-      const must = (fine, name) => { if (!fine) still.push(`${where}: ${name}`); };
+      const must = (fine, name) => { if (!fine) led.push(`${where}: ${name}`); };
       await page.evaluate(axe);
-      const says = new Set();
-      for (const n of [0, 1, 2, 0]) {
-        await page.locator(`[data-beat="${n}"]`).press("Enter");
+      for (const t of await page.evaluate(strays, [false, ".start"])) cut.push(`${where}: ${t}`);
+      for (const f of await page.evaluate(faults, ".start")) barred.push(`${where}: ${f}`);
+      // What it says is on the page is there
+      const SAID = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+      const { said, kinds, held, since } = await page.evaluate(() => ({
+        said: Object.fromEntries([...document.querySelectorAll(".ways__to")].map((a) => [a.hash.slice(1), a.querySelector("span").textContent])),
+        kinds: [...document.querySelectorAll(".ways ul a")].map((a) => [a.querySelector("b").textContent, parseInt(a.querySelector("small").textContent), a.querySelectorAll("i").length, document.querySelectorAll(`${a.hash} .plist > li`).length]),
+        held: { milestones: document.querySelectorAll("#milestones .plist > li").length, roles: document.querySelectorAll("#experience .jobs > li").length, degrees: document.querySelectorAll("#education .edu > div:first-child li").length, certificates: document.querySelectorAll("#certifications li").length },
+        since: /\d{4}/.exec([...document.querySelectorAll(".jobs__dates")].at(-1).textContent)[0],
+      }));
+      for (const [name, number, squares, there] of kinds) must(number === there && squares === there, `${name} says ${number} with ${squares} squares, and the page holds ${there}`);
+      const promises = [["milestones", `: ${held.milestones} `], ["milestones", ` ${SAID[kinds.length]} kinds`], ["experience", ` ${SAID[held.roles]} roles since ${since}`], ["education", ` ${SAID[held.degrees]} degrees and ${SAID[held.certificates]} certificates`]];
+      for (const [id, words] of promises) must(said[id]?.includes(words), `“${said[id]}” should have “${words.trim()}”`);
+      // Every way leads to its own part of the page, with the heading in sight under the menu
+      const ways = await page.locator(".ways a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+      must(ways.length === 5 + kinds.length && new Set(ways).size === ways.length, "its ways don’t each lead somewhere of their own");
+      for (const to of ways) {
+        await page.locator(`.ways a[href="${to}"]`).first().press("Enter");
         await settle(page);
-        const now = await page.evaluate(() => ({
-          on: [...document.querySelectorAll("[data-beat]")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => +b.dataset.beat).join(),
-          focus: document.activeElement.dataset.beat,
-          says: document.querySelector(".sorted__say").textContent,
-          pens: [...document.querySelectorAll(".pen")].map((p) => [+p.querySelector("em").textContent, p.querySelectorAll("div i").length]),
-        }));
-        says.add(now.says);
-        must(now.on === String(n) && now.focus === String(n), `pressing ${n + 1} shows ${+now.on + 1}, with the keyboard on ${+now.focus + 1}`);
-        must(now.pens.every(([said, drawn]) => said === drawn) && now.pens.reduce((sum, [, drawn]) => sum + drawn, 0) === 36, `after pressing ${n + 1} its groups don’t add up to 36 pages`);
-        for (const t of await page.evaluate(strays, [false, ".start"])) cut.push(`${where}, ${n + 1}: ${t}`);
-        for (const f of await page.evaluate(faults, ".start")) barred.push(`${where}, ${n + 1}: ${f}`);
-        if (width === 390) for (const t of await page.evaluate(small, TOUCH)) tiny.push(`${where}, ${n + 1}: ${t}`);
+        const at = await page.evaluate((id) => {
+          const el = document.querySelector(id);
+          const { top, bottom } = (el.matches("h2, h3") ? el : el.querySelector("h2, h3")).getBoundingClientRect();
+          return { top: Math.round(top), seen: top >= document.querySelector(".top").getBoundingClientRect().bottom - 1 && bottom < innerHeight };
+        }, to);
+        must(at.seen, `the way to ${to} stops with its heading ${at.top}px down`);
       }
-      must(says.size === 3, "its three statements don’t each show something of their own");
       for (const e of errors) loud.push(`${where}: ${e}`);
     });
   }
@@ -567,6 +599,7 @@ await pool(jobs, async ([kind, what, how]) => {
       const must = (fine, name) => { if (!fine) still.push(`${what} at ${how}px: ${name}`); };
       const now = () => page.evaluate(() => ({ at: document.querySelector(".way .is-now b").textContent, play: document.querySelector('[data-k="play"]').textContent.trim(), next: document.querySelector('#run [data-k="b-next"]').textContent.trim(), beat: document.querySelector(".way").style.getPropertyValue("--at") }));
       const names = await page.locator(".way li b").allTextContents();
+      const halfway = names[waits - 1];
       /** The page scrolls in real time, whatever its clock says. */
       const land = () => new Promise((r) => setTimeout(r, 900));
       /** Lets the page’s own clock run until the run stops by itself, or for so many seconds. */
@@ -586,22 +619,24 @@ await pool(jobs, async ([kind, what, how]) => {
       };
       await page.locator("[data-watch]").first().click();
       await land();
-      must((await now()).play === "Pause", "“Watch one run” doesn’t start it");
+      must((await now()).play === "Pause", "the first button on the page doesn’t start it");
       await page.clock.runFor(3000);
       await page.locator('[data-k="play"]').click();
       const held = await now();
       await page.clock.runFor(20000);
       must(held.play === "Carry on" && (await now()).beat === held.beat, "Pause doesn’t hold it");
       await page.locator('[data-k="play"]').click();
-      const before = await watch(90);
-      const halt = await now();
-      must(before.join() === names.slice(0, 3).join() && /^Approve all/.test(halt.next), `it went through ${before.join(", ")}, and then offered “${halt.next}”`);
-      await page.clock.runFor(60000);
-      must((await now()).at === names[2], "it went on without the approval");
-      await page.locator('#run [data-k="b-next"]').click();
-      await land();
-      const after = await watch(120);
-      must(after.filter((n) => n !== names[2]).join() === names.slice(3).join(), `after the approval it went through ${after.join(", ")}`);
+      const before = await watch(180);
+      if (waits) {
+        const halt = await now();
+        must(before.join() === names.slice(0, waits).join() && /^Approve all/.test(halt.next), `it went through ${before.join(", ")}, and then offered “${halt.next}”`);
+        await page.clock.runFor(60000);
+        must((await now()).at === halfway, "it went on without the approval");
+        await page.locator('#run [data-k="b-next"]').click();
+        await land();
+        const after = await watch(180);
+        must(after.filter((n) => n !== halfway).join() === names.slice(waits).join(), `after the approval it went through ${after.join(", ")}`);
+      } else must(before.join() === names.join(), `it went through ${before.join(", ")}`);
       must((await now()).play !== "Pause", "it doesn’t stop at the end");
       for (const e of errors) loud.push(`${what}, playing: ${e}`);
     });
@@ -651,6 +686,7 @@ await pool(jobs, async ([kind, what, how]) => {
       const all = await named();
       await page.click("[data-k=start]");
       await page.waitForURL(`${site}${opening(all)}*`);
+      await page.waitForSelector("[data-demo][data-ready]"); // A demo starts after its page has loaded
       must(await page.evaluate(() => document.documentElement.classList.contains("present")), "the first demo didn't open in Present mode");
       await page.goto(`${site}/present/?show=cloud,ga4`);
       await page.waitForURL(`${site}${opening(["cloud", "ga4"])}*`);
@@ -686,7 +722,8 @@ report("The menu and the navigator", `on ${every} at 1440, 1024, 641, 390 and 36
 report("Works from the keyboard", `${pressed.toLocaleString("en-AU")} presses of Tab on ${every}, and while presenting: every control in order, and always in sight`, [...new Set(stuck)]);
 report("Present mode fits one screen", `${demos.length} demos at ${SCREENS.map((s) => s.join(" × ")).join(", ")}, every step, break and question`, spill);
 if (tours.length + intros.length) report("Every button in every part", `${explored.toLocaleString("en-AU")} looks at ${[...new Set([...tours, ...intros].map(([, , [w]]) => w))].sort((a, b) => a - b).join(", ")} px: nothing cut or out of its box`, cut);
-if (plays.length + intros.length) report("What moves, moves on time", "the run plays, holds, waits for its approval and ends, and the front page’s introduction shows its three pictures", still);
+if (intros.length) report("The introduction keeps its word", "its counts match the front page, and every way leads to its part of it", led);
+if (plays.length) report("What moves, moves on time", "each run plays, holds, waits for a person where it should, and ends", still);
 report("Code runs in the page", `SQL, Python and planted mistakes on ${demos.length} demo pages, at 1440 and 390 px`, dud);
 if (walks.length) report("Interview links work", "made with a keyboard, capped at half an hour, and opened, at 1440 and 390 px", lost);
 if (moved.some(wanted)) report("Old addresses still arrive", `${moved.filter(wanted).length} send people on, with whatever follows the address`, away);

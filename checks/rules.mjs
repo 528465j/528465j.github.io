@@ -397,8 +397,10 @@ const RULES = {
   },
 
   async rag() {
-    // Every length and share, both ways to match and to ask, with and without last year's pages.
+    // Every length and share, both ways to match and to ask, with and without last year's guides.
     const read = [1, 2, 3, 5];
+    /** A score for each chunk, in the order that they were cut. */
+    const scored = (w, i) => rag.search(w, i).reduce((all, h) => ((all[h.chunk] = h.score), all), Array(rag.chunks(w).length).fill(0));
     const ways = [];
     for (const share of [0, 10, 20]) for (const length of rag.LENGTHS) for (const by of ["meaning", "words"]) for (const other of [0, 1]) for (const old of [0, 1]) ways.push({ length, share, by, other, old });
     const python = inPython(
@@ -406,13 +408,13 @@ const RULES = {
       ways.map((w) => ({
         name: JSON.stringify(w),
         ...w,
-        documents: [[0, rag.SIZE - 1], ...(w.old ? [[rag.SIZE, rag.WORDS.length - 1]] : [])],
+        guides: [...rag.PAGES, ...(w.old ? rag.OLD_PAGES : [])].map((p) => ({ at: p.at, title: rag.terms(p.title) })),
         terms: rag.TERMS,
-        passages: rag.passages(w),
+        chunks: rag.chunks(w),
         questions: rag.QUESTIONS.slice(0, rag.TESTS).map((q, i) => ({
           id: i + 1,
           answer: q.answer,
-          scores: w.by === "meaning" ? rag.scoresFor(w, i) : null,
+          scores: w.by === "meaning" ? scored(w, i) : null,
           terms: rag.terms(w.other ? q.other : q.ask),
           read: read.map((k) => [k, rag.outcome({ ...w, k }, i).read, rag.outcome({ ...w, k }, i).found]),
         })),
